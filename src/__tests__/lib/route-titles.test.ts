@@ -11,6 +11,14 @@ describe('route title registry', () => {
     expect(getRouteTitle('/mutabaah')).toBe("Mutaba'ah & Halaqah");
     expect(getRouteTitle('/tasrih')).toBe('E-Tasrih');
     expect(getRouteTitle('/rapor/term-1')).toBe('Rapor Digital');
+    expect(getRouteTitle('/pelanggaran')).toBe('Pelanggaran & Pembinaan');
+    expect(getRouteTitle('/sarpras')).toBe('Sarpras & Inventaris');
+    expect(getRouteTitle('/kesehatan')).toBe('Kesehatan Santri');
+    expect(getRouteTitle('/aspirasi')).toBe('Aspirasi Anonim');
+    expect(getRouteTitle('/aspirasi/review')).toBe('Tinjauan Aspirasi');
+    expect(getRouteTitle('/keuangan')).toBe('Keuangan Santri');
+    expect(getRouteTitle('/wali')).toBe('Portal Wali Santri');
+    expect(getRouteTitle('/verify/rapor/0123456789abcdef0123456789abcdef')).toBe('Verifikasi Rapor');
     expect(getRouteTitle('/admin/live-telemetry')).toBe('Telemetry Langsung');
   });
 

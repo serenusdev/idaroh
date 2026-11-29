@@ -1,4 +1,5 @@
 import type { ReadOnlyDb } from "@/lib/db/reader";
+import { wibDateString } from "@/lib/time/wib";
 
 export type DrilldownMetric =
   | "attendance_on_time" | "attendance_grace" | "attendance_late" | "attendance_no_checkin"
@@ -8,10 +9,23 @@ export interface DrilldownRow { id: string; label: string; detail: string; date:
 
 async function scopedMembership(db: ReadOnlyDb, userId: string, isCoordinator: boolean): Promise<{ userIds: Set<string>; teamIds: string[] } | null> {
   if (!isCoordinator) return null;
-  const ownTeams = await db.selectFrom("team_members").select("team_id").where("user_id", "=", userId).where("valid_to", "is", null).execute();
+  const today = wibDateString();
+  const ownTeams = await db.selectFrom("team_members")
+    .innerJoin("teams", "teams.id", "team_members.team_id")
+    .select("team_members.team_id")
+    .where("team_members.user_id", "=", userId)
+    .where("team_members.team_role", "=", "coordinator")
+    .where("team_members.valid_from", "<=", today)
+    .where("team_members.valid_to", "is", null)
+    .where("teams.status", "=", "active")
+    .execute();
   const teamIds = ownTeams.map((row) => row.team_id);
   if (!teamIds.length) return { userIds: new Set([userId]), teamIds: [] };
-  const members = await db.selectFrom("team_members").select("user_id").where("team_id", "in", teamIds).where("valid_to", "is", null).execute();
+  const members = await db.selectFrom("team_members").select("user_id")
+    .where("team_id", "in", teamIds)
+    .where("valid_from", "<=", today)
+    .where("valid_to", "is", null)
+    .execute();
   return { userIds: new Set(members.map((row) => row.user_id)), teamIds };
 }
 
@@ -32,16 +46,26 @@ export async function fetchAnalyticsDrilldown(db: ReadOnlyDb, metric: DrilldownM
     return rows.map((row) => ({ id: row.id, label: names.get(row.user_id) ?? "Anggota", detail: `Check-in WIB ${new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date(row.checked_in_at))}`, date: row.attendance_date, status: row.classification }));
   }
   if (metric === "attendance_no_checkin") {
-    const profiles = await db.selectFrom("profiles").select(["id", "full_name"]).where("status", "=", "active").execute();
-    const exceptions = await db.selectFrom("attendance_exceptions").select(["user_id", "date_from", "date_to"]).where("status", "=", "approved").where("date_from", "<=", to).where("date_to", ">=", from).execute();
-    const checked = await db.selectFrom("attendance_records").select(["user_id", "attendance_date"]).where("attendance_date", ">=", from).where("attendance_date", "<=", to).execute();
+    let profileQuery = db.selectFrom("profiles").select(["id", "full_name"]).where("status", "=", "active");
+    if (scope) profileQuery = profileQuery.where("id", "in", [...scope.userIds]);
+    let exceptionQuery = db.selectFrom("attendance_exceptions").select(["user_id", "date_from", "date_to"]).where("status", "=", "approved").where("date_from", "<=", to).where("date_to", ">=", from);
+    if (scope) exceptionQuery = exceptionQuery.where("user_id", "in", [...scope.userIds]);
+    let checkedQuery = db.selectFrom("attendance_records").select(["user_id", "attendance_date"]).where("attendance_date", ">=", from).where("attendance_date", "<=", to);
+    if (scope) checkedQuery = checkedQuery.where("user_id", "in", [...scope.userIds]);
+    const [profiles, exceptions, checked] = await Promise.all([
+      profileQuery.execute(),
+      exceptionQuery.execute(),
+      checkedQuery.execute(),
+    ]);
     const checkedKeys = new Set(checked.map((row) => `${row.user_id}:${row.attendance_date}`));
     return profiles.flatMap((profile) => {
       const rows: DrilldownRow[] = [];
-      for (const date = new Date(`${from}T12:00:00+07:00`); date <= new Date(`${to}T12:00:00+07:00`); date.setDate(date.getDate() + 1)) {
-        const dateKey = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(date);
+      const date = new Date(`${from}T00:00:00.000Z`);
+      const end = new Date(`${to}T00:00:00.000Z`);
+      for (; date <= end; date.setUTCDate(date.getUTCDate() + 1)) {
+        const dateKey = date.toISOString().slice(0, 10);
         const excluded = exceptions.some((item) => item.user_id === profile.id && item.date_from <= dateKey && item.date_to >= dateKey);
-        if (!excluded && date.getDay() !== 0 && !checkedKeys.has(`${profile.id}:${dateKey}`)) rows.push({ id: `${profile.id}:${dateKey}`, label: profile.full_name, detail: "Tidak ada pengecualian presensi disetujui", date: dateKey, status: "Belum check-in" });
+        if (!excluded && date.getUTCDay() !== 0 && !checkedKeys.has(`${profile.id}:${dateKey}`)) rows.push({ id: `${profile.id}:${dateKey}`, label: profile.full_name, detail: "Tidak ada pengecualian presensi disetujui", date: dateKey, status: "Belum check-in" });
       }
       return rows;
     });

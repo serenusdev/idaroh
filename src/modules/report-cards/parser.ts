@@ -59,11 +59,13 @@ export function normalizeName(value: string): string {
 }
 
 export function matchStudent(row: ParsedReportRow, students: Array<{ id: string; nis: string; full_name: string }>) {
-  if (row.nis) {
-    const exact = students.find((student) => student.nis.trim().toLowerCase() === row.nis?.trim().toLowerCase());
-    if (exact) return { student: exact, confidence: 1 };
+  const nis = row.nis?.trim().toLowerCase();
+  if (nis) {
+    const matches = students.filter((student) => student.nis.trim().toLowerCase() === nis);
+    return matches.length === 1 ? { student: matches[0], confidence: 1 } : { student: null, confidence: 0 };
   }
   const wanted = normalizeName(row.fullName ?? "");
-  const exact = students.find((student) => normalizeName(student.full_name) === wanted && wanted.length > 0);
-  return exact ? { student: exact, confidence: row.confidence } : { student: null, confidence: 0 };
+  if (!wanted) return { student: null, confidence: 0 };
+  const matches = students.filter((student) => normalizeName(student.full_name) === wanted);
+  return matches.length === 1 ? { student: matches[0], confidence: row.confidence } : { student: null, confidence: 0 };
 }

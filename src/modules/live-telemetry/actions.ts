@@ -12,13 +12,12 @@ export type LiveTelemetryResult =
   | { ok: false; code: "TELEMETRY_QUERY_FAILED" | "DB_UNAVAILABLE" | "FORBIDDEN"; message: string };
 
 /**
- * Operational telemetry is deliberately narrower than the legacy analytics surface:
- * only explicit pengurus/super_admin role holders may request it. The Kysely reader is
- * read-only, while this guard prevents santri sessions from reaching the aggregate path.
+ * Operational telemetry contains attendance, report, and task metrics, so it is limited
+ * to pengurus. The Kysely reader is read-only and the guard blocks technical-only roles.
  */
 export async function getLiveTelemetryAction(): Promise<LiveTelemetryResult> {
   try {
-    await requireRole(["pengurus", "super_admin"]);
+    await requireRole(["pengurus"]);
     const today = getJakartaTime().dateStr;
 
     if (process.env.VITEST) {

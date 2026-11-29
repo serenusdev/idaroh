@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { requireAuthUser } from "@/lib/auth/guards";
+import { requireRole } from "@/lib/auth/guards";
 import MutabaahWorkspace from "@/modules/mutabaah/mutabaah-workspace";
 import { todayWibDate } from "@/modules/mutabaah/actions";
 import { hasAnyRole } from "@/lib/auth/role-utils";
@@ -7,12 +7,19 @@ import { hasAnyRole } from "@/lib/auth/role-utils";
 export const dynamic = "force-dynamic";
 
 export default async function MutabaahPage() {
-  const user = await requireAuthUser();
-  const canRecordCollectively = hasAnyRole(user, ["pengurus", "super_admin"]);
+  const user = await requireRole(["santri", "koordinator", "pengurus"]);
+  const canRecordCollectively = hasAnyRole(user, ["pengurus", "koordinator"]);
   const supabase = await createClient();
+  const today = await todayWibDate();
   const query = canRecordCollectively
-    ? supabase.from("students").select("id,full_name,nis").eq("is_active", true).order("full_name")
-    : supabase.from("students").select("id,full_name,nis").eq("profile_id", user.id).eq("is_active", true).limit(1);
-  const { data: students } = await query;
-  return <main className="w-full max-w-4xl mx-auto space-y-6 pb-20"><header><h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-on-surface">Mutaba&apos;ah &amp; halaqah</h1><p className="text-base text-muted-foreground mt-2">Catatan harian terikat NIS untuk santri berakun maupun santri reguler non-gawai.</p></header><MutabaahWorkspace students={students ?? []} today={await todayWibDate()} operator={canRecordCollectively} /></main>;
+    ? supabase.from("students").select("id,full_name,nis,dorm_room,halaqah_group").eq("is_active", true).order("full_name")
+    : supabase.from("students").select("id,full_name,nis,dorm_room,halaqah_group").eq("profile_id", user.id).eq("is_active", true).limit(1);
+  const [{ data: students, error: studentsError }, { data: dailyLogs, error: dailyLogsError }] = await Promise.all([
+    query,
+    supabase.from("mutabaah_logs").select("student_id").eq("log_date", today),
+  ]);
+  if (studentsError) throw studentsError;
+  if (dailyLogsError) throw dailyLogsError;
+  const loggedStudentIds = [...new Set((dailyLogs ?? []).map((log) => log.student_id))];
+  return <main className="w-full max-w-5xl mx-auto space-y-6 pb-20"><header><h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-on-surface">Mutaba&apos;ah &amp; halaqah</h1><p className="text-base text-muted-foreground mt-2">Catatan harian terikat NIS untuk santri berakun maupun santri reguler non-gawai.</p></header><MutabaahWorkspace students={students ?? []} today={today} operator={canRecordCollectively} loggedStudentIds={loggedStudentIds} /></main>;
 }

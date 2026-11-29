@@ -1,7 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import { getJakartaTime, requireAuthUser } from "@/lib/auth/guards";
+import { getJakartaTime, requireAuthUser, requireRole } from "@/lib/auth/guards";
 
 export type MutabaahChecklist = Record<string, boolean>;
 
@@ -59,6 +59,19 @@ export async function saveHalaqahLogAction(input: HalaqahInput) {
   });
   if (error) throw error;
   return data;
+}
+
+export async function getStudentMutabaahHistoryAction(studentId: string) {
+  await requireRole(["santri", "koordinator", "pengurus"]);
+  requireUuid(studentId, "student_id");
+  const supabase = await createClient();
+  const [mutabaah, halaqah] = await Promise.all([
+    supabase.from("mutabaah_logs").select("id,log_date,checklist,recorded_by").eq("student_id", studentId).order("log_date", { ascending: false }).limit(30),
+    supabase.from("halaqah_logs").select("id,session_date,entry_type,surah_name,ayah_from,ayah_to,quality_grade,tajwid_errors,notes").eq("student_id", studentId).order("session_date", { ascending: false }).limit(30),
+  ]);
+  if (mutabaah.error) throw mutabaah.error;
+  if (halaqah.error) throw halaqah.error;
+  return { mutabaahLogs: mutabaah.data ?? [], halaqahLogs: halaqah.data ?? [] };
 }
 
 export async function todayWibDate() {

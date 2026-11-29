@@ -19,6 +19,7 @@ import {
   holdsScheduleRole,
 } from "@/lib/schedule-policy";
 import { hasAnyRole, getRoleLabels } from "@/lib/auth/role-utils";
+import { getWaveModuleLinks } from "./wave-module-navigation";
 
 interface DesktopSidebarProps {
   user: UserProfile;
@@ -53,7 +54,11 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
   // admin.audit.read with yayasan/super_admin only. A link the database would
   // reject must not be offered here.
   const canViewTasks = holdsTaskRole(user, TASK_READ_ROLES);
-  const canManageReportCards = hasAnyRole(user, ["pengurus", "super_admin"]);
+  const canManageReportCards = hasAnyRole(user, ["pengurus", "koordinator", "yayasan"]);
+  const canUseStudentWorkflows = hasAnyRole(user, ["santri", "pengurus", "koordinator"]);
+  const canManageFeedback = hasAnyRole(user, ["pengurus", "koordinator"]);
+  const canViewOperationalAnalytics = hasAnyRole(user, ["pengurus", "yayasan", "koordinator"]);
+  const waveModuleNav = getWaveModuleLinks(user);
 
   // RVS-01: §3.4 keeps report.review with pengurus and koordinator only, so the queue entry follows
   // the same pair the Server Action guards. A yayasan or super_admin account would otherwise be
@@ -64,9 +69,14 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
     { label: "Beranda", href: "/", icon: "dashboard" },
     { label: "Presensi Harian", href: "/kehadiran", icon: "how_to_reg" },
     { label: "Laporan Aktivitas", href: "/laporan", icon: "edit_document" },
-    { label: "Mutaba'ah & Halaqah", href: "/mutabaah", icon: "menu_book" },
-    { label: "E-Tasrih / Gate Pass", href: "/tasrih", icon: "fact_check" },
+    ...(canUseStudentWorkflows ? [
+      { label: "Mutaba'ah & Halaqah", href: "/mutabaah", icon: "menu_book" },
+      { label: "E-Tasrih / Gate Pass", href: "/tasrih", icon: "fact_check" },
+    ] : []),
     ...(canManageReportCards ? [{ label: "Rapor Digital", href: "/rapor", icon: "description" }] : []),
+    ...(canManageFeedback ? [{ label: "Tinjauan Aspirasi", href: "/aspirasi/review", icon: "forum" }] : []),
+    ...(canViewOperationalAnalytics ? [{ label: "Analitik Operasional", href: "/admin/analytics", icon: "monitoring" }] : []),
+    ...waveModuleNav.map(({ label, href, icon }) => ({ label, href, icon })),
     ...(canReview ? [{ label: "Review Laporan", href: "/review", icon: "fact_check" }] : []),
     ...(canViewTasks ? [{ label: "Tugas & Proyek", href: "/tugas", icon: "task_alt" }] : []),
     { label: "Jadwal & Agenda", href: "/jadwal", icon: "calendar_month" },
@@ -83,8 +93,7 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
   ];
 
   const adminNav = [
-    { label: "Analitik Operasional", href: "/admin/analytics", icon: "monitoring" },
-    ...(hasAnyRole(user, ["pengurus", "super_admin"]) ? [{ label: "Telemetry Langsung", href: "/admin/live-telemetry", icon: "monitoring" }] : []),
+    ...(hasAnyRole(user, ["pengurus"]) ? [{ label: "Telemetry Langsung", href: "/admin/live-telemetry", icon: "monitoring" }] : []),
     { label: "Anggota & Reviewer", href: "/admin/people", icon: "groups" },
     { label: "Backup & Pemulihan", href: "/admin/backup", icon: "backup" },
     { label: "Uji Notifikasi", href: "/admin/notifications", icon: "notifications_active" },

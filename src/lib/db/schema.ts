@@ -171,11 +171,38 @@ export interface TasksTable {
   visibility: string;
 }
 
+export interface TaskAssigneesTable {
+  task_id: string;
+  user_id: string;
+  assigned_by: string | null;
+  assigned_at: string;
+  unassigned_at: string | null;
+}
+
 export interface TeamMembersTable {
   team_id: string;
   user_id: string;
+  team_role: "coordinator" | "member" | "assistant";
   valid_from: string;
   valid_to: string | null;
+}
+
+export interface TeamsTable {
+  id: string;
+  name: string;
+  slug: string;
+  status: "active" | "archived";
+  archived_at: string | null;
+}
+
+export interface StudentTeamAssignmentsTable {
+  id: string;
+  student_id: string;
+  team_id: string;
+  assigned_by: string;
+  assigned_at: string;
+  unassigned_by: string | null;
+  unassigned_at: string | null;
 }
 
 export interface AuditLogsTable {
@@ -291,6 +318,7 @@ export interface StudentsTable {
   profile_id: string | null;
   guardian_profile_id: string | null;
   is_active: boolean;
+  created_via: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -320,6 +348,10 @@ export interface ReportCardsTable {
   published_at: string | null;
   updated_by: string | null;
   updated_at: string;
+  drafted_by: string | null;
+  verified_by: string | null;
+  verified_at: string | null;
+  published_by: string | null;
 }
 
 export interface BatchJobsTable {
@@ -331,23 +363,50 @@ export interface BatchJobsTable {
   processed_items: number;
   failed_items: number;
   zip_gdrive_file_id: string | null;
+  archive_file_id: string | null;
   error_summary: unknown;
   created_by: string;
   created_at: string;
   completed_at: string | null;
+  scope_team_id: string | null;
+  idempotency_key: string | null;
+  event_id: string | null;
+  attempt_count: number;
+  updated_at: string;
 }
 
 export interface StoredFilesTable {
   id: string;
   gdrive_file_id: string;
-  folder_category: "avatars" | "reports" | "resources" | "raw-imports" | "rapor";
+  folder_category: "avatars" | "reports" | "resources" | "raw-imports" | "rapor" | "backups" | "violations" | "facilities";
   original_name: string;
   mime_type: string;
   byte_size: number;
   visibility: "public_cached" | "private_sensitive";
   owner_profile_id: string | null;
   related_student_id: string | null;
+  related_report_card_id: string | null;
+  related_team_id: string | null;
   created_at: string;
+}
+
+export interface StudentViolationsTable {
+  id: string;
+  student_id: string;
+  violation_type: string;
+  severity: "ringan" | "sedang" | "berat";
+  severity_points: number;
+  description: string;
+  occurred_at: string;
+  evidence_file_id: string | null;
+  status: "reported" | "under_review" | "resolved" | "dismissed";
+  follow_up: string | null;
+  reported_by: string;
+  updated_by: string | null;
+  resolved_by: string | null;
+  resolved_at: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 /**
@@ -363,7 +422,10 @@ export interface Database {
   gate_passes: GatePassesTable;
   daily_reports: DailyReportsTable;
   tasks: TasksTable;
+  task_assignees: TaskAssigneesTable;
   team_members: TeamMembersTable;
+  teams: TeamsTable;
+  student_team_assignments: StudentTeamAssignmentsTable;
   audit_logs: AuditLogsTable;
   export_logs: ExportLogsTable;
   email_outbox: EmailOutboxTable;
@@ -376,4 +438,5 @@ export interface Database {
   report_cards: ReportCardsTable;
   batch_jobs: BatchJobsTable;
   stored_files: StoredFilesTable;
+  student_violations: StudentViolationsTable;
 }

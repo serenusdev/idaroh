@@ -14,6 +14,7 @@ import { storageAdapter } from "@/lib/storage/gdrive";
 import { BACKUP_TABLES, buildBackupFiles, verifyBackupArtifactStructure } from "@/lib/backup-artifact";
 import { getReadOnlyDb } from "@/lib/db/reader";
 import { fetchAnalyticsDrilldown, type DrilldownMetric } from "@/lib/db/analytics-drilldown-queries";
+import { wibDateString } from "@/lib/time/wib";
 
 async function canAccessTask(
   supabase: ReturnType<typeof createAdminClient>,
@@ -103,8 +104,9 @@ export async function getOperationalAnalyticsAction(
   to?: string,
   teamId?: string
 ): Promise<OperationalAnalytics> {
-  const user = await requireRole(["super_admin", "yayasan", "pengurus", "koordinator"]);
+  const user = await requireRole(["yayasan", "pengurus", "koordinator"]);
   const period = periodDefaults(from, to);
+  const coordinatorScoped = hasAnyRole(user, ["koordinator"]) && !hasAnyRole(user, ["pengurus", "yayasan"]);
 
   if (process.env.VITEST) {
     return {
@@ -115,17 +117,19 @@ export async function getOperationalAnalyticsAction(
     };
   }
 
-  const admin = createAdminClient();
   const effectiveTeamId = teamId || null;
   let coordinatorTeamIds: string[] = [];
-  if (hasAnyRole(user, ["koordinator"])) {
-    const { data: memberships, error: membershipError } = await admin
-      .from("team_members")
-      .select("team_id")
-      .eq("user_id", user.id)
-      .is("valid_to", null);
-    if (membershipError) throw membershipError;
-    coordinatorTeamIds = Array.from(new Set((memberships || []).map((membership: any) => membership.team_id)));
+  if (coordinatorScoped) {
+    const memberships = await getReadOnlyDb().selectFrom("team_members")
+      .innerJoin("teams", "teams.id", "team_members.team_id")
+      .select("team_members.team_id")
+      .where("team_members.user_id", "=", user.id)
+      .where("team_members.team_role", "=", "coordinator")
+      .where("team_members.valid_from", "<=", wibDateString())
+      .where("team_members.valid_to", "is", null)
+      .where("teams.status", "=", "active")
+      .execute();
+    coordinatorTeamIds = Array.from(new Set(memberships.map((membership) => membership.team_id)));
     if (coordinatorTeamIds.length === 0) {
       return {
         period,
@@ -136,7 +140,7 @@ export async function getOperationalAnalyticsAction(
     }
   }
   const supabase = await createClient();
-  const rpcTeamIds = hasAnyRole(user, ["koordinator"]) ? coordinatorTeamIds : [effectiveTeamId];
+  const rpcTeamIds = coordinatorScoped ? coordinatorTeamIds : [effectiveTeamId];
   const results = await Promise.all(rpcTeamIds.map((scopeTeamId) => supabase.rpc("analytics_operational_summary", {
     p_from: period.from,
     p_to: period.to,
@@ -179,21 +183,20 @@ export async function getAnalyticsDrilldownAction(
   from?: string,
   to?: string
 ): Promise<AnalyticsDrilldownRow[]> {
-  const user = await requireRole(["super_admin", "yayasan", "pengurus", "koordinator"]);
+  const user = await requireRole(["yayasan", "pengurus", "koordinator"]);
   const period = periodDefaults(from, to);
+  const coordinatorScoped = hasAnyRole(user, ["koordinator"]) && !hasAnyRole(user, ["pengurus", "yayasan"]);
   if (process.env.VITEST) {
     return [{ id: "sample-1", label: "Contoh data operasional", detail: "Data drill-down siap ditampilkan", date: period.to, status: metric }];
   }
 
-  const canUseNamedDrilldown = hasAnyRole(user, ["yayasan", "pengurus", "koordinator"]);
-  if (!canUseNamedDrilldown) throw new Error("FORBIDDEN: drill-down operasional memerlukan peran operasional");
   return fetchAnalyticsDrilldown(
     getReadOnlyDb(),
     metric,
     period.from,
     period.to,
     user.id,
-    hasAnyRole(user, ["koordinator"]),
+    coordinatorScoped,
   );
 }
 

@@ -1184,7 +1184,7 @@ export async function uploadAvatarAction(
         original_name: file.name || `avatar.${ext}`,
         mime_type: file.type,
         byte_size: stored.byteSize,
-        visibility: "private_sensitive",
+        visibility: "public_cached",
         owner_profile_id: user.id,
       })
       .select("id")

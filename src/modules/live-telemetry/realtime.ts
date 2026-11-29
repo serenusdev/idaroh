@@ -6,13 +6,14 @@ import { createClient } from "@/lib/supabase/client";
 const SOURCE_TABLES = ["attendance_records", "daily_reports", "tasks"] as const;
 
 /** Invalidates a dashboard query once per burst of source-table changes. */
-export function useLiveTelemetryRealtime(onChange: () => void) {
+export function useLiveTelemetryRealtime(onChange: () => void, enabled = true) {
   const callbackRef = React.useRef(onChange);
   React.useEffect(() => {
     callbackRef.current = onChange;
   }, [onChange]);
 
   React.useEffect(() => {
+    if (!enabled) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let supabase: ReturnType<typeof createClient> | null = null;
     let channel: ReturnType<ReturnType<typeof createClient>["channel"]> | null = null;
@@ -39,5 +40,5 @@ export function useLiveTelemetryRealtime(onChange: () => void) {
       if (timer) clearTimeout(timer);
       if (supabase && channel) void supabase.removeChannel(channel);
     };
-  }, []);
+  }, [enabled]);
 }

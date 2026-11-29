@@ -1,0 +1,87 @@
+"use client";
+
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import { StudentCombobox, type StudentOption } from "@/modules/gate-pass/student-combobox";
+import { createStudentViolationAction, updateStudentViolationAction } from "./actions";
+
+export type ViolationListItem = {
+  id: string;
+  student_id: string;
+  violation_type: string;
+  severity: "ringan" | "sedang" | "berat";
+  severity_points: number;
+  description: string;
+  occurred_at: string;
+  status: "reported" | "under_review" | "resolved" | "dismissed";
+  follow_up: string | null;
+  reported_by: string;
+  evidence_file_id: string | null;
+  students: { full_name: string; nis: string } | null;
+};
+
+function displayStatus(status: ViolationListItem["status"]) {
+  return status === "reported" ? "Dilaporkan" : status === "under_review" ? "Dalam pembinaan" : status === "resolved" ? "Selesai" : "Ditutup";
+}
+
+export default function ViolationsWorkspace({ students, violations }: { students: StudentOption[]; violations: ViolationListItem[] }) {
+  const router = useRouter();
+  const [studentId, setStudentId] = React.useState("");
+  const [violationType, setViolationType] = React.useState("");
+  const [severity, setSeverity] = React.useState<ViolationListItem["severity"]>("ringan");
+  const [description, setDescription] = React.useState("");
+  const [evidence, setEvidence] = React.useState<File | null>(null);
+  const [followUps, setFollowUps] = React.useState<Record<string, string>>({});
+  const [busy, setBusy] = React.useState(false);
+  const [message, setMessage] = React.useState("");
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setMessage("");
+    const result = await createStudentViolationAction({ studentId, violationType, severity, description, evidence });
+    setBusy(false);
+    setMessage(result.success ? "Pelanggaran dicatat secara privat." : result.message ?? "Pencatatan gagal.");
+    if (result.success) {
+      setViolationType("");
+      setDescription("");
+      setEvidence(null);
+      router.refresh();
+    }
+  }
+
+  async function update(violation: ViolationListItem, status: "under_review" | "resolved" | "dismissed") {
+    setBusy(true);
+    setMessage("");
+    const result = await updateStudentViolationAction(violation.id, status, followUps[violation.id] ?? "");
+    setBusy(false);
+    setMessage(result.success ? "Tindak lanjut pembinaan tersimpan." : result.message ?? "Tindak lanjut gagal.");
+    if (result.success) router.refresh();
+  }
+
+  return (
+    <div className="space-y-6">
+      <form onSubmit={submit} className="grid gap-4 rounded-2xl border border-border bg-card p-5 md:grid-cols-2">
+        <div className="md:col-span-2"><h2 className="text-lg font-semibold">Catat pelanggaran & pembinaan</h2><p className="text-sm text-muted-foreground">Pencatatan dibatasi ke assignment tim aktif; bukti disimpan privat di Google Drive.</p></div>
+        <div className="md:col-span-2"><StudentCombobox students={students} value={studentId} onChange={setStudentId} /></div>
+        <label className="text-sm">Jenis pelanggaran<input required minLength={2} maxLength={80} value={violationType} onChange={(event) => setViolationType(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
+        <label className="text-sm">Tingkat<select value={severity} onChange={(event) => setSeverity(event.target.value as ViolationListItem["severity"])} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3"><option value="ringan">Ringan · 1 poin</option><option value="sedang">Sedang · 3 poin</option><option value="berat">Berat · 5 poin</option></select></label>
+        <label className="text-sm md:col-span-2">Kronologi<textarea required minLength={5} maxLength={4000} rows={4} value={description} onChange={(event) => setDescription(event.target.value)} className="mt-1 w-full rounded-lg border border-input bg-background p-3" /></label>
+        <label className="text-sm md:col-span-2">Foto/PDF bukti (opsional, maks. 8 MB)<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(event) => setEvidence(event.target.files?.[0] ?? null)} className="mt-1 block w-full rounded-lg border border-border bg-background p-2" /></label>
+        <button type="submit" disabled={busy || !studentId} className="min-h-11 rounded-lg bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">{busy ? "Menyimpan…" : "Simpan catatan"}</button>
+        {message && <p role="status" aria-live="polite" className="self-center text-sm text-muted-foreground">{message}</p>}
+      </form>
+
+      <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+        <div><h2 className="text-lg font-semibold">Kronologi & tindak lanjut</h2><p className="text-sm text-muted-foreground">Penutupan laporan harus dilakukan oleh petugas yang berbeda dari pelapor.</p></div>
+        {violations.length ? violations.map((violation) => <article key={violation.id} className="space-y-3 rounded-xl border border-border p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-semibold">{violation.students?.full_name ?? "Santri"} <span className="font-mono text-sm text-muted-foreground">· {violation.students?.nis ?? "—"}</span></p><p className="text-sm">{violation.violation_type} · tingkat {violation.severity} · {violation.severity_points} poin</p><p className="text-xs text-muted-foreground">{new Date(violation.occurred_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs">{displayStatus(violation.status)}</span></div>
+          <p className="whitespace-pre-wrap text-sm text-muted-foreground">{violation.description}</p>
+          {violation.evidence_file_id && <a href={`/api/files/${violation.evidence_file_id}`} className="inline-flex rounded-lg border border-border px-3 py-2 text-sm">Lihat bukti privat</a>}
+          {violation.follow_up && <p className="rounded-lg bg-muted/40 p-3 text-sm">Tindak lanjut: {violation.follow_up}</p>}
+          {!['resolved', 'dismissed'].includes(violation.status) && <div className="flex flex-wrap gap-2"><input value={followUps[violation.id] ?? ""} onChange={(event) => setFollowUps({ ...followUps, [violation.id]: event.target.value })} placeholder="Catatan pembinaan / tindak lanjut" className="min-h-10 min-w-48 flex-1 rounded-lg border border-input bg-background px-3 text-sm" />{violation.status === "reported" && <button type="button" disabled={busy} onClick={() => void update(violation, "under_review")} className="rounded-lg border border-border px-3 py-2 text-sm">Mulai pembinaan</button>}{violation.status === "under_review" && <><button type="button" disabled={busy} onClick={() => void update(violation, "resolved")} className="rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">Selesaikan</button><button type="button" disabled={busy} onClick={() => void update(violation, "dismissed")} className="rounded-lg border border-border px-3 py-2 text-sm">Tutup</button></>}</div>}
+        </article>) : <p className="rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">Belum ada laporan pelanggaran dalam scope tim ini.</p>}
+      </section>
+    </div>
+  );
+}

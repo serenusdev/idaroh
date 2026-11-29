@@ -45,7 +45,7 @@ function TrendChart({ data }: { data: LiveTelemetry["attendanceTrend"] }) {
 
 export default function LiveTelemetryPage() {
   const { user } = useIdentity();
-  const allowed = hasAnyRole(user, ["pengurus", "super_admin"]);
+  const allowed = hasAnyRole(user, ["pengurus"]);
   const query = useQuery({
     queryKey: cacheKeys.liveTelemetry(user),
     queryFn: getLiveTelemetryAction,
@@ -53,13 +53,13 @@ export default function LiveTelemetryPage() {
     staleTime: 15_000,
     retry: 1,
   });
-  useLiveTelemetryRealtime(() => { void query.refetch(); });
+  useLiveTelemetryRealtime(() => { void query.refetch(); }, allowed);
   const data = query.data?.ok ? query.data.data : EMPTY;
   const failure = query.data && !query.data.ok ? query.data : null;
   const attendance = data.attendanceToday;
   const reportRate = data.reports.expectedToday ? Math.round((data.reports.submittedToday / data.reports.expectedToday) * 100) : 0;
 
-  if (!allowed) return <UnauthorizedState requiredRole="Pengurus / Super Admin" />;
+  if (!allowed) return <UnauthorizedState requiredRole="Pengurus" />;
 
   return (
     <main className="w-full max-w-6xl mx-auto space-y-6 pb-20" data-ui="live-telemetry-screen">

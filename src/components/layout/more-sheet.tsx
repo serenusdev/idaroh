@@ -16,17 +16,19 @@ import {
   holdsScheduleRole,
 } from "@/lib/schedule-policy";
 import { hasAnyRole } from "@/lib/auth/role-utils";
+import type { WaveModuleNavigationItem } from "./wave-module-navigation";
 
 interface MoreSheetProps {
   isOpen: boolean;
   onClose: () => void;
   user: UserProfile;
+  modules: WaveModuleNavigationItem[];
 }
 
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function MoreSheet({ isOpen, onClose, user }: MoreSheetProps) {
+export function MoreSheet({ isOpen, onClose, user, modules }: MoreSheetProps) {
   const router = useRouter();
   const panelRef = React.useRef<HTMLDivElement>(null);
 
@@ -78,7 +80,10 @@ export function MoreSheet({ isOpen, onClose, user }: MoreSheetProps) {
 
   // §3.5: every role except super_admin has a task read scope.
   const canViewTasks = holdsTaskRole(user, TASK_READ_ROLES);
-  const canManageReportCards = hasAnyRole(user, ["pengurus", "super_admin"]);
+  const canManageReportCards = hasAnyRole(user, ["pengurus", "koordinator", "yayasan"]);
+  const canManageFeedback = hasAnyRole(user, ["pengurus", "koordinator"]);
+  const canUseStudentWorkflows = hasAnyRole(user, ["santri", "pengurus", "koordinator"]);
+  const canViewOperationalAnalytics = hasAnyRole(user, ["pengurus", "yayasan", "koordinator"]);
 
   return (
     <div className="fixed inset-0 z-50 md:hidden flex flex-col justify-end">
@@ -194,19 +199,37 @@ export function MoreSheet({ isOpen, onClose, user }: MoreSheetProps) {
             </div>
           </Link>
 
-          <Link href="/mutabaah" onClick={onClose} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface hover:bg-accent/40 active:bg-accent transition-colors">
-            <span className="material-symbols-outlined text-primary text-[22px]">menu_book</span>
-            <div className="flex-1"><span className="font-label-md text-label-md block">Mutaba&apos;ah &amp; Halaqah</span><span className="font-body-sm text-[11px] text-muted-foreground block">Catatan ibadah dan setoran Al-Qur&apos;an</span></div>
-          </Link>
-
-          <Link href="/tasrih" onClick={onClose} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface hover:bg-accent/40 active:bg-accent transition-colors">
-            <span className="material-symbols-outlined text-primary text-[22px]">fact_check</span>
-            <div className="flex-1"><span className="font-label-md text-label-md block">E-Tasrih / Gate Pass</span><span className="font-body-sm text-[11px] text-muted-foreground block">Pengajuan dan pemindaian izin keluar</span></div>
-          </Link>
+          {canUseStudentWorkflows && <>
+            <Link href="/mutabaah" onClick={onClose} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface hover:bg-accent/40 active:bg-accent transition-colors">
+              <span className="material-symbols-outlined text-primary text-[22px]">menu_book</span>
+              <div className="flex-1"><span className="font-label-md text-label-md block">Mutaba&apos;ah &amp; Halaqah</span><span className="font-body-sm text-[11px] text-muted-foreground block">Catatan ibadah dan setoran Al-Qur&apos;an</span></div>
+            </Link>
+            <Link href="/tasrih" onClick={onClose} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface hover:bg-accent/40 active:bg-accent transition-colors">
+              <span className="material-symbols-outlined text-primary text-[22px]">fact_check</span>
+              <div className="flex-1"><span className="font-label-md text-label-md block">E-Tasrih / Gate Pass</span><span className="font-body-sm text-[11px] text-muted-foreground block">Pengajuan dan pemindaian izin keluar</span></div>
+            </Link>
+          </>}
 
           {canManageReportCards && <Link href="/rapor" onClick={onClose} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface hover:bg-accent/40 active:bg-accent transition-colors">
             <span className="material-symbols-outlined text-primary text-[22px]">description</span>
             <div className="flex-1"><span className="font-label-md text-label-md block">Rapor Digital</span><span className="font-body-sm text-[11px] text-muted-foreground block">Koreksi rapor dan ringkasan tahfidz</span></div>
+          </Link>}
+
+          {canViewOperationalAnalytics && <Link href="/admin/analytics" onClick={onClose} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface hover:bg-accent/40 active:bg-accent transition-colors">
+            <span className="material-symbols-outlined text-primary text-[22px]">monitoring</span>
+            <div className="flex-1"><span className="font-label-md text-label-md block">Analitik Operasional</span><span className="font-body-sm text-[11px] text-muted-foreground block">Ringkasan; detail sesuai scope izin</span></div>
+          </Link>}
+
+          {modules.map((module) => (
+            <Link key={module.href} href={module.href} onClick={onClose} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface hover:bg-accent/40 active:bg-accent transition-colors">
+              <span aria-hidden="true" className="material-symbols-outlined text-primary text-[22px]">{module.icon}</span>
+              <div className="flex-1"><span className="font-label-md text-label-md block">{module.label}</span><span className="font-body-sm text-[11px] text-muted-foreground block">{module.description}</span></div>
+            </Link>
+          ))}
+
+          {canManageFeedback && <Link href="/aspirasi/review" onClick={onClose} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface hover:bg-accent/40 active:bg-accent transition-colors">
+            <span aria-hidden="true" className="material-symbols-outlined text-primary text-[22px]">forum</span>
+            <div className="flex-1"><span className="font-label-md text-label-md block">Tinjauan Aspirasi</span><span className="font-body-sm text-[11px] text-muted-foreground block">Moderasi dan tanggapan resmi</span></div>
           </Link>}
 
           {/* §3.6: a koordinator runs the agenda page for its own teams but holds none of
@@ -353,11 +376,7 @@ export function MoreSheet({ isOpen, onClose, user }: MoreSheetProps) {
                 </div>
               </Link>
 
-              <Link href="/admin/analytics" onClick={onClose} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface hover:bg-accent/40 active:bg-accent transition-colors">
-                <span className="material-symbols-outlined text-primary text-[22px]">monitoring</span>
-                <div className="flex-1"><span className="font-label-md text-label-md block">Analitik Operasional</span><span className="font-body-sm text-[11px] text-muted-foreground block">Grafik, periode, dan drill-down record</span></div>
-              </Link>
-              {hasAnyRole(user, ["pengurus", "super_admin"]) && <Link href="/admin/live-telemetry" onClick={onClose} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface hover:bg-accent/40 active:bg-accent transition-colors"><span className="material-symbols-outlined text-primary text-[22px]">monitoring</span><div className="flex-1"><span className="font-label-md text-label-md block">Telemetry Langsung</span><span className="font-body-sm text-[11px] text-muted-foreground block">Presensi, tugas, dan laporan terkini</span></div></Link>}
+              {hasAnyRole(user, ["pengurus"]) && <Link href="/admin/live-telemetry" onClick={onClose} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface hover:bg-accent/40 active:bg-accent transition-colors"><span className="material-symbols-outlined text-primary text-[22px]">monitoring</span><div className="flex-1"><span className="font-label-md text-label-md block">Telemetry Langsung</span><span className="font-body-sm text-[11px] text-muted-foreground block">Presensi, tugas, dan laporan terkini</span></div></Link>}
               <Link href="/admin/people" onClick={onClose} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface hover:bg-accent/40 active:bg-accent transition-colors">
                 <span className="material-symbols-outlined text-primary text-[22px]">groups</span>
                 <div className="flex-1"><span className="font-label-md text-label-md block">Anggota &amp; Reviewer</span><span className="font-body-sm text-[11px] text-muted-foreground block">Struktur tim dan penugasan review</span></div>

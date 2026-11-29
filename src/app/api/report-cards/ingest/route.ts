@@ -1,39 +1,90 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/guards";
-import { parseCsv, parseXlsx, matchStudent } from "@/modules/report-cards/parser";
+import { matchStudent, parseCsv, parseXlsx } from "@/modules/report-cards/parser";
 import { storageAdapter } from "@/lib/storage/gdrive";
 import { extractReportRowsFromImage } from "@/modules/report-cards/smart-scan";
+import type { ParsedReportRow } from "@/modules/report-cards/types";
 
 export const runtime = "nodejs";
+const MAX_FILE_BYTES = 12 * 1024 * 1024;
+const MAX_PREVIEW_ROWS = 250;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export async function POST(request: Request) {
   try {
-    const actor = await requireRole(["pengurus", "super_admin"]);
+    const actor = await requireRole(["pengurus", "koordinator"]);
     const form = await request.formData();
     const file = form.get("file");
     const termId = String(form.get("term_id") ?? "");
-    if (!(file instanceof File) || !termId) return NextResponse.json({ error: "file dan term_id wajib diisi" }, { status: 400 });
+    if (!(file instanceof File) || !UUID.test(termId)) return NextResponse.json({ error: "File dan semester yang valid wajib diisi." }, { status: 400 });
+    if (file.size === 0 || file.size > MAX_FILE_BYTES) return NextResponse.json({ error: "Ukuran file harus antara 1 byte dan 12 MB." }, { status: 413 });
+
+    const lowerName = file.name.toLowerCase();
+    const isCsv = lowerName.endsWith(".csv");
+    const isXlsx = lowerName.endsWith(".xlsx");
+    const isImage = file.type.startsWith("image/") || /\.(png|jpe?g|webp|heic)$/i.test(lowerName);
+    if (!isCsv && !isXlsx && !isImage) return NextResponse.json({ error: "Format yang didukung: CSV, XLSX, PNG, JPG, WEBP, atau HEIC." }, { status: 415 });
+
     const body = new Uint8Array(await file.arrayBuffer());
-    const raw = await storageAdapter.upload({ category: "raw-imports", path: `${termId}/${Date.now()}-${file.name}`, body, mimeType: file.type || "application/octet-stream" });
     const supabase = await createClient();
-    const { error: metadataError } = await supabase.from("stored_files").insert({ gdrive_file_id: raw.id, folder_category: "raw-imports", original_name: file.name, mime_type: file.type || "application/octet-stream", byte_size: body.byteLength, visibility: "private_sensitive", owner_profile_id: actor.id });
-    if (metadataError) throw metadataError;
     const { data: students, error } = await supabase.from("students").select("id,nis,full_name").eq("is_active", true);
     if (error) throw error;
-    const lowerName = file.name.toLowerCase();
-    const image = file.type.startsWith("image/") || /\.(png|jpe?g|webp|heic)$/i.test(lowerName);
-    const scan = image ? await extractReportRowsFromImage(body, file.type || "image/jpeg") : null;
-    const rows = lowerName.endsWith(".csv") ? parseCsv(new TextDecoder().decode(body)) : lowerName.endsWith(".xlsx") || lowerName.endsWith(".xls") ? parseXlsx(body) : scan?.rows ?? [];
-    const matched = rows.map((row) => ({ row, ...matchStudent(row, students ?? []) }));
-    const lowConfidence = matched.filter((item) => item.confidence < 0.85 || !item.student).map((item) => ({ sourceRow: item.row.sourceRow, confidence: item.confidence, nis: item.row.nis, fullName: item.row.fullName }));
-    for (const item of matched.filter((candidate) => candidate.student && candidate.confidence >= 0.85)) {
-      const { error: saveError } = await supabase.rpc("upsert_wave5_report_card", { p_student_id: item.student!.id, p_term_id: termId, p_tahfidz_data: item.row.tahfidzData ?? {}, p_diniyah_scores: item.row.diniyahScores ?? [], p_adab_scores: item.row.adabScores ?? {}, p_attendance_summary: item.row.attendanceSummary ?? { source: "raw-import" }, p_status: "draft" });
-      if (saveError) throw saveError;
+    let rows: ParsedReportRow[] = [];
+    let parser = "manual-review-required";
+    if (isCsv) {
+      rows = parseCsv(new TextDecoder("utf-8", { fatal: true }).decode(body));
+      parser = "csv";
+    } else if (isXlsx) {
+      rows = parseXlsx(body);
+      parser = "xlsx";
+    } else {
+      const extension = /\.(png|jpe?g|webp|heic)$/i.exec(lowerName)?.[1]?.toLowerCase();
+      const imageMime = file.type || (extension === "png" ? "image/png" : extension === "webp" ? "image/webp" : extension === "heic" ? "image/heic" : "image/jpeg");
+      try {
+        const scan = await extractReportRowsFromImage(body, imageMime);
+        rows = scan.rows;
+        parser = scan.mode;
+      } catch {
+        parser = "manual-review-required";
+      }
     }
-    return NextResponse.json({ accepted: true, storage: raw, rows: rows.length, matched: matched.length - lowConfidence.length, reviewRequired: lowConfidence, actorId: actor.id, parser: scan?.mode ?? (rows.length ? (lowerName.endsWith(".csv") ? "csv" : "xlsx") : "manual-review-required") }, { status: 202 });
+    if (rows.length > MAX_PREVIEW_ROWS) return NextResponse.json({ error: `File berisi lebih dari ${MAX_PREVIEW_ROWS} baris; pecah file sebelum mengimpor.` }, { status: 413 });
+
+    const previewRows = rows.map((row) => {
+      const match = matchStudent(row, students ?? []);
+      return {
+        sourceRow: row.sourceRow,
+        row,
+        studentId: match.student?.id ?? null,
+        studentName: match.student?.full_name ?? null,
+        studentNis: match.student?.nis ?? null,
+        confidence: match.confidence,
+        selected: Boolean(match.student && match.confidence >= 0.85),
+      };
+    });
+
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]+/g, "_").slice(-100) || "import-file";
+    const raw = await storageAdapter.upload({ category: "raw-imports", path: `${termId}/${randomUUID()}-${safeName}`, body, mimeType: file.type || "application/octet-stream" });
+    const { error: metadataError } = await supabase.from("stored_files").insert({
+      gdrive_file_id: raw.id,
+      folder_category: "raw-imports",
+      original_name: safeName,
+      mime_type: file.type || "application/octet-stream",
+      byte_size: body.byteLength,
+      visibility: "private_sensitive",
+      owner_profile_id: actor.id,
+    });
+    if (metadataError) {
+      await storageAdapter.delete(raw.id).catch(() => undefined);
+      throw metadataError;
+    }
+
+    return NextResponse.json({ previewRows, students: students ?? [], parser, sourceStored: true }, { status: 200 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Gagal memproses unggahan";
-    return NextResponse.json({ error: message }, { status: message.startsWith("FORBIDDEN") ? 403 : 500 });
+    const status = message.startsWith("FORBIDDEN") ? 403 : message.startsWith("UNAUTHORIZED") ? 401 : message.startsWith("INVALID_") ? 400 : 500;
+    return NextResponse.json({ error: message }, { status });
   }
 }

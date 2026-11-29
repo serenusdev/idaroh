@@ -1,9 +1,33 @@
+import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
 
 export default async function VerifyReportCardPage({ params }: { params: Promise<{ hash: string }> }) {
   const { hash } = await params;
+  if (!/^[a-f0-9]{32}$/i.test(hash)) notFound();
   const supabase = await createClient();
-  const { data } = await supabase.rpc("verify_report_card_public", { p_hash: hash });
-  const result = Array.isArray(data) ? data[0] : data;
-  return <main className="mx-auto max-w-xl p-6"><h1 className="text-2xl font-semibold">Verifikasi Rapor</h1><p className="mt-4">Status: {result?.is_valid ? "Valid" : "Tidak ditemukan"}</p>{result?.is_valid && <p className="mt-2">{result.masked_student_name} · NIS ***{result.nis_suffix} · {result.term_name}</p>}</main>;
+  const { data, error } = await supabase.rpc("verify_report_card_public", { p_hash: hash });
+  if (error) throw error;
+  const verification = data?.[0];
+
+  return (
+    <main className="mx-auto flex min-h-screen w-full max-w-xl items-center px-4 py-12">
+      <section className="w-full space-y-5 rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
+        <div className="flex items-center gap-3">
+          <div className={`flex h-11 w-11 items-center justify-center rounded-full ${verification?.is_valid ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground"}`}>
+            <span aria-hidden="true" className="material-symbols-outlined">{verification?.is_valid ? "verified" : "report_problem"}</span>
+          </div>
+          <div><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Verifikasi rapor digital</p><h1 className="text-xl font-semibold">{verification?.is_valid ? "Rapor terverifikasi" : "Rapor tidak ditemukan"}</h1></div>
+        </div>
+        {verification?.is_valid ? <dl className="grid gap-3 rounded-xl bg-muted/30 p-4 text-sm">
+          <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Nama</dt><dd className="text-right font-medium">{verification.masked_student_name}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Akhiran NIS</dt><dd className="font-mono">••••{verification.nis_suffix}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Semester</dt><dd className="text-right">{verification.term_name}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Dipublikasikan</dt><dd className="text-right">{verification.published_at ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" }).format(new Date(verification.published_at)) : "—"} WIB</dd></div>
+        </dl> : <p className="text-sm text-muted-foreground">Kode ini tidak cocok dengan rapor yang telah dipublikasikan.</p>}
+        <p className="text-xs text-muted-foreground">Halaman ini hanya menampilkan data minimum untuk memeriksa status publikasi; isi rapor tidak ditampilkan.</p>
+      </section>
+    </main>
+  );
 }

@@ -16,6 +16,8 @@ export interface ReportCardBatchItem {
   studentId: string;
   nis: string;
   fullName: string;
+  termCode?: string;
+  termName?: string;
   dormRoom: string | null;
   halaqahGroup: string | null;
   verificationHash: string;

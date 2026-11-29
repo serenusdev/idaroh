@@ -44,6 +44,8 @@ function Segment({ label, value, metric, onOpen, tone = "text-primary" }: { labe
 
 export default function AdminAnalyticsPage() {
   const { user } = useIdentity();
+  const canReadAnalytics = hasAnyRole(user, ["yayasan", "pengurus", "koordinator"]);
+  const canReadDrilldown = hasAnyRole(user, ["yayasan", "pengurus", "koordinator"]);
   const [from, setFrom] = React.useState("");
   const [to, setTo] = React.useState("");
   const [drilldown, setDrilldown] = React.useState<{ metric: MetricKey; rows: AnalyticsDrilldownRow[] } | null>(null);
@@ -55,6 +57,7 @@ export default function AdminAnalyticsPage() {
   const analyticsQuery = useQuery({
     queryKey: cacheKeys.adminAnalytics(user, from, to),
     queryFn: () => getOperationalAnalyticsAction(from || undefined, to || undefined),
+    enabled: canReadAnalytics,
   });
   const data = analyticsQuery.data ?? EMPTY;
   const loading = analyticsQuery.isLoading;
@@ -65,11 +68,12 @@ export default function AdminAnalyticsPage() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  if (!hasAnyRole(user, ["super_admin", "yayasan", "pengurus", "koordinator"])) {
+  if (!canReadAnalytics) {
     return <UnauthorizedState requiredRole="Koordinator / Pengurus / Yayasan" />;
   }
 
   const openDrilldown = async (metric: MetricKey) => {
+    if (!canReadDrilldown) return;
     setDrilldownLoading(true);
     setDrilldownError(null);
     try {
@@ -97,6 +101,8 @@ export default function AdminAnalyticsPage() {
         </div>
       </header>
 
+      {!canReadDrilldown && <p className="text-xs text-muted-foreground">Detail record tidak tersedia untuk peran ini.</p>}
+
       {analyticsQuery.error && (
         <div role="alert" className="rounded-2xl border border-error/30 bg-error-container/30 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-2">
@@ -116,21 +122,21 @@ export default function AdminAnalyticsPage() {
           <div className="flex justify-between items-start"><div><p className="text-xs uppercase tracking-wider text-muted-foreground">Presensi</p><p className="text-3xl font-mono font-bold text-primary mt-1">{rate(data.attendance.checkedIn, data.attendance.population)}</p><p className="text-xs text-muted-foreground">{data.attendance.checkedIn} dari {data.attendance.population} wajib check-in</p></div><span className="material-symbols-outlined text-primary">how_to_reg</span></div>
           <Bar label="Tepat waktu" value={data.attendance.onTime} max={data.attendance.population} />
           <Bar label="Toleransi" value={data.attendance.grace} max={data.attendance.population} tone="bg-warning" />
-          <div className="flex flex-wrap gap-x-4 gap-y-2"><Segment label="Tepat waktu" value={data.attendance.onTime} metric="attendance_on_time" onOpen={openDrilldown} /><Segment label="Toleransi" value={data.attendance.grace} metric="attendance_grace" onOpen={openDrilldown} tone="text-warning" /><Segment label="Terlambat" value={data.attendance.late} metric="attendance_late" onOpen={openDrilldown} tone="text-error" /><Segment label="Belum check-in" value={Math.max(0, data.attendance.population - data.attendance.checkedIn)} metric="attendance_no_checkin" onOpen={openDrilldown} tone="text-muted-foreground" /></div>
+          <div className="flex flex-wrap gap-x-4 gap-y-2">{canReadDrilldown && <><Segment label="Tepat waktu" value={data.attendance.onTime} metric="attendance_on_time" onOpen={openDrilldown} /><Segment label="Toleransi" value={data.attendance.grace} metric="attendance_grace" onOpen={openDrilldown} tone="text-warning" /><Segment label="Terlambat" value={data.attendance.late} metric="attendance_late" onOpen={openDrilldown} tone="text-error" /><Segment label="Belum check-in" value={Math.max(0, data.attendance.population - data.attendance.checkedIn)} metric="attendance_no_checkin" onOpen={openDrilldown} tone="text-muted-foreground" /></>}</div>
         </section>
 
         <section className="rounded-2xl border border-border bg-card p-5 space-y-4">
           <div className="flex justify-between items-start"><div><p className="text-xs uppercase tracking-wider text-muted-foreground">Laporan</p><p className="text-3xl font-mono font-bold text-primary mt-1">{rate(data.reports.submitted, data.reports.total)}</p><p className="text-xs text-muted-foreground">{data.reports.submitted} dari {data.reports.total} laporan terkirim</p></div><span className="material-symbols-outlined text-primary">edit_document</span></div>
           <Bar label="Terkirim" value={data.reports.submitted} max={data.reports.total} />
           <Bar label="Terlambat" value={data.reports.late} max={data.reports.total} tone="bg-warning" />
-          <div className="flex flex-wrap gap-x-4 gap-y-2"><Segment label="Terkirim" value={data.reports.submitted} metric="reports_submitted" onOpen={openDrilldown} /><Segment label="Terlambat" value={data.reports.late} metric="reports_late" onOpen={openDrilldown} tone="text-warning" /><Segment label="Backlog review" value={data.reports.reviewBacklog} metric="reports_backlog" onOpen={openDrilldown} tone="text-error" /></div>
+          <div className="flex flex-wrap gap-x-4 gap-y-2">{canReadDrilldown && <><Segment label="Terkirim" value={data.reports.submitted} metric="reports_submitted" onOpen={openDrilldown} /><Segment label="Terlambat" value={data.reports.late} metric="reports_late" onOpen={openDrilldown} tone="text-warning" /><Segment label="Backlog review" value={data.reports.reviewBacklog} metric="reports_backlog" onOpen={openDrilldown} tone="text-error" /></>}</div>
         </section>
 
         <section className="rounded-2xl border border-border bg-card p-5 space-y-4">
           <div className="flex justify-between items-start"><div><p className="text-xs uppercase tracking-wider text-muted-foreground">Tugas</p><p className="text-3xl font-mono font-bold text-primary mt-1">{data.tasks.open}</p><p className="text-xs text-muted-foreground">tugas masih terbuka</p></div><span className="material-symbols-outlined text-primary">task_alt</span></div>
           <Bar label="Selesai periode ini" value={data.tasks.completed} max={Math.max(data.tasks.completed, data.tasks.open, 1)} />
           <Bar label="Melewati tenggat" value={data.tasks.overdue} max={Math.max(data.tasks.open, 1)} tone="bg-error" />
-          <div className="flex flex-wrap gap-x-4 gap-y-2"><Segment label="Terbuka" value={data.tasks.open} metric="tasks_open" onOpen={openDrilldown} /><Segment label="Selesai" value={data.tasks.completed} metric="tasks_completed" onOpen={openDrilldown} /><Segment label="Melewati tenggat" value={data.tasks.overdue} metric="tasks_overdue" onOpen={openDrilldown} tone="text-error" /></div>
+          <div className="flex flex-wrap gap-x-4 gap-y-2">{canReadDrilldown && <><Segment label="Terbuka" value={data.tasks.open} metric="tasks_open" onOpen={openDrilldown} /><Segment label="Selesai" value={data.tasks.completed} metric="tasks_completed" onOpen={openDrilldown} /><Segment label="Melewati tenggat" value={data.tasks.overdue} metric="tasks_overdue" onOpen={openDrilldown} tone="text-error" /></>}</div>
         </section>
       </div>
       )}

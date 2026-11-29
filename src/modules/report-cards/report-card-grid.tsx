@@ -1,27 +1,170 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
+import { publishReportCardAction, verifyReportCardAction } from "./actions";
 
-type Row = { id: string; student_id: string; status: string; tahfidz_data: Record<string, unknown>; diniyah_scores: unknown[]; adab_scores: Record<string, unknown>; attendance_summary: Record<string, unknown>; students: { nis: string; full_name: string } | null };
-const column = createColumnHelper<Row>();
+type Grade = "Mumtaz" | "Jayyid Jiddan" | "Jayyid" | "Maqbul" | "Perlu Pendampingan";
+export type ReportCardRubric = { tahfidz: Record<string, unknown>; diniyah: { subjects: string[] }; adab: { aspects: string[] } };
+type Score = { subject: string; score: number; grade?: string };
+export type ReportCardGridRow = {
+  id: string;
+  student_id: string;
+  status: "draft" | "verified" | "published";
+  tahfidz_data: Record<string, unknown>;
+  diniyah_scores: unknown[];
+  adab_scores: Record<string, unknown>;
+  attendance_summary: Record<string, unknown>;
+  students: { nis: string; full_name: string } | null;
+};
+const column = createColumnHelper<ReportCardGridRow>();
 
-export default function ReportCardGrid({ termId, initialRows }: { termId: string; initialRows: Row[] }) {
+const GRADES: Grade[] = ["Mumtaz", "Jayyid Jiddan", "Jayyid", "Maqbul", "Perlu Pendampingan"];
+
+function gradeFromScore(score: number): Grade {
+  if (score >= 90) return "Mumtaz";
+  if (score >= 80) return "Jayyid Jiddan";
+  if (score >= 70) return "Jayyid";
+  if (score >= 60) return "Maqbul";
+  return "Perlu Pendampingan";
+}
+
+function scores(row: ReportCardGridRow): Score[] {
+  return Array.isArray(row.diniyah_scores) ? row.diniyah_scores.filter((item): item is Score => Boolean(item && typeof item === "object" && "subject" in item)) : [];
+}
+
+function summaryValue(summary: Record<string, unknown>, key: string) {
+  const value = summary[key];
+  return typeof value === "number" ? value : 0;
+}
+
+export default function ReportCardGrid({
+  termId,
+  initialRows,
+  rubric,
+  canVerify,
+  canPublish,
+  canEdit,
+}: {
+  termId: string;
+  initialRows: ReportCardGridRow[];
+  rubric: ReportCardRubric;
+  canVerify: boolean;
+  canPublish: boolean;
+  canEdit: boolean;
+}) {
+  const router = useRouter();
   const [rows, setRows] = useState(initialRows);
-  const timers = useRef<Record<string, number>>({});
-  const update = useCallback((id: string, patch: Record<string, unknown>) => {
-    setRows((current) => current.map((row) => row.id === id ? { ...row, ...(patch.tahfidzData ? { tahfidz_data: patch.tahfidzData as Row["tahfidz_data"] } : {}) } : row));
-    const row = rows.find((item) => item.id === id);
+  const rowsRef = useRef(rows);
+  const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const [saveStates, setSaveStates] = useState<Record<string, string>>({});
+  const [notice, setNotice] = useState("");
+  useEffect(() => { rowsRef.current = rows; }, [rows]);
+  useEffect(() => {
+    rowsRef.current = initialRows;
+    setRows(initialRows);
+  }, [initialRows]);
+
+  const update = useCallback((id: string, patch: Partial<Pick<ReportCardGridRow, "tahfidz_data" | "diniyah_scores" | "adab_scores">>) => {
+    const nextRows = rowsRef.current.map((row) => row.id === id ? { ...row, ...patch } : row);
+    rowsRef.current = nextRows;
+    setRows(nextRows);
+    const row = nextRows.find((item) => item.id === id);
     if (!row) return;
-    window.clearTimeout(timers.current[id]);
-    timers.current[id] = window.setTimeout(() => void fetch("/api/report-cards", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ termId, studentId: row.student_id, tahfidzData: patch.tahfidzData ?? row.tahfidz_data, diniyahScores: row.diniyah_scores, adabScores: row.adab_scores, attendanceSummary: row.attendance_summary, status: row.status }) }), 800);
-  }, [rows, termId]);
+    if (row.status !== "draft") return;
+    clearTimeout(timers.current[id]);
+    setSaveStates((current) => ({ ...current, [id]: "Menyimpan…" }));
+    timers.current[id] = setTimeout(async () => {
+      try {
+        const response = await fetch("/api/report-cards", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            termId,
+            studentId: row.student_id,
+            tahfidzData: row.tahfidz_data,
+            diniyahScores: row.diniyah_scores,
+            adabScores: row.adab_scores,
+            attendanceSummary: row.attendance_summary,
+            status: "draft",
+          }),
+        });
+        const result = await response.json() as { error?: string };
+        if (!response.ok) throw new Error(result.error ?? "Rapor gagal disimpan.");
+        setSaveStates((current) => ({ ...current, [id]: "Tersimpan" }));
+      } catch (error) {
+        setSaveStates((current) => ({ ...current, [id]: error instanceof Error ? error.message : "Gagal menyimpan" }));
+      }
+    }, 800);
+  }, [termId]);
+
+  const verify = useCallback(async (row: ReportCardGridRow) => {
+    setNotice("");
+    const result = await verifyReportCardAction(row.id);
+    setNotice(result.success ? `Rapor ${row.students?.nis ?? "santri"} terverifikasi.` : result.message ?? "Verifikasi gagal.");
+    if (result.success) router.refresh();
+  }, [router]);
+
+  const publish = useCallback(async (row: ReportCardGridRow) => {
+    setNotice("");
+    const result = await publishReportCardAction(row.id);
+    setNotice(result.success ? `Rapor ${row.students?.nis ?? "santri"} dipublikasikan.` : result.message ?? "Publikasi gagal.");
+    if (result.success) router.refresh();
+  }, [router]);
+
   const columns = useMemo(() => [
     column.accessor((row) => row.students?.nis ?? "-", { id: "nis", header: "NIS" }),
     column.accessor((row) => row.students?.full_name ?? "-", { id: "name", header: "Santri" }),
-    column.accessor("status", { header: "Status" }),
-    column.display({ id: "tahfidz", header: "Tahfidz", cell: ({ row }) => <input className="w-32 rounded border px-2 py-1" defaultValue={String(row.original.tahfidz_data?.achieved_juz ?? "")} onChange={(event) => update(row.original.id, { tahfidzData: { ...row.original.tahfidz_data, achieved_juz: event.target.value } })} /> }),
-  ], [update]);
+    column.display({ id: "tahfidz", header: "Capaian Tahfidz", cell: ({ row }) => {
+      const current = row.original;
+      const data = current.tahfidz_data ?? {};
+      const disabled = !canEdit || current.status !== "draft";
+      return <div className="grid min-w-48 gap-2">
+        <label className="text-xs">Target juz<input aria-label={`Target juz ${current.students?.full_name ?? "santri"}`} type="number" min="0" max="30" step="0.5" disabled={disabled} value={String(data.target_juz ?? "")} onChange={(event) => update(current.id, { tahfidz_data: { ...data, target_juz: event.target.value === "" ? null : Number(event.target.value) } })} className="mt-1 h-9 w-full rounded border border-input bg-background px-2" /></label>
+        <label className="text-xs">Capaian juz<input aria-label={`Capaian juz ${current.students?.full_name ?? "santri"}`} type="number" min="0" max="30" step="0.5" disabled={disabled} value={String(data.achieved_juz ?? "")} onChange={(event) => update(current.id, { tahfidz_data: { ...data, achieved_juz: event.target.value === "" ? null : Number(event.target.value) } })} className="mt-1 h-9 w-full rounded border border-input bg-background px-2" /></label>
+        <label className="text-xs">Predikat tajwid<select aria-label={`Predikat tajwid ${current.students?.full_name ?? "santri"}`} disabled={disabled} value={String(data.tajwid_grade ?? "")} onChange={(event) => update(current.id, { tahfidz_data: { ...data, tajwid_grade: event.target.value } })} className="mt-1 h-9 w-full rounded border border-input bg-background px-2"><option value="">Pilih predikat</option>{GRADES.slice(0, 4).map((grade) => <option key={grade}>{grade}</option>)}</select></label>
+      </div>;
+    } }),
+    column.display({ id: "diniyah", header: "Nilai Diniyah / Kitab", cell: ({ row }) => {
+      const current = row.original;
+      const currentScores = scores(current);
+      const disabled = !canEdit || current.status !== "draft";
+      return <div className="grid min-w-56 gap-2">{rubric.diniyah.subjects.map((subject) => {
+        const item = currentScores.find((score) => score.subject === subject);
+        return <label key={subject} className="text-xs">{subject}<input aria-label={`${subject} ${current.students?.full_name ?? "santri"}`} type="number" min="0" max="100" disabled={disabled} value={item?.score ?? ""} onChange={(event) => {
+          const next = currentScores.filter((score) => score.subject !== subject);
+          if (event.target.value !== "") {
+            const score = Number(event.target.value);
+            next.push({ subject, score, grade: gradeFromScore(score) });
+          }
+          update(current.id, { diniyah_scores: next });
+        }} className="mt-1 h-9 w-full rounded border border-input bg-background px-2" /></label>;
+      })}{!rubric.diniyah.subjects.length && <span className="text-xs text-muted-foreground">Mata pelajaran belum diatur pada rubrik.</span>}</div>;
+    } }),
+    column.display({ id: "adab", header: "Adab & Akhlak", cell: ({ row }) => {
+      const current = row.original;
+      const disabled = !canEdit || current.status !== "draft";
+      return <div className="grid min-w-52 gap-2">{rubric.adab.aspects.map((aspect) => <label key={aspect} className="text-xs">{aspect}<select aria-label={`${aspect} ${current.students?.full_name ?? "santri"}`} disabled={disabled} value={String(current.adab_scores[aspect] ?? "")} onChange={(event) => update(current.id, { adab_scores: { ...current.adab_scores, [aspect]: event.target.value } })} className="mt-1 h-9 w-full rounded border border-input bg-background px-2"><option value="">Belum dinilai</option>{GRADES.map((grade) => <option key={grade}>{grade}</option>)}</select></label>)}</div>;
+    } }),
+    column.display({ id: "attendance", header: "Rekap Kedisiplinan", cell: ({ row }) => {
+      const summary = row.original.attendance_summary ?? {};
+      return <div className="min-w-40 space-y-1 text-xs"><p>Hadir: {summaryValue(summary, "present")}</p><p>Terlambat: {summaryValue(summary, "late")}</p><p>Izin/sakit: {summaryValue(summary, "excused")}</p><p>Pelanggaran: {summaryValue(summary, "violations_count")} · {summaryValue(summary, "violations_points")} poin</p><p>Tugas selesai: {summaryValue(summary, "tasks_completed")}</p><p>Laporan: {summaryValue(summary, "reports_submitted")}</p>{summary.source !== "auto_idaroh" && <p className="text-muted-foreground">Belum sinkron otomatis</p>}</div>;
+    } }),
+    column.display({ id: "status", header: "Status / tindakan", cell: ({ row }) => {
+      const current = row.original;
+      return <div className="min-w-36 space-y-2"><span className="inline-flex rounded-full bg-muted px-2 py-1 text-xs">{current.status === "draft" ? "Draft" : current.status === "verified" ? "Terverifikasi" : "Terpublikasi"}</span><p role="status" className="text-xs text-muted-foreground">{saveStates[current.id] ?? ""}</p>{current.status === "draft" && canVerify && <button type="button" onClick={() => void verify(current)} className="block rounded border border-border px-2 py-1 text-xs">Verifikasi</button>}{current.status === "verified" && canPublish && <button type="button" onClick={() => void publish(current)} className="block rounded border border-border px-2 py-1 text-xs">Publikasikan</button>}</div>;
+    } }),
+  ], [rubric, update, saveStates, canVerify, canPublish, canEdit, verify, publish]);
   const table = useReactTable({ data: rows, columns, getCoreRowModel: getCoreRowModel() });
-  return <div className="mt-6 overflow-x-auto rounded border"><table className="min-w-full text-sm"><thead className="bg-slate-100"><tr>{table.getHeaderGroups()[0].headers.map((header) => <th key={header.id} className="px-3 py-2 text-left">{flexRender(header.column.columnDef.header, header.getContext())}</th>)}</tr></thead><tbody>{table.getRowModel().rows.map((row) => <tr key={row.id} className="border-t">{row.getVisibleCells().map((cell) => <td key={cell.id} className="px-3 py-2">{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>)}</tr>)}</tbody></table></div>;
+  return <div className="space-y-3">
+    {notice && <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{notice}</p>}
+    <div className="overflow-x-auto rounded-xl border border-border">
+      <table className="min-w-[1300px] text-sm"><thead className="bg-muted/50"><tr>{table.getHeaderGroups()[0].headers.map((header) => <th key={header.id} className="px-3 py-3 text-left align-top">{flexRender(header.column.columnDef.header, header.getContext())}</th>)}</tr></thead>
+        <tbody className="divide-y divide-border">{table.getRowModel().rows.map((row) => <tr key={row.id} className="align-top">{row.getVisibleCells().map((cell) => <td key={cell.id} className="px-3 py-3">{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>)}</tr>)}
+          {!rows.length && <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">Belum ada rapor dalam scope semester ini.</td></tr>}
+        </tbody>
+      </table>
+    </div>
+  </div>;
 }

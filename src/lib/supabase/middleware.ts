@@ -4,6 +4,7 @@ import { toSafeInternalPath } from '@/lib/safe-url';
 import { decodeAalClaim } from '@/lib/auth/mfa-assurance';
 
 export const PUBLIC_PATHS = [
+  '/aspirasi',
   '/login',
   '/register',
   '/forgot-password',
@@ -19,6 +20,7 @@ export const PUBLIC_PATHS = [
 
 export const PUBLIC_PREFIXES = [
   '/api/cron/',
+  '/verify/rapor/',
 ];
 
 export function isPublicRoute(pathname: string): boolean {
