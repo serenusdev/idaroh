@@ -1,4 +1,4 @@
-export type StorageCategory = "avatars" | "reports" | "resources" | "raw-imports" | "rapor" | "backups" | "violations" | "facilities" | "health";
+export type StorageCategory = "avatars" | "reports" | "resources" | "raw-imports" | "rapor" | "backups" | "violations" | "facilities" | "health" | "finance";
 
 export interface StorageObject {
   id: string;

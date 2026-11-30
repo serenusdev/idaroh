@@ -1,6 +1,6 @@
 # PERMISSIONS.md — Universal Authorization & Anti-Regression Contract (IDAROH / Pondok OS)
 
-> **Status:** LOCKED — SINGLE SOURCE OF TRUTH (Finalized 2026-11-22)
+> **Status:** LOCKED — SINGLE SOURCE OF TRUTH (D1–D7 finalized 2026-11-22; `wali_santri` approved by PO 2026-11-30)
 > **Aturan Emas:** File ini adalah acuan otorisasi tunggal untuk seluruh sistem IDAROH (Frontend UI/Navigasi, Server Actions, API Routes, Helper SQL, RLS Policies, dan RPC `SECURITY DEFINER`). Jika kode lama atau dokumen PRD berbeda dengan file ini, **kode wajib diselaraskan ke file ini**.
 > **Aturan Anti-Regresi:** Agen IDE dilarang mengubah izin atau memperluas/mempersempit akses suatu peran tanpa memperbarui seluruh 5 lapisan secara serentak (Navigasi UI ↔ Server Action Guard ↔ Helper SQL ↔ RLS Policy ↔ RPC + Unit/RLS Tests).
 
@@ -15,6 +15,7 @@
 | **Pengurus** | `pengurus` | `all` / `assigned` | Pelaksana operasional & monitoring harian pondok (review laporan/absensi ditugaskan, manajemen jadwal, tugas, anggota, resource). **Ustadz** adalah profil dengan `member_type = 'ustadz'` yang memegang peran `pengurus` (atau `koordinator` sesuai penugasan). |
 | **Yayasan** | `yayasan` | `all` (Oversight) | Pengawas institusi, menyetujui perubahan kebijakan strategis, melihat analitik & audit log, serta mengelola struktur tim/koordinator/reviewer. Tidak mengeksekusi tugas teknis sistem. |
 | **Super Admin** | `super_admin` | `all` (Technical Only) | **Kewenangan teknis & infrastruktur sistem, BUKAN kewenangan operasional/institusional.** Ditolak secara default dari data privat operasional (isi laporan harian, tugas harian, ekspor data operasional). |
+| **Wali Santri** | `wali_santri` | `child` (strict read-only) | Pengguna wali sah yang hanya membaca ringkasan anak, rapor berstatus `published`, serta kuitansi anak melalui relasi `students.guardian_profile_id = auth.uid()`. Tidak memiliki akses ke modul operasional internal atau mutasi data. |
 
 ### Definisi Nilai Scope
 * `own`: Hanya baris data milik pengguna itu sendiri (`user_id = auth.uid()`).
@@ -27,7 +28,7 @@
 
 ---
 
-## 2. Invarian Keamanan & Anti-Regresi (12 Aturan Mutlak)
+## 2. Invarian Keamanan & Anti-Regresi (13 Aturan Mutlak)
 
 1. **Sumber Peran Tunggal (`user_roles`)**: Peran aktif **hanya** dibaca dari tabel `user_roles` yang terhubung ke `roles.key`. Kolom `profiles.member_type` (`santri`, `ustadz`, `pengurus`, `yayasan`, `lainnya`) bersifat **deskriptif/kategorikal semata** dan dilarang keras digunakan untuk menentukan hak akses, filter audiens peran, atau penjagaan hierarki.
 2. **Larangan Hierarki Linear (`roleRank`)**: Dilarang menggunakan perbandingan peringkat seperti `roleRank >= pengurus` atau `hasMinimumRole()`. `super_admin` tidak otomatis mewarisi izin `pengurus` atau `yayasan`. Setiap aksi wajib mengecek **pasangan `(permission, scope)`**.
@@ -46,12 +47,13 @@
 10. **Larangan Self-Review**: Tidak ada pengguna dari peran mana pun yang boleh menyetujui/menolak laporan harian, koreksi presensi, atau penyelesaian tugas miliknya sendiri.
 11. **Perlindungan Super Admin Terakhir**: Sistem wajib menolak penghapusan atau penurunan peran `super_admin` aktif terakhir, serta melarang admin mengubah perannya sendiri tanpa persetujuan `super_admin` lain.
 12. **Bucket Privat & Signed URL**: Lampiran tugas (`task-attachments`) dan dokumen sensitif wajib disimpan di bucket privat dengan kebijakan `storage.objects` berbasis kepemilikan/akses tugas, serta diakses hanya lewat *signed URL* berumur pendek setelah verifikasi akses.
+13. **Isolasi Role Wali**: `wali_santri` hanya dapat membuka `/wali`, mengunduh PDF rapor `published` anak, dan membaca kuitansi terkait anak. Setiap akses wajib memakai `students.guardian_profile_id = auth.uid()`; role ini ditolak dari semua modul internal sekalipun akun memegang role lain. `requireAuthUser()` menolak Wali secara default; hanya guard Portal Wali dan unduhan ber-RLS boleh memberi pengecualian eksplisit.
 
 ---
 
 ## 3. Matriks Permission Kanonik per Modul
 
-Legenda: **S** = `santri`, **K** = `koordinator`, **P** = `pengurus`, **Y** = `yayasan`, **SA** = `super_admin`.
+Legenda: **S** = `santri`, **K** = `koordinator`, **P** = `pengurus`, **Y** = `yayasan`, **SA** = `super_admin`, **W** = `wali_santri`. Pada seluruh kapabilitas §3.1–§3.8, **W = `—`**; pengecualian satu-satunya adalah capability child-scoped di §3.9.
 
 ### 3.1 Identity & Access Management (`PRD-01`)
 | Permission | S | K | P | Y | SA | Aturan Scope & Validasi |
@@ -230,6 +232,20 @@ Legenda: **S** = `santri`, **K** = `koordinator`, **P** = `pengurus`, **Y** = `y
 | `admin.health.read` | — | — | — | — | `all` | Status kesehatan sistem, outbox, dan manifest backup. |
 
 > **Catatan `ADM` D3 (2026-11-25, Cabang 3):** `getAdminDashboardStatsAction` (`src/modules/analytics/actions.ts`) memisahkan metrik teknis/kesehatan sistem (`systemHealth`: `activeUsersCount`, `pendingOutbox`, `failedCronRuns`, plus `pendingAccountRequests`) untuk `super_admin` dari metrik operasional/PII santri (`totalSantri`, `todayCheckedIn`, `todayLate`, `pendingReports`, `approvedReports`, `activeTasks`) untuk `pengurus`/`yayasan`. Kunci cache dasbor di `/page.tsx` dan `/admin/audit/page.tsx` diberi namespace per-user (`admin:dashboard-stats:${currentUser.id}`).
+
+### 3.9 Portal Wali & Keuangan Anak (`PRD-09`)
+
+| Permission | S | K | P | Y | SA | W | Aturan Scope & Validasi |
+|---|---|---|---|---|---|---|---|
+| `guardian.portal.read` | — | — | — | — | — | `child` | Hanya ringkasan mutaba'ah/hafalan, tasrih, status perawatan minimal, saldo/SPP anak tertaut; tidak ada catatan klinis atau `qr_token`. |
+| `guardian.report.download` | — | — | — | — | — | `child` | Hanya file PDF rapor `published`; rute `/api/files/[fileId]` tetap melewati RLS dan `stored_files` berelasi dengan anak. |
+| `guardian.pocket.read` | `own` | — | `all` | — | — | `child` | Saldo dan riwayat anak; mutasi tetap hanya lewat RPC Pengurus. |
+| `guardian.tuition.read` | `own` | — | `all` | — | — | `child` | Bukti privat, status verifikasi, alasan penolakan, dan kuitansi anak tertaut. |
+| `finance.tuition.submit` | — | — | `all` | — | — | — | Role Wali read-only; bukti pembayaran diajukan melalui kanal Pengurus. |
+| `finance.tuition.verify` | — | — | `all` | — | — | — | Hanya Pengurus; penolakan wajib beralasan dan diverifikasi via RPC beraudit. |
+| `finance.summary.read` | — | — | `all` | `aggregate` | — | — | Yayasan tidak membaca baris transaksi individual. |
+
+> Scope `child` bukan role hierarchy: server dan database selalu mengikatnya pada `students.guardian_profile_id = auth.uid()`. Penugasan role `wali_santri` tidak memberikan hak melalui role lain; guard menolak akun yang membawa role Wali dari modul internal. Pengunduhan kuitansi dan rapor tetap disaring RLS per anak.
 
 ---
 

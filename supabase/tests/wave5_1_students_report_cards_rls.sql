@@ -8,7 +8,7 @@ SELECT has_table('public','batch_jobs','batch_jobs exists');
 SELECT policies_are('public','students', ARRAY['students_operational_select']);
 SELECT policies_are('public','academic_terms', ARRAY['academic_terms_authenticated_read','academic_terms_guardian_published_read']);
 SELECT policies_are('public','report_cards', ARRAY['report_cards_guardian_published','report_cards_operational_read','report_cards_student_published','report_cards_yayasan_published']);
-SELECT policies_are('public','batch_jobs', ARRAY['batch_jobs_scoped_read']);
+SELECT policies_are('public','batch_jobs', ARRAY['batch_jobs_scoped_read','wali_santri_internal_deny']);
 SELECT has_table('public','student_team_assignments','explicit coordinator scope relation exists');
 SELECT has_column('public','report_cards','verified_by','report-card reviewer identity is persisted');
 SELECT has_column('public','batch_jobs','idempotency_key','batch idempotency is persisted');

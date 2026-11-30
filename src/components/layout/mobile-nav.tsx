@@ -27,6 +27,7 @@ export function MobileNav({ user }: MobileNavProps) {
   };
 
   const isAdminOrPengurus = hasAnyRole(user, ["super_admin", "yayasan", "pengurus"]);
+  const isGuardian = hasAnyRole(user, ["wali_santri"]);
 
   const isKoordinator = hasAnyRole(user, ["koordinator"]);
   const waveModuleLinks = getWaveModuleLinks(user);
@@ -36,7 +37,9 @@ export function MobileNav({ user }: MobileNavProps) {
   // pair getReviewQueueAction guards, across every role the account holds.
   const canReview = holdsReportReviewRole(user, REPORT_REVIEW_ROLES);
 
-  const navItems = isAdminOrPengurus
+  const navItems = isGuardian
+    ? [{ label: "Portal Wali", href: "/wali", icon: "groups", active: isActive("/wali") }]
+    : isAdminOrPengurus
     ? [
         {
           label: "Beranda",
@@ -151,7 +154,7 @@ export function MobileNav({ user }: MobileNavProps) {
           })}
 
           {/* Lainnya button */}
-          <button
+          {!isGuardian && <button
             type="button"
             onClick={() => setIsMoreOpen(true)}
             className={cn(
@@ -165,7 +168,7 @@ export function MobileNav({ user }: MobileNavProps) {
             <span className="font-label-sm text-[11px] tracking-tight truncate">
               Lainnya
             </span>
-          </button>
+          </button>}
         </div>
       </nav>
 

@@ -169,6 +169,7 @@ export default function AdminUsersPage() {
     { value: "koordinator", label: "Koordinator" },
     { value: "pengurus", label: "Pengurus" },
     { value: "yayasan", label: "Yayasan" },
+    { value: "wali_santri", label: "Wali Santri" },
   ];
 
   // Default to the team the applicant asked for, else the first team, so an
@@ -406,6 +407,8 @@ export default function AdminUsersPage() {
     label === "Semua" ||
     (label === "Ustadz"
       ? (item.memberType || "").toLowerCase() === "ustadz"
+      : label === "Wali Santri"
+        ? item.roles.includes("wali_santri")
       : item.roles.some((held) => held.toLowerCase().includes(label.toLowerCase())));
 
   const filteredActiveUsers = activeUsersList.filter((u) => {
@@ -770,7 +773,7 @@ export default function AdminUsersPage() {
               />
             </div>
             <div className="flex items-center gap-1.5 overflow-x-auto py-1">
-              {["Semua", "Santri", "Ustadz", "Koordinator"].map((label) => {
+              {["Semua", "Santri", "Ustadz", "Koordinator", "Wali Santri"].map((label) => {
                 const chip = `${label} (${activeUsersList.filter((u) => matchesRoleFilter(u, label)).length})`;
                 const active = selectedRoleFilter === label;
                 return (
@@ -1316,7 +1319,9 @@ export default function AdminUsersPage() {
                         onChange={(e) => setEditUserForm({
                           ...editUserForm,
                           roleKeys: e.target.checked
-                            ? [...new Set([...editUserForm.roleKeys, option.value])]
+                            ? option.value === "wali_santri"
+                              ? ["wali_santri"]
+                              : [...new Set([...editUserForm.roleKeys.filter((role) => role !== "wali_santri"), option.value])]
                             : editUserForm.roleKeys.filter((role) => role !== option.value),
                         })}
                         className="h-4 w-4 accent-primary"

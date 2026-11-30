@@ -64,8 +64,11 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
   // the same pair the Server Action guards. A yayasan or super_admin account would otherwise be
   // handed a link that ends in "Akses Dibatasi", which §2 rule 8 forbids.
   const canReview = holdsReportReviewRole(user, REPORT_REVIEW_ROLES);
+  const isGuardian = hasAnyRole(user, ["wali_santri"]);
 
-  const mainNav = [
+  const mainNav = isGuardian ? [
+    { label: "Portal Wali", href: "/wali", icon: "groups" },
+  ] : [
     { label: "Beranda", href: "/", icon: "dashboard" },
     { label: "Presensi Harian", href: "/kehadiran", icon: "how_to_reg" },
     { label: "Laporan Aktivitas", href: "/laporan", icon: "edit_document" },
@@ -87,12 +90,13 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
       : []),
   ];
 
-  const libraryNav = [
+  const libraryNav = isGuardian ? [] : [
     { label: "Resource Library", href: "/resources", icon: "menu_book" },
     { label: "Direktori Tim", href: "/tim", icon: "groups" },
   ];
 
   const adminNav = [
+    ...(isGuardian ? [] : [
     ...(hasAnyRole(user, ["pengurus"]) ? [{ label: "Telemetry Langsung", href: "/admin/live-telemetry", icon: "monitoring" }] : []),
     { label: "Anggota & Reviewer", href: "/admin/people", icon: "groups" },
     { label: "Backup & Pemulihan", href: "/admin/backup", icon: "backup" },
@@ -103,6 +107,7 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
     { label: "Kelola Resource Library", href: "/admin/resources", icon: "library_books" },
     { label: "Review Presensi", href: "/admin/kehadiran", icon: "fact_check" },
     ...(holdsRole(user, AUDIT_READ_ROLES) ? [{ label: "Analitik & Audit Log", href: "/admin/audit", icon: "monitoring" }] : []),
+    ]),
   ];
 
   const roleLabels = getRoleLabels(user);

@@ -201,7 +201,7 @@ $$;
 
 CREATE OR REPLACE FUNCTION public.submit_anonymous_feedback(p_category text, p_target_team_id uuid, p_message text)
 RETURNS text
-LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, app, pg_temp AS $$
+LANGUAGE plpgsql SECURITY DEFINER SET search_path = public, app, extensions, pg_temp AS $$
 DECLARE
   v_uid uuid := auth.uid();
   v_today date := (now() AT TIME ZONE 'Asia/Jakarta')::date;

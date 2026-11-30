@@ -35,9 +35,11 @@ INSERT INTO public.team_members(team_id, user_id, team_role)
 VALUES
   ('00000000-0000-0000-0000-000000001121', '00000000-0000-0000-0000-000000001102', 'coordinator'),
   ('00000000-0000-0000-0000-000000001122', '00000000-0000-0000-0000-000000001103', 'coordinator');
+UPDATE public.students
+SET id = '00000000-0000-0000-0000-000000001131', full_name = 'Santri Wave A', is_active = true
+WHERE profile_id = '00000000-0000-0000-0000-000000001105';
 INSERT INTO public.students(id, nis, full_name, profile_id, is_active)
 VALUES
-  ('00000000-0000-0000-0000-000000001131', 'W62-NIS-A', 'Santri Wave A', '00000000-0000-0000-0000-000000001105', true),
   ('00000000-0000-0000-0000-000000001132', 'W62-NIS-B', 'Santri Wave B', NULL, true);
 INSERT INTO public.student_team_assignments(student_id, team_id, assigned_by)
 VALUES
@@ -60,10 +62,10 @@ $$;
 SELECT has_table('public', 'student_violations', 'student violations table exists');
 SELECT has_table('public', 'facility_assets', 'facility assets table exists');
 SELECT has_table('public', 'facility_tickets', 'facility tickets table exists');
-SELECT policies_are('public', 'student_violations', ARRAY['student_violations_read_scope']);
-SELECT policies_are('public', 'facility_assets', ARRAY['facility_assets_read_scope']);
-SELECT policies_are('public', 'facility_tickets', ARRAY['facility_tickets_read_scope']);
-SELECT policies_are('public', 'gate_passes', ARRAY['gate_passes_read_scoped']);
+SELECT policies_are('public', 'student_violations', ARRAY['student_violations_read_scope','wali_santri_internal_deny']);
+SELECT policies_are('public', 'facility_assets', ARRAY['facility_assets_read_scope','wali_santri_internal_deny']);
+SELECT policies_are('public', 'facility_tickets', ARRAY['facility_tickets_read_scope','wali_santri_internal_deny']);
+SELECT policies_are('public', 'gate_passes', ARRAY['gate_passes_read_scoped','wali_santri_internal_deny']);
 SELECT ok(NOT has_table_privilege('authenticated', 'public.student_violations', 'INSERT'), 'direct violation insert is revoked');
 SELECT ok(NOT has_table_privilege('authenticated', 'public.facility_tickets', 'UPDATE'), 'direct ticket update is revoked');
 SELECT has_function('public', 'create_student_violation', ARRAY['uuid', 'text', 'text', 'text', 'uuid']);
@@ -109,13 +111,16 @@ SELECT throws_ok($$SELECT public.create_student_violation('00000000-0000-0000-00
 SELECT throws_ok($$SELECT public.create_facility_ticket('Tiket teknis','Tidak memiliki izin mengelola sarpras.','Kantor','procurement','normal',NULL,NULL,NULL)$$, 'P0001', 'FORBIDDEN: facility ticket permission required', 'super_admin-only cannot create a facility ticket');
 SELECT throws_ok($$SELECT public.create_facility_asset('Lemari Arsip','furnitur','Kantor',NULL,1)$$, 'P0001', 'FORBIDDEN: inventory write requires pengurus', 'super_admin-only cannot add inventory');
 
-SELECT public.wave62_as('00000000-0000-0000-0000-000000001101');
+SELECT public.wave62_as('00000000-0000-0000-0000-000000001102');
 SELECT throws_ok($$SELECT public.update_student_violation((SELECT id FROM public.student_violations WHERE student_id='00000000-0000-0000-0000-000000001131'),'resolved','Pembinaan selesai')$$, 'P0001', 'SELF_REVIEW_FORBIDDEN', 'violation reporter cannot resolve their own report');
+SELECT public.wave62_as('00000000-0000-0000-0000-000000001101');
 SELECT lives_ok($$SELECT public.update_student_violation((SELECT id FROM public.student_violations WHERE student_id='00000000-0000-0000-0000-000000001131'),'resolved','Pembinaan selesai oleh pengurus lain')$$, 'a different pengurus can resolve the reported violation');
 SELECT lives_ok($$SELECT public.update_facility_ticket((SELECT id FROM public.facility_tickets WHERE reported_by='00000000-0000-0000-0000-000000001102'),'resolved','Perbaikan selesai dan telah dicek.')$$, 'pengurus can close a team facility ticket');
 SELECT lives_ok($$SELECT public.create_facility_asset('Lemari Arsip','furnitur','Kantor','00000000-0000-0000-0000-000000001121',2)$$, 'pengurus can add an inventory asset');
 SELECT is((SELECT status FROM public.approve_gate_pass_v2((SELECT id FROM public.gate_passes WHERE student_id='00000000-0000-0000-0000-000000001131' AND status='pending' AND created_by='00000000-0000-0000-0000-000000001102'),true,NULL)), 'approved', 'pengurus can approve a pass after a separate requester');
+RESET ROLE;
 SELECT ok(EXISTS (SELECT 1 FROM public.audit_logs WHERE event_name = 'facility.ticket_created' AND actor_id = '00000000-0000-0000-0000-000000001102' AND actor_name = 'Koordinator Tim A'), 'facility ticket audit records actor name');
+RESET ROLE;
 SELECT ok(EXISTS (SELECT 1 FROM public.audit_logs WHERE event_name = 'student.violation_reported' AND actor_id = '00000000-0000-0000-0000-000000001102' AND actor_name = 'Koordinator Tim A'), 'violation audit records actor name');
 
 RESET ROLE;

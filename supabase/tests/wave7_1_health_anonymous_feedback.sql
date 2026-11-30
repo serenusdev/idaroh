@@ -32,9 +32,11 @@ VALUES ('00000000-0000-0000-0000-000000001321', 'W71 Tim A', 'w71-team-a', 'acti
 INSERT INTO public.team_members(team_id, user_id, team_role)
 VALUES ('00000000-0000-0000-0000-000000001321', '00000000-0000-0000-0000-000000001302', 'coordinator'),
        ('00000000-0000-0000-0000-000000001322', '00000000-0000-0000-0000-000000001303', 'coordinator');
+UPDATE public.students
+SET id = '00000000-0000-0000-0000-000000001331', full_name = 'Santri Health A', is_active = true
+WHERE profile_id = '00000000-0000-0000-0000-000000001305';
 INSERT INTO public.students(id, nis, full_name, profile_id, is_active)
-VALUES ('00000000-0000-0000-0000-000000001331', 'W71-NIS-A', 'Santri Health A', '00000000-0000-0000-0000-000000001305', true),
-       ('00000000-0000-0000-0000-000000001332', 'W71-NIS-B', 'Santri Health B', NULL, true);
+VALUES ('00000000-0000-0000-0000-000000001332', 'W71-NIS-B', 'Santri Health B', NULL, true);
 INSERT INTO public.student_team_assignments(student_id, team_id, assigned_by)
 VALUES ('00000000-0000-0000-0000-000000001331', '00000000-0000-0000-0000-000000001321', '00000000-0000-0000-0000-000000001301'),
        ('00000000-0000-0000-0000-000000001332', '00000000-0000-0000-0000-000000001322', '00000000-0000-0000-0000-000000001301');
@@ -50,8 +52,8 @@ $$;
 
 SELECT has_table('public', 'student_health_logs', 'health log table exists');
 SELECT has_table('public', 'anonymous_feedback', 'anonymous feedback table exists');
-SELECT policies_are('public', 'student_health_logs', ARRAY['student_health_logs_read_scope']);
-SELECT policies_are('public', 'anonymous_feedback', ARRAY['anonymous_feedback_read_scope']);
+SELECT policies_are('public', 'student_health_logs', ARRAY['student_health_logs_read_scope','wali_santri_internal_deny']);
+SELECT policies_are('public', 'anonymous_feedback', ARRAY['anonymous_feedback_read_scope','wali_santri_internal_deny']);
 SELECT ok(NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'public' AND table_name = 'anonymous_feedback' AND column_name IN ('user_id', 'actor_id', 'ip_address')), 'anonymous feedback table has no sender identity or IP columns');
 SELECT ok(NOT has_table_privilege('authenticated', 'public.student_health_logs', 'INSERT'), 'health logs require the audited RPC');
 SELECT ok(NOT has_table_privilege('authenticated', 'public.anonymous_feedback', 'INSERT'), 'feedback submissions require the anonymous RPC');
@@ -72,7 +74,10 @@ SET LOCAL ROLE authenticated;
 SELECT public.wave71_as('00000000-0000-0000-0000-000000001302');
 SELECT is((SELECT count(*)::int FROM public.student_health_logs), 0, 'coordinator starts with an empty scoped health log');
 SELECT lives_ok($$SELECT public.create_student_health_log('00000000-0000-0000-0000-000000001331','Sakit perut dan mual sejak pagi',36.8,2,'routine','{}'::jsonb,NULL)$$, 'coordinator can record health in assigned team');
+RESET ROLE;
 SELECT is((SELECT count(*)::int FROM public.attendance_exceptions WHERE user_id='00000000-0000-0000-0000-000000001305' AND type='sick' AND status='approved' AND date_from=(now() AT TIME ZONE 'Asia/Jakarta')::date AND date_to=date_from+1), 1, 'account-linked santri receives a WIB sick attendance exception');
+SET LOCAL ROLE authenticated;
+SELECT public.wave71_as('00000000-0000-0000-0000-000000001302');
 SELECT lives_ok($$SELECT public.create_student_health_log('00000000-0000-0000-0000-000000001331','Sesak napas berat',40.0,0,'routine','{}'::jsonb,NULL)$$, 'red-flag symptoms are recorded while database escalates severity');
 SELECT is((SELECT severity FROM public.student_health_logs WHERE symptoms='Sesak napas berat'), 'emergency', 'database forces emergency severity for red flags and high fever');
 SELECT throws_ok($$SELECT public.create_student_health_log('00000000-0000-0000-0000-000000001332','Sakit perut dan mual',36.8,1,'routine','{}'::jsonb,NULL)$$, 'P0001', 'FORBIDDEN: student team scope required', 'coordinator cannot record another team health log');
@@ -89,8 +94,9 @@ SELECT throws_ok($$SELECT public.create_student_health_log('00000000-0000-0000-0
 SELECT throws_ok($$SELECT public.consume_gemini_daily_quota('health','00000000-0000-0000-0000-000000001331')$$, 'P0001', 'FORBIDDEN: student team scope required', 'super_admin-only cannot consume private health AI quota');
 
 SELECT public.wave71_as('00000000-0000-0000-0000-000000001301');
-SELECT is((SELECT status FROM public.update_student_health_log_status((SELECT id FROM public.student_health_logs WHERE symptoms='Sakit perut dan mual sejak pagi'),'referred')), 'referred', 'pengurus can update treatment status');
+SELECT is((SELECT care_status FROM public.update_student_health_log_status((SELECT id FROM public.student_health_logs WHERE symptoms='Sakit perut dan mual sejak pagi'),'referred')), 'referred', 'pengurus can update treatment status');
 SELECT is((SELECT status FROM public.update_anonymous_feedback((SELECT id FROM public.anonymous_feedback WHERE category='akademik'),'responded','reviewed',NULL,'Jadwal akan ditinjau oleh pengurus.')), 'responded', 'pengurus can issue an official feedback response');
+RESET ROLE;
 SELECT ok(EXISTS (SELECT 1 FROM public.audit_logs WHERE event_name='feedback.anonymous_submitted' AND actor_id IS NULL AND actor_name='Anonim' AND NOT (payload ? 'message') AND NOT (payload ? 'tracking_code')), 'anonymous submission audit is actorless and contains no sender data or message');
 SELECT ok((SELECT public.consume_gemini_daily_quota('feedback', NULL)), 'pengurus can consume a permitted feedback summary quota');
 

@@ -37,6 +37,7 @@ VALUES
   ('00000000-0000-0000-0000-000000000905', (SELECT id FROM public.roles WHERE key = 'super_admin')),
   ('00000000-0000-0000-0000-000000000906', (SELECT id FROM public.roles WHERE key = 'santri')),
   ('00000000-0000-0000-0000-000000000907', (SELECT id FROM public.roles WHERE key = 'santri')),
+  ('00000000-0000-0000-0000-000000000908', (SELECT id FROM public.roles WHERE key = 'wali_santri')),
   ('00000000-0000-0000-0000-000000000909', (SELECT id FROM public.roles WHERE key = 'yayasan'));
 
 INSERT INTO public.teams(id, name, slug, status)
@@ -48,10 +49,12 @@ VALUES
   ('00000000-0000-0000-0000-000000000920', '00000000-0000-0000-0000-000000000903', 'coordinator'),
   ('00000000-0000-0000-0000-000000000921', '00000000-0000-0000-0000-000000000904', 'coordinator');
 
-INSERT INTO public.students(id, nis, full_name, profile_id, guardian_profile_id, is_active)
-VALUES
-  ('00000000-0000-0000-0000-000000000930', 'W57-NIS-A', 'Santri A', '00000000-0000-0000-0000-000000000906', '00000000-0000-0000-0000-000000000908', true),
-  ('00000000-0000-0000-0000-000000000931', 'W57-NIS-B', 'Santri B', '00000000-0000-0000-0000-000000000907', NULL, true);
+UPDATE public.students
+SET id = '00000000-0000-0000-0000-000000000930', full_name = 'Santri A', guardian_profile_id = '00000000-0000-0000-0000-000000000908', is_active = true
+WHERE profile_id = '00000000-0000-0000-0000-000000000906';
+UPDATE public.students
+SET id = '00000000-0000-0000-0000-000000000931', full_name = 'Santri B', guardian_profile_id = NULL, is_active = true
+WHERE profile_id = '00000000-0000-0000-0000-000000000907';
 INSERT INTO public.student_team_assignments(student_id, team_id, assigned_by)
 VALUES ('00000000-0000-0000-0000-000000000930', '00000000-0000-0000-0000-000000000920', '00000000-0000-0000-0000-000000000901');
 
@@ -59,6 +62,7 @@ INSERT INTO public.academic_terms(id, code, name, start_date, end_date)
 VALUES
   ('00000000-0000-0000-0000-000000000940', 'W57-2099-A', 'W57 Semester A', DATE '2099-01-01', DATE '2099-06-30'),
   ('00000000-0000-0000-0000-000000000941', 'W57-2099-B', 'W57 Semester B', DATE '2099-07-01', DATE '2099-12-31');
+UPDATE public.academic_terms SET is_locked = true WHERE id = '00000000-0000-0000-0000-000000000941';
 INSERT INTO public.report_cards(id, student_id, term_id, status, drafted_by, updated_by)
 VALUES
   ('00000000-0000-0000-0000-000000000950', '00000000-0000-0000-0000-000000000930', '00000000-0000-0000-0000-000000000940', 'draft', '00000000-0000-0000-0000-000000000901', '00000000-0000-0000-0000-000000000901'),
@@ -98,11 +102,11 @@ SELECT has_column('public', 'policy_settings', 'halaqah_backdate_days', 'Halaqah
 SELECT policies_are('public', 'students', ARRAY['students_operational_select']);
 SELECT policies_are('public', 'academic_terms', ARRAY['academic_terms_authenticated_read', 'academic_terms_guardian_published_read']);
 SELECT policies_are('public', 'report_cards', ARRAY['report_cards_guardian_published', 'report_cards_operational_read', 'report_cards_student_published', 'report_cards_yayasan_published']);
-SELECT policies_are('public', 'batch_jobs', ARRAY['batch_jobs_scoped_read']);
+SELECT policies_are('public', 'batch_jobs', ARRAY['batch_jobs_scoped_read','wali_santri_internal_deny']);
 SELECT policies_are('public', 'stored_files', ARRAY['stored_files_delete', 'stored_files_insert', 'stored_files_select', 'stored_files_update']);
-SELECT policies_are('public', 'student_team_assignments', ARRAY['student_team_assignments_visible']);
-SELECT policies_are('public', 'mutabaah_logs', ARRAY['mutabaah_read_scope']);
-SELECT policies_are('public', 'halaqah_logs', ARRAY['halaqah_read_scope']);
+SELECT policies_are('public', 'student_team_assignments', ARRAY['student_team_assignments_visible','wali_santri_internal_deny']);
+SELECT policies_are('public', 'mutabaah_logs', ARRAY['mutabaah_read_scope','wali_santri_internal_deny']);
+SELECT policies_are('public', 'halaqah_logs', ARRAY['halaqah_read_scope','wali_santri_internal_deny']);
 SELECT has_function('public', 'save_mutabaah_log', ARRAY['uuid', 'jsonb']);
 SELECT has_function('public', 'save_mutabaah_log_for_date', ARRAY['uuid', 'date', 'jsonb']);
 SELECT has_function('public', 'save_halaqah_log', ARRAY['uuid', 'date', 'text', 'text', 'integer', 'integer', 'text', 'text', 'text']);
@@ -178,17 +182,23 @@ SELECT throws_ok($$SELECT public.create_report_batch_job('00000000-0000-0000-000
 SELECT is((SELECT id FROM public.create_report_batch_job('00000000-0000-0000-0000-000000000940', NULL, 'w57-org-key')), (SELECT id FROM public.create_report_batch_job('00000000-0000-0000-0000-000000000940', NULL, 'w57-org-key')), 'pengurus organization batch is idempotent');
 SELECT throws_ok($$SELECT public.create_report_batch_job('00000000-0000-0000-0000-000000000941', NULL, 'w57-org-key')$$, 'P0001', 'IDEMPOTENCY_KEY_REUSED', 'idempotency key cannot be reused for a different term');
 SELECT is(public.assign_student_to_team('00000000-0000-0000-0000-000000000931', '00000000-0000-0000-0000-000000000920', true) IS NOT NULL, true, 'pengurus can explicitly assign a santri to a team');
+RESET ROLE;
 SELECT ok(EXISTS (SELECT 1 FROM public.audit_logs WHERE event_name = 'student.team_assigned' AND actor_id = '00000000-0000-0000-0000-000000000901' AND actor_name = 'Pengurus Satu'), 'team assignment audit records actor name atomically');
+SET LOCAL ROLE authenticated;
+SELECT public.wave57_as('00000000-0000-0000-0000-000000000901');
 SELECT matches((SELECT created.nis FROM public.create_student_master('Santri Non Gawai', 'L', 'Kamar 3', 'Halaqah A', NULL, NULL) AS created), '^IDH-[0-9]{4}-[0-9]{4,}$', 'new non-gadget student receives an immutable generated NIS');
 SELECT is((SELECT created.profile_id IS NULL FROM public.create_student_master('Santri Non Gawai Dua', 'P', NULL, NULL, NULL, NULL) AS created), true, 'student master supports a nullable profile_id');
-SELECT ok(EXISTS (SELECT 1 FROM public.audit_logs WHERE event_name = 'student.created' AND actor_id = '00000000-0000-0000-0000-000000000901' AND actor_name = 'Pengurus Satu'), 'student creation audit records actor name');
-
+RESET ROLE;
+SELECT ok(EXISTS (SELECT 1 FROM public.audit_logs WHERE event_name = 'student.created' AND actor_id = '00000000-0000-0000-0000-000000000901' AND actor_name = 'Pengurus Satu'), 'student creation audit records actor name atomically');
+SET LOCAL ROLE authenticated;
 SELECT public.wave57_as('00000000-0000-0000-0000-000000000902');
+SELECT is((SELECT status FROM public.report_cards WHERE id='00000000-0000-0000-0000-000000000950'), 'draft', 'the report remains draft before a different pengurus verifies it');
 SELECT is((SELECT status FROM public.verify_wave5_report_card('00000000-0000-0000-0000-000000000950')), 'verified', 'a different pengurus can verify the draft');
 SELECT throws_ok($$SELECT public.publish_wave5_report_card('00000000-0000-0000-0000-000000000950')$$, 'P0001', 'SELF_REVIEW_FORBIDDEN', 'verifier cannot publish their own review');
 
 SELECT public.wave57_as('00000000-0000-0000-0000-000000000901');
 SELECT is((SELECT status FROM public.publish_wave5_report_card('00000000-0000-0000-0000-000000000950')), 'published', 'a different pengurus can publish a verified report');
+RESET ROLE;
 SELECT ok(EXISTS (SELECT 1 FROM public.audit_logs WHERE event_name = 'academic.report_card_published' AND actor_id = '00000000-0000-0000-0000-000000000901' AND actor_name = 'Pengurus Satu'), 'report publication audit records actor name atomically');
 
 RESET ROLE;

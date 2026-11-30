@@ -13,7 +13,7 @@ function safeFileName(value: string) {
 
 export async function uploadPrivateEvidence(params: {
   file: File;
-  category: Extract<StorageCategory, "violations" | "facilities" | "health">;
+  category: Extract<StorageCategory, "violations" | "facilities" | "health" | "finance">;
   ownerProfileId: string;
   studentId?: string | null;
   teamId?: string | null;

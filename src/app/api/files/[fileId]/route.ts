@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 
 export async function GET(_request: Request, { params }: { params: Promise<{ fileId: string }> }) {
   try {
-    await requireAuthUser();
+    await requireAuthUser({ allowGuardian: true });
     const { fileId } = await params;
     const supabase = await createClient();
     const { data: file, error } = await supabase.from("stored_files").select("gdrive_file_id,mime_type,original_name,visibility").eq("id", fileId).maybeSingle();

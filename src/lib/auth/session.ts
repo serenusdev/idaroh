@@ -30,6 +30,7 @@ const ROLE_PRIORITY: Record<UserRole, number> = {
   pengurus: 3,
   koordinator: 2,
   santri: 1,
+  wali_santri: 0,
 };
 
 const PROFILE_COLUMNS =

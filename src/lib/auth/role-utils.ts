@@ -7,6 +7,7 @@ const ROLE_DISPLAY_ORDER: Record<UserRole, number> = {
   pengurus: 3,
   koordinator: 2,
   santri: 1,
+  wali_santri: 0,
 };
 
 export const ROLE_LABELS: Record<UserRole, string> = {
@@ -15,6 +16,7 @@ export const ROLE_LABELS: Record<UserRole, string> = {
   pengurus: 'Pengurus',
   koordinator: 'Koordinator',
   santri: 'Santri',
+  wali_santri: 'Wali Santri',
 };
 
 /** Ambil semua role dari UserProfile — aman jika `roles` undefined atau kosong. */

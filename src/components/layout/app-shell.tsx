@@ -8,6 +8,7 @@ import { PushNotificationsInit } from "@/components/notifications/push-notificat
 import { IdentityProvider } from "@/components/auth/identity-context";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { ToastProvider } from "@/components/ui/toast";
+import { hasAnyRole } from "@/lib/auth/role-utils";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -22,7 +23,7 @@ export function AppShell({ children, user }: AppShellProps) {
       <QueryProvider key={`${user.id}:${user.role}`}>
         <ToastProvider>
           <div className="min-h-screen bg-background text-on-surface antialiased flex flex-col">
-            <PushNotificationsInit userId={user.id} />
+            {!hasAnyRole(user, ["wali_santri"]) && <PushNotificationsInit userId={user.id} />}
             {/* Mobile Header & Bottom Navigation */}
             <MobileHeader key={user.id} user={user} />
             <MobileNav user={user} />

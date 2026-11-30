@@ -2,6 +2,9 @@ import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
 import { AccountStateScreen } from "@/components/auth/account-state-screen";
 import { resolveIdentity } from "@/lib/auth/session";
+import { hasAnyRole } from "@/lib/auth/role-utils";
+import { isGuardianRouteAllowed } from "@/lib/auth/guards";
+import { headers } from "next/headers";
 
 export default async function AppLayout({
   children,
@@ -11,8 +14,11 @@ export default async function AppLayout({
   const identity = await resolveIdentity();
 
   switch (identity.state) {
-    case "active":
+    case "active": {
+      const pathname = (await headers()).get("x-idaroh-pathname") ?? "/";
+      if (hasAnyRole(identity.profile, ["wali_santri"]) && !isGuardianRouteAllowed(pathname)) redirect("/wali");
       return <AppShell user={identity.profile}>{children}</AppShell>;
+    }
     case "unauthenticated":
       redirect("/login");
     case "mfa_required":

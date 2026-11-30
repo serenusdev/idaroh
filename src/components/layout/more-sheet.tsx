@@ -84,6 +84,23 @@ export function MoreSheet({ isOpen, onClose, user, modules }: MoreSheetProps) {
   const canManageFeedback = hasAnyRole(user, ["pengurus", "koordinator"]);
   const canUseStudentWorkflows = hasAnyRole(user, ["santri", "pengurus", "koordinator"]);
   const canViewOperationalAnalytics = hasAnyRole(user, ["pengurus", "yayasan", "koordinator"]);
+  const isGuardian = hasAnyRole(user, ["wali_santri"]);
+
+  if (isGuardian) {
+    return (
+      <div className="fixed inset-0 z-50 md:hidden flex flex-col justify-end">
+        <div className="fixed inset-0 bg-black/40" onClick={onClose} />
+        <div ref={panelRef} role="dialog" aria-modal="true" aria-label="Menu wali" tabIndex={-1} className="relative z-10 rounded-t-2xl border-t border-border bg-card p-5 pb-safe">
+          <div className="flex items-center justify-between border-b border-border pb-4">
+            <div className="flex items-center gap-3"><Avatar src={user.avatar_url} alt={user.full_name} fallback={user.full_name} size="lg" /><div><h2 className="font-semibold">{user.full_name}</h2><p className="text-xs text-muted-foreground">Wali Santri</p></div></div>
+            <button type="button" onClick={onClose} aria-label="Tutup menu" className="h-9 w-9 rounded-md hover:bg-muted"><span className="material-symbols-outlined">close</span></button>
+          </div>
+          <Link href="/wali" onClick={onClose} className="mt-3 flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-primary hover:bg-muted"><span className="material-symbols-outlined">groups</span>Portal Wali</Link>
+          <div className="mt-3 border-t border-border pt-3"><button type="button" onClick={handleLogout} className="flex min-h-10 items-center gap-2 px-3 text-sm text-destructive"><span className="material-symbols-outlined">logout</span>Keluar Akun</button></div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-50 md:hidden flex flex-col justify-end">

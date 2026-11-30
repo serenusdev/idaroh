@@ -5,6 +5,11 @@ import { hasAnyRole } from './role-utils';
 export interface AuthGuardOptions {
   // Permit actions that must run before AAL2: logout, MFA enroll/challenge, recovery.
   allowAal1?: boolean;
+  allowGuardian?: boolean;
+}
+
+export function isGuardianRouteAllowed(pathname: string): boolean {
+  return pathname === "/wali";
 }
 
 /**
@@ -15,6 +20,9 @@ export async function requireAuthUser(options?: AuthGuardOptions): Promise<UserP
 
   switch (identity.state) {
     case 'active':
+      if (hasAnyRole(identity.profile, ['wali_santri']) && !options?.allowGuardian) {
+        throw new Error('FORBIDDEN: Role Wali Santri hanya dapat mengakses Portal Wali.');
+      }
       return identity.profile;
     case 'mfa_required':
     case 'mfa_error':
@@ -40,7 +48,11 @@ export async function requireAuthUser(options?: AuthGuardOptions): Promise<UserP
  * Ensures caller possesses one of the authorized roles.
  */
 export async function requireRole(allowedRoles: UserRole[], options?: AuthGuardOptions): Promise<UserProfile> {
-  const user = await requireAuthUser(options);
+  const allowGuardian = options?.allowGuardian || allowedRoles.includes('wali_santri');
+  const user = await requireAuthUser({ ...options, allowGuardian });
+  if (hasAnyRole(user, ['wali_santri']) && !allowedRoles.includes('wali_santri')) {
+    throw new Error('FORBIDDEN: Role Wali Santri tidak memiliki izin untuk modul internal.');
+  }
 
   const hasRole = hasAnyRole(user, allowedRoles);
 

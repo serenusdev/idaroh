@@ -3,7 +3,8 @@ export type UserRole =
   | 'yayasan'
   | 'pengurus'
   | 'koordinator'
-  | 'santri';
+  | 'santri'
+  | 'wali_santri';
 
 export type AccountStatus =
   | 'pending'

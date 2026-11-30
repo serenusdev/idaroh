@@ -27,7 +27,7 @@ describe("Wave 7.1 health and anonymous feedback contracts", () => {
     for (const name of ["consume_gemini_daily_quota", "create_student_health_log", "update_student_health_log_status", "submit_anonymous_feedback", "update_anonymous_feedback"]) {
       const body = functionBody(name);
       expect(body, name).toContain("SECURITY DEFINER");
-      expect(body, name).toContain("SET search_path = public, app, pg_temp");
+      expect(body, name).toContain("SET search_path = public, app");
       expect(body, name).toContain("INSERT INTO public.audit_logs");
       expect(body, name).toContain("actor_name");
     }

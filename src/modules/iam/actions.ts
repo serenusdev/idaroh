@@ -19,7 +19,7 @@ import { resolveEmailRedirectOrigin } from "@/lib/auth/email-redirect-origin";
 import { storageAdapter } from "@/lib/storage/gdrive";
 import { MEMBER_CATEGORIES, REGISTRATION_PRIVACY_VERSION, type ClaimedMemberType } from "./registration";
 
-const VALID_ROLES = ["super_admin", "yayasan", "pengurus", "koordinator", "santri"] as const;
+const VALID_ROLES = ["super_admin", "yayasan", "pengurus", "koordinator", "santri", "wali_santri"] as const;
 
 type RegistrationDiagnosticStage = "honeypot" | "turnstile" | "auth" | "database";
 
@@ -43,6 +43,7 @@ function normalizeRole(value: string | null | undefined): ValidRole | null {
   if (normalized.includes("yayasan")) return "yayasan";
   if (normalized.includes("pengurus")) return "pengurus";
   if (normalized.includes("koordinator")) return "koordinator";
+  if (normalized.includes("wali_santri") || normalized.includes("wali santri")) return "wali_santri";
   if (normalized.includes("santri")) return "santri";
   return VALID_ROLES.includes(normalized as ValidRole) ? (normalized as ValidRole) : null;
 }
@@ -50,7 +51,7 @@ function normalizeRole(value: string | null | undefined): ValidRole | null {
 // PERMISSIONS.md §3.1: iam.role.assign is super_admin only and forbids self-escalation, so
 // the role an operator may hand out is a written-out set rather than "anything below me".
 // super_admin is granted by the dedicated elevation path, never from a user screen.
-const ASSIGNABLE_ROLES = ["santri", "koordinator", "pengurus", "yayasan"] as const;
+const ASSIGNABLE_ROLES = ["santri", "koordinator", "pengurus", "yayasan", "wali_santri"] as const;
 type AssignableRole = (typeof ASSIGNABLE_ROLES)[number];
 
 function resolveAssignableRole(value: string | null | undefined): AssignableRole | null {
@@ -1391,6 +1392,9 @@ export async function adminSetUserRolesAction(
   const normalizedRoles = Array.from(new Set(roleKeys.map((role) => normalizeRole(role)).filter(Boolean))) as ValidRole[];
   if (normalizedRoles.length !== roleKeys.length || normalizedRoles.some((role) => role !== "super_admin" && !resolveAssignableRole(role))) {
     return { success: false, message: "Daftar peran tidak valid." };
+  }
+  if (normalizedRoles.includes("wali_santri") && normalizedRoles.length > 1) {
+    return { success: false, message: "Role Wali Santri harus berdiri sendiri dan tidak dapat digabung dengan role operasional." };
   }
   const requestedMemberType = memberType === undefined ? null : resolveMemberType(memberType);
   if (memberType !== undefined && !requestedMemberType) {

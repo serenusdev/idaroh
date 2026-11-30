@@ -11,6 +11,7 @@ import { getUnreadNotificationCountAction } from "@/modules/notifications/action
 import { useNotificationChanges } from "@/components/notifications/use-notification-changes";
 import { getRoleLabels } from "@/lib/auth/role-utils";
 import { getRouteTitle } from "@/components/layout/route-titles";
+import { hasAnyRole } from "@/lib/auth/role-utils";
 
 interface MobileHeaderProps {
   user: UserProfile;
@@ -19,23 +20,25 @@ interface MobileHeaderProps {
 }
 
 export function MobileHeader({ user, title }: MobileHeaderProps) {
+  const isGuardian = hasAnyRole(user, ["wali_santri"]);
   const pathname = usePathname();
   const [unreadCount, setUnreadCount] = React.useState(0);
   const countVersion = React.useRef(0);
 
   const refreshUnread = React.useCallback(() => {
+    if (isGuardian) return;
     const version = ++countVersion.current;
     getUnreadNotificationCountAction()
       .then((count) => { if (version === countVersion.current) setUnreadCount(count); })
       .catch((error) => console.error("[notifications] unread count failed:", error));
-  }, []);
+  }, [isGuardian]);
 
   React.useEffect(() => {
     refreshUnread();
     return () => { countVersion.current += 1; };
   }, [pathname, refreshUnread]);
 
-  useNotificationChanges(user.id, refreshUnread);
+  useNotificationChanges(isGuardian ? undefined : user.id, refreshUnread);
 
   const roleLabels = getRoleLabels(user);
   const pageTitle = title ?? getRouteTitle(pathname);
@@ -43,7 +46,7 @@ export function MobileHeader({ user, title }: MobileHeaderProps) {
   return (
     <header className="md:hidden fixed top-0 inset-x-0 z-50 bg-card shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe border-b border-border">
       <div className="h-16 px-4 flex items-center justify-between">
-        <Link href="/" className="flex items-center gap-2.5 min-w-0">
+        <Link href={isGuardian ? "/wali" : "/"} className="flex items-center gap-2.5 min-w-0">
           <Image
             src="/idaroh-logo.svg"
             alt="IDAROH"
@@ -65,18 +68,18 @@ export function MobileHeader({ user, title }: MobileHeaderProps) {
         </Link>
 
         <div className="flex items-center gap-1 flex-shrink-0">
-          <Link
+          {!isGuardian && <Link
             href="/notifikasi"
             aria-label="Notifikasi Operasional"
             className="relative w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary hover:bg-accent/40 active:scale-95 transition-all"
           >
             <span className="material-symbols-outlined text-[22px]">notifications</span>
             {unreadCount > 0 && <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error ring-2 ring-card" aria-label={`${unreadCount} notifikasi belum dibaca`} />}
-          </Link>
+          </Link>}
 
           <DarkModeToggle className="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-primary hover:bg-accent/40 active:scale-95 transition-all" />
 
-          <Link href="/tim" className="w-11 h-11 flex items-center justify-center">
+          <Link href={isGuardian ? "/wali" : "/tim"} className="w-11 h-11 flex items-center justify-center">
             <Avatar
               src={user.avatar_url}
               alt={user.full_name}

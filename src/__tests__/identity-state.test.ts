@@ -139,6 +139,16 @@ describe("resolveIdentity", () => {
       expect(identity.profile.roles).toEqual(["pengurus", "santri"]);
     }
   });
+
+  it("resolves wali_santri as a canonical standalone role", async () => {
+    state.roles = { data: [{ roles: { key: "wali_santri" } }], error: null };
+    const identity = await loadResolver();
+    expect(identity.state).toBe("active");
+    if (identity.state === "active") {
+      expect(identity.profile.role).toBe("wali_santri");
+      expect(identity.profile.roles).toEqual(["wali_santri"]);
+    }
+  });
 });
 
 describe("resolveIdentity MFA enforcement (TRC-10 / IAM-012, owner decision B + Q3)", () => {

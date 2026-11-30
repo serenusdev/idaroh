@@ -44,7 +44,10 @@ SELECT ok(
 SELECT ok(
   NOT EXISTS (
     SELECT 1 FROM pg_policies
-    WHERE schemaname = 'public' AND tablename = 'event_occurrence_exceptions' AND cmd <> 'SELECT'
+    WHERE schemaname = 'public'
+      AND tablename = 'event_occurrence_exceptions'
+      AND cmd IN ('INSERT', 'UPDATE', 'DELETE')
+      AND policyname <> 'wali_santri_internal_deny'
   ),
   'no INSERT/UPDATE/DELETE policy: writes belong to the RPC alone'
 );

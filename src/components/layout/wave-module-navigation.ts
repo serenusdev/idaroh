@@ -28,6 +28,9 @@ const MODULES: ModuleDefinition[] = [
  * students.guardian_profile_id = auth.uid(), not granted by a role.
  */
 export function getWaveModuleLinks(user: Pick<UserProfile, "id" | "role" | "roles">): WaveModuleNavigationItem[] {
+  if (hasAnyRole(user, ["wali_santri"])) {
+    return MODULES.filter((module) => module.href === "/wali").map(({ label, href, icon, description }) => ({ label, href, icon, description }));
+  }
   return MODULES.filter((module) => {
     if (module.authenticatedOnly) return Boolean(user.id);
     return module.roles ? hasAnyRole(user, module.roles) : false;
