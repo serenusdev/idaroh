@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import { publishReportCardAction, verifyReportCardAction } from "./actions";
+import { KeyedSerialQueue } from "./save-queue";
 
 type Grade = "Mumtaz" | "Jayyid Jiddan" | "Jayyid" | "Maqbul" | "Perlu Pendampingan";
 export type ReportCardRubric = { tahfidz: Record<string, unknown>; diniyah: { subjects: string[] }; adab: { aspects: string[] } };
@@ -58,6 +59,8 @@ export default function ReportCardGrid({
   const [rows, setRows] = useState(initialRows);
   const rowsRef = useRef(rows);
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const saveQueue = useRef(new KeyedSerialQueue());
+  const saveVersions = useRef<Record<string, number>>({});
   const [saveStates, setSaveStates] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState("");
   const [statusFilter, setStatusFilter] = useState<ReportCardGridRow["status"] | "all">("all");
@@ -66,6 +69,9 @@ export default function ReportCardGrid({
     rowsRef.current = initialRows;
     setRows(initialRows);
   }, [initialRows]);
+  useEffect(() => () => {
+    Object.values(timers.current).forEach(clearTimeout);
+  }, []);
 
   const update = useCallback((id: string, patch: Partial<Pick<ReportCardGridRow, "tahfidz_data" | "diniyah_scores" | "adab_scores">>) => {
     const nextRows = rowsRef.current.map((row) => row.id === id ? { ...row, ...patch } : row);
@@ -74,29 +80,33 @@ export default function ReportCardGrid({
     const row = nextRows.find((item) => item.id === id);
     if (!row) return;
     if (row.status !== "draft") return;
+    const version = (saveVersions.current[id] ?? 0) + 1;
+    saveVersions.current[id] = version;
     clearTimeout(timers.current[id]);
     setSaveStates((current) => ({ ...current, [id]: "Menyimpan…" }));
     timers.current[id] = setTimeout(async () => {
-      try {
-        const response = await fetch("/api/report-cards", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            termId,
-            studentId: row.student_id,
-            tahfidzData: row.tahfidz_data,
-            diniyahScores: row.diniyah_scores,
-            adabScores: row.adab_scores,
-            attendanceSummary: row.attendance_summary,
-            status: "draft",
-          }),
-        });
-        const result = await response.json() as { error?: string };
-        if (!response.ok) throw new Error(result.error ?? "Rapor gagal disimpan.");
-        setSaveStates((current) => ({ ...current, [id]: "Tersimpan" }));
-      } catch (error) {
-        setSaveStates((current) => ({ ...current, [id]: error instanceof Error ? error.message : "Gagal menyimpan" }));
-      }
+      void saveQueue.current.run(id, async () => {
+        try {
+          const response = await fetch("/api/report-cards", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              termId,
+              studentId: row.student_id,
+              tahfidzData: row.tahfidz_data,
+              diniyahScores: row.diniyah_scores,
+              adabScores: row.adab_scores,
+              attendanceSummary: row.attendance_summary,
+              status: "draft",
+            }),
+          });
+          const result = await response.json() as { error?: string };
+          if (!response.ok) throw new Error(result.error ?? "Rapor gagal disimpan.");
+          if (saveVersions.current[id] === version) setSaveStates((current) => ({ ...current, [id]: "Tersimpan" }));
+        } catch (error) {
+          if (saveVersions.current[id] === version) setSaveStates((current) => ({ ...current, [id]: error instanceof Error ? error.message : "Gagal menyimpan" }));
+        }
+      });
     }, 800);
   }, [termId]);
 
@@ -164,7 +174,9 @@ export default function ReportCardGrid({
     } }),
     column.display({ id: "status", header: "Status / tindakan", cell: ({ row }) => {
       const current = row.original;
-      return <div className="min-w-36 space-y-2"><span className="inline-flex rounded-full bg-muted px-2 py-1 text-xs">{current.status === "draft" ? "Draft" : current.status === "verified" ? "Terverifikasi" : "Terpublikasi"}</span><p role="status" className="text-xs text-muted-foreground">{saveStates[current.id] ?? ""}</p>{current.status === "draft" && canVerify && <button type="button" onClick={() => void verify(current)} className="block rounded border border-border px-2 py-1 text-xs">Verifikasi</button>}{current.status === "verified" && canPublish && <button type="button" onClick={() => void publish(current)} className="block rounded border border-border px-2 py-1 text-xs">Publikasikan</button>}</div>;
+      const saveState = saveStates[current.id];
+      const savePending = Boolean(saveState && saveState !== "Tersimpan");
+      return <div className="min-w-36 space-y-2"><span className="inline-flex rounded-full bg-muted px-2 py-1 text-xs">{current.status === "draft" ? "Draft" : current.status === "verified" ? "Terverifikasi" : "Terpublikasi"}</span><p role="status" className="text-xs text-muted-foreground">{saveState ?? ""}</p>{current.status === "draft" && canVerify && <button type="button" onClick={() => void verify(current)} disabled={savePending} className="block rounded border border-border px-2 py-1 text-xs disabled:cursor-not-allowed disabled:opacity-50">Verifikasi</button>}{current.status === "verified" && canPublish && <button type="button" onClick={() => void publish(current)} className="block rounded border border-border px-2 py-1 text-xs">Publikasikan</button>}</div>;
     } }),
   ], [rubric, update, saveStates, canVerify, canPublish, canEdit, verify, publish]);
   const table = useReactTable({ data: visibleRows, columns, getCoreRowModel: getCoreRowModel() });

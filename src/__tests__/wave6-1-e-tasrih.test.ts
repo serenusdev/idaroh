@@ -25,6 +25,8 @@ describe("Wave 6.1 E-Tasrih", () => {
     expect(actions).toContain('requireRole(["pengurus", "koordinator"])');
     expect(workspace).toContain("StudentCombobox");
     expect(scanner).toContain("BarcodeDetector");
+    expect(scanner).toContain('import("jsqr")');
+    expect(scanner).toContain("ref={videoRef}");
     expect(workspace).toContain('"Menunggu"');
   });
   it("marks overdue passes from the authoritative server clock", () => {

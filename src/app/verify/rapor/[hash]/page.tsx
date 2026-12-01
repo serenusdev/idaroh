@@ -13,7 +13,7 @@ export default async function VerifyReportCardPage({ params }: { params: Promise
   const verification = data?.[0];
 
   return (
-    <main data-ui="app" className="mx-auto flex min-h-dvh w-full max-w-xl items-center px-4 py-12">
+    <main className="mx-auto flex min-h-dvh w-full max-w-xl items-center px-4 py-12">
       <section className="w-full space-y-5 rounded-2xl border border-border bg-card p-6 sm:p-8">
         <div className="flex items-center gap-3">
           <div className={`flex h-11 w-11 items-center justify-center rounded-full ${verification?.is_valid ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground"}`}>

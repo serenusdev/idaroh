@@ -82,7 +82,7 @@ export function FinanceWorkspace({ students, initialPayments, initialMonth }: { 
 
   const visiblePayments = payments.filter((payment) => statusFilter === "all" || payment.status === statusFilter);
 
-  return <div data-ui="app" className="mx-auto min-h-full w-full max-w-7xl space-y-6 p-4 pb-20 text-on-surface sm:p-6">
+  return <div className="mx-auto min-h-full w-full max-w-7xl space-y-6 p-4 pb-20 text-on-surface sm:p-6">
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div><h1 className="text-2xl font-semibold">Keuangan Santri</h1><p className="mt-1 text-sm text-muted-foreground">Buku kas uang saku dan verifikasi syahriyah.</p></div>
       <div className="flex items-center gap-2 text-sm text-primary"><WalletCards size={18} aria-hidden="true" /><span>Operasional pengurus</span></div>

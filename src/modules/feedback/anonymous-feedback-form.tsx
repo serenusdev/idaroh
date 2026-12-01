@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { getAnonymousFeedbackStatusAction, submitAnonymousFeedbackAction } from "./actions";
 
 const CATEGORIES = [
@@ -28,31 +29,42 @@ export default function AnonymousFeedbackForm() {
     event.preventDefault();
     setBusy(true);
     setNotice("");
-    const result = await submitAnonymousFeedbackAction({ category, teamId: null, message });
-    setBusy(false);
-    if (!result.success) {
-      setNotice(result.message ?? "Aspirasi gagal dikirim.");
-      return;
+    try {
+      const result = await submitAnonymousFeedbackAction({ category, teamId: null, message });
+      if (!result.success) {
+        setNotice(result.message ?? "Aspirasi gagal dikirim.");
+        return;
+      }
+      setTrackingCode(result.trackingCode);
+      setLookupCode(result.trackingCode);
+      setMessage("");
+      setTrackingStatus(null);
+      setNotice("Aspirasi berhasil dikirim secara anonim. Simpan kode pelacakan berikut.");
+    } catch {
+      setNotice("Aspirasi belum terkirim karena koneksi bermasalah. Periksa jaringan lalu coba lagi.");
+    } finally {
+      setBusy(false);
     }
-    setTrackingCode(result.trackingCode);
-    setLookupCode(result.trackingCode);
-    setMessage("");
-    setTrackingStatus(null);
-    setNotice("Aspirasi berhasil dikirim secara anonim. Simpan kode pelacakan berikut.");
   }
 
   async function lookup(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
     setNotice("");
-    const result = await getAnonymousFeedbackStatusAction(lookupCode.trim());
-    setBusy(false);
-    if (!result.success) {
+    try {
+      const result = await getAnonymousFeedbackStatusAction(lookupCode.trim());
+      if (!result.success) {
+        setTrackingStatus(null);
+        setNotice(result.message ?? "Status belum dapat diperiksa.");
+        return;
+      }
+      setTrackingStatus({ status: result.status, responseText: result.responseText, respondedAt: result.respondedAt });
+    } catch {
       setTrackingStatus(null);
-      setNotice(result.message ?? "Status belum dapat diperiksa.");
-      return;
+      setNotice("Status aspirasi belum dapat dimuat. Periksa koneksi lalu coba lagi.");
+    } finally {
+      setBusy(false);
     }
-    setTrackingStatus({ status: result.status, responseText: result.responseText, respondedAt: result.respondedAt });
   }
 
   async function copyCode() {
@@ -65,8 +77,13 @@ export default function AnonymousFeedbackForm() {
   }
 
   return (
-    <div data-ui="app" className="mx-auto w-full max-w-6xl space-y-6 p-4 pb-20 sm:p-6">
-      <header><h1 className="text-2xl font-semibold tracking-tight">Aspirasi Anonim</h1><p className="mt-2 max-w-3xl text-sm text-muted-foreground">Pesan disimpan tanpa nama, akun pengirim, atau alamat IP. Jangan tuliskan identitas pribadi di dalam pesan.</p></header>
+    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 pb-20 sm:p-6">
+      <header className="space-y-4">
+        <Link href="/" className="inline-flex min-h-11 items-center gap-2 rounded-md text-sm font-medium text-primary transition-colors hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          Kembali ke beranda
+        </Link>
+        <div><h1 className="text-2xl font-semibold tracking-tight">Aspirasi Anonim</h1><p className="mt-2 max-w-3xl text-sm text-muted-foreground">Pesan disimpan tanpa nama, akun pengirim, atau alamat IP. Jangan tuliskan identitas pribadi di dalam pesan.</p></div>
+      </header>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(20rem,0.85fr)]">
       <div className="min-w-0 space-y-4">
       <form onSubmit={submit} className="grid gap-4 rounded-2xl border border-border bg-card p-5">

@@ -114,15 +114,19 @@ function jsonArray(value: unknown): unknown[] {
 export async function confirmReportCardImportAction(termId: string, rows: ConfirmedReportImportRow[]) {
   await requireRole(["pengurus", "koordinator"]);
   if (!UUID.test(termId) || !Array.isArray(rows) || rows.length > 250) return { success: false, imported: 0, errors: [{ message: "Semester atau jumlah baris tidak valid." }] };
-  const uniqueRows = new Map<string, ConfirmedReportImportRow>();
+  const seenStudentIds = new Set<string>();
   for (const row of rows) {
     if (!row || !UUID.test(row.studentId)) return { success: false, imported: 0, errors: [{ message: "Baris pratinjau memiliki santri yang tidak valid." }] };
-    uniqueRows.set(row.studentId, row);
+    if (seenStudentIds.has(row.studentId)) {
+      return { success: false, imported: 0, errors: [{ studentId: row.studentId, message: "Santri tercantum lebih dari sekali dalam impor." }] };
+    }
+    seenStudentIds.add(row.studentId);
   }
   const supabase = await createClient();
   const errors: Array<{ studentId: string; message: string }> = [];
   let imported = 0;
-  for (const [studentId, row] of uniqueRows) {
+  for (const row of rows) {
+    const studentId = row.studentId;
     const { error } = await supabase.rpc("upsert_wave5_report_card", {
       p_student_id: studentId,
       p_term_id: termId,
