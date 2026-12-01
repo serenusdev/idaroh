@@ -60,6 +60,7 @@ export default function ReportCardGrid({
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const [saveStates, setSaveStates] = useState<Record<string, string>>({});
   const [notice, setNotice] = useState("");
+  const [statusFilter, setStatusFilter] = useState<ReportCardGridRow["status"] | "all">("all");
   useEffect(() => { rowsRef.current = rows; }, [rows]);
   useEffect(() => {
     rowsRef.current = initialRows;
@@ -113,6 +114,16 @@ export default function ReportCardGrid({
     if (result.success) router.refresh();
   }, [router]);
 
+  const visibleRows = useMemo(
+    () => statusFilter === "all" ? rows : rows.filter((row) => row.status === statusFilter),
+    [rows, statusFilter],
+  );
+  const statusFilters: Array<{ value: typeof statusFilter; label: string }> = [
+    { value: "all", label: "Semua" },
+    { value: "draft", label: "Draft" },
+    { value: "verified", label: "Terverifikasi" },
+    { value: "published", label: "Terpublikasi" },
+  ];
   const columns = useMemo(() => [
     column.accessor((row) => row.students?.nis ?? "-", { id: "nis", header: "NIS" }),
     column.accessor((row) => row.students?.full_name ?? "-", { id: "name", header: "Santri" }),
@@ -156,13 +167,19 @@ export default function ReportCardGrid({
       return <div className="min-w-36 space-y-2"><span className="inline-flex rounded-full bg-muted px-2 py-1 text-xs">{current.status === "draft" ? "Draft" : current.status === "verified" ? "Terverifikasi" : "Terpublikasi"}</span><p role="status" className="text-xs text-muted-foreground">{saveStates[current.id] ?? ""}</p>{current.status === "draft" && canVerify && <button type="button" onClick={() => void verify(current)} className="block rounded border border-border px-2 py-1 text-xs">Verifikasi</button>}{current.status === "verified" && canPublish && <button type="button" onClick={() => void publish(current)} className="block rounded border border-border px-2 py-1 text-xs">Publikasikan</button>}</div>;
     } }),
   ], [rubric, update, saveStates, canVerify, canPublish, canEdit, verify, publish]);
-  const table = useReactTable({ data: rows, columns, getCoreRowModel: getCoreRowModel() });
+  const table = useReactTable({ data: visibleRows, columns, getCoreRowModel: getCoreRowModel() });
   return <div className="space-y-3">
     {notice && <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{notice}</p>}
+    <div role="tablist" aria-label="Filter status rapor" className="flex gap-2 overflow-x-auto pb-1">
+      {statusFilters.map((filter) => {
+        const count = filter.value === "all" ? rows.length : rows.filter((row) => row.status === filter.value).length;
+        return <button key={filter.value} type="button" role="tab" aria-selected={statusFilter === filter.value} onClick={() => setStatusFilter(filter.value)} className={`min-h-10 shrink-0 rounded-full px-4 text-sm transition-colors ${statusFilter === filter.value ? "bg-primary text-primary-foreground" : "border border-border hover:bg-muted"}`}>{filter.label} <span className="ml-1 tabular-nums opacity-75">{count}</span></button>;
+      })}
+    </div>
     <div className="max-w-full overflow-x-auto rounded-xl border border-border">
       <table className="min-w-[1300px] text-sm"><thead className="bg-muted/50"><tr>{table.getHeaderGroups()[0].headers.map((header) => <th key={header.id} className={`px-3 py-3 text-left align-top ${header.column.id === "nis" ? "sticky left-0 z-20 bg-muted/50" : ""}`}>{flexRender(header.column.columnDef.header, header.getContext())}</th>)}</tr></thead>
         <tbody className="divide-y divide-border">{table.getRowModel().rows.map((row) => <tr key={row.id} className="align-top">{row.getVisibleCells().map((cell) => <td key={cell.id} className={`px-3 py-3 ${cell.column.id === "nis" ? "sticky left-0 z-10 bg-card" : ""}`}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>)}</tr>)}
-          {!rows.length && <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">Belum ada rapor dalam scope semester ini.</td></tr>}
+          {!visibleRows.length && <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">{rows.length ? "Tidak ada rapor pada status ini." : "Belum ada rapor dalam scope semester ini."}</td></tr>}
         </tbody>
       </table>
     </div>
