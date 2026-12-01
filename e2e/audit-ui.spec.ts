@@ -840,4 +840,13 @@ test.describe("beranda check-in — real page, mocked actions (not production DB
     await expect(page.getByRole("alert")).toHaveCount(0);
     expect(await callCount(page, "checkIn")).toBe(2);
   });
+
+  test("operational dashboard uses all assigned roles, not only the primary role", async ({ page }) => {
+    await mount(page, {
+      mode: "beranda",
+      user: { id: "multi-role-1", role: "santri", roles: ["santri", "pengurus"], full_name: "Pengurus Uji", status: "active" },
+    });
+    await expect(page.getByRole("heading", { name: "Pusat Kendali Operasional Pesantren" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Atur Jam" })).toHaveCount(0);
+  });
 });

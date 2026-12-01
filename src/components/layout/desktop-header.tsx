@@ -53,16 +53,9 @@ export function DesktopHeader({ user }: DesktopHeaderProps) {
   return (
     <header className="hidden md:flex h-16 fixed top-0 right-0 left-64 bg-background z-30 px-6 items-center justify-end">
       <div className="flex items-center gap-4">
-        {/* Live Server Clock & Sync Pill */}
+        {/* Live Server Clock */}
         <div className="flex items-center gap-2">
-        <div className="flex items-center gap-1.5 text-success">
-            <span className="material-symbols-outlined text-[15px]">cloud_done</span>
-            <span className="font-label-sm text-[11px] font-medium leading-tight">
-              Server Sinkron
-            </span>
-          </div>
-
-          <div className="flex items-center gap-1.5 text-muted-foreground text-[12px] font-mono px-2 py-1">
+          <div className="flex items-center gap-1.5 text-muted-foreground text-[12px] tabular-nums px-2 py-1">
             <span className="material-symbols-outlined text-[15px]">schedule</span>
             <span>{currentDateTime}</span>
           </div>

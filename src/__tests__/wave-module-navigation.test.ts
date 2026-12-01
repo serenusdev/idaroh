@@ -27,11 +27,11 @@ describe("Wave 5–8 module navigation scopes", () => {
     ]));
   });
 
-  it("evaluates all roles while keeping the wali link relationship-scoped", () => {
+  it("evaluates all roles without exposing the wali portal to operational users", () => {
     const multiRole = links("super_admin", ["super_admin", "koordinator"]);
     expect(multiRole).toContain("/pelanggaran");
     expect(multiRole).not.toContain("/keuangan");
     expect(multiRole).toContain("/aspirasi");
-    expect(multiRole).toContain("/wali");
+    expect(multiRole).not.toContain("/wali");
   });
 });

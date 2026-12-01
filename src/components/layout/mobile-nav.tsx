@@ -154,7 +154,7 @@ export function MobileNav({ user }: MobileNavProps) {
           })}
 
           {/* Lainnya button */}
-          {!isGuardian && <button
+          <button
             type="button"
             onClick={() => setIsMoreOpen(true)}
             className={cn(
@@ -168,7 +168,7 @@ export function MobileNav({ user }: MobileNavProps) {
             <span className="font-label-sm text-[11px] tracking-tight truncate">
               Lainnya
             </span>
-          </button>}
+          </button>
         </div>
       </nav>
 

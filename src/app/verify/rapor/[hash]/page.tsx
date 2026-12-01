@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -22,11 +23,14 @@ export default async function VerifyReportCardPage({ params }: { params: Promise
         </div>
         {verification?.is_valid ? <dl className="grid gap-3 rounded-xl bg-muted/30 p-4 text-sm">
           <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Nama</dt><dd className="text-right font-medium">{verification.masked_student_name}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Akhiran NIS</dt><dd className="font-mono">••••{verification.nis_suffix}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Akhiran NIS</dt><dd className="tabular-nums">••••{verification.nis_suffix}</dd></div>
           <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Semester</dt><dd className="text-right">{verification.term_name}</dd></div>
-          <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Dipublikasikan</dt><dd className="text-right">{verification.published_at ? new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" }).format(new Date(verification.published_at)) : "—"} WIB</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Dipublikasikan</dt><dd className="text-right">{verification.published_at ? `${new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" }).format(new Date(verification.published_at))} WIB` : "Belum tercatat"}</dd></div>
         </dl> : <p className="text-sm text-muted-foreground">Kode ini tidak cocok dengan rapor yang telah dipublikasikan.</p>}
         <p className="text-xs text-muted-foreground">Halaman ini hanya menampilkan data minimum untuk memeriksa status publikasi; isi rapor tidak ditampilkan.</p>
+        <Link href="/login" className="inline-flex min-h-11 items-center rounded-lg border border-border px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted">
+          Masuk ke IDAROH
+        </Link>
       </section>
     </main>
   );

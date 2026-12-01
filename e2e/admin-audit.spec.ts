@@ -6,7 +6,7 @@ import path from "node:path";
 // Component/browser integration, NOT authenticated production DB E2E.
 type Metrics = { totalSantri: number; todayCheckedIn: number; todayLate: number; pendingReports: number; approvedReports: number; pendingAccountRequests: number; activeTasks: number };
 type Policy = { id: string; code: string; name: string; attendanceCutoffTime: string; attendanceGraceCutoffTime: string; reportDeadlineTime: string; status: string; effectiveFrom: string };
-type Config = { stats?: Metrics; pendingPolicies?: Policy[]; activePolicy?: Policy | null; role?: string };
+type Config = { stats?: Metrics; pendingPolicies?: Policy[]; activePolicy?: Policy | null; role?: string; roles?: string[] };
 type ApproveCall = { id: string; note: string };
 declare global {
   interface Window {
@@ -38,11 +38,11 @@ window.__auditBoundaries = {
   activate: async () => ({ success: true, message: "ok" }),
   update: async () => ({ success: true, message: "ok" }),
   export: async () => ({ success: true, message: "ok" }),
-  identity: async () => ({ id: "yayasan-a", role: config.role || "yayasan", status: "active", full_name: "Yayasan Uji" }),
+  identity: async () => ({ id: "yayasan-a", role: config.role || "yayasan", roles: config.roles || [config.role || "yayasan"], status: "active", full_name: "Yayasan Uji" }),
 };
 const reactRoot = createRoot(document.getElementById("audit-root"));
 flushSync(() => reactRoot.render(React.createElement(IdentityProvider, {
-  initialUser: { id: "yayasan-a", role: config.role || "yayasan", status: "active", full_name: "Yayasan Uji" },
+  initialUser: { id: "yayasan-a", role: config.role || "yayasan", roles: config.roles || [config.role || "yayasan"], status: "active", full_name: "Yayasan Uji" },
 }, React.createElement(QueryProvider, null, React.createElement(AdminAuditPage)))));
 `;
 const modules: Record<string, string> = {
@@ -152,6 +152,28 @@ test.describe("UX-04 — audit dashboard real metrics + reviewer-typed approval 
     await dialog.getByLabel("Alasan persetujuan").fill("   ");
     await expect(dialog.getByRole("button", { name: "Konfirmasi Setujui", exact: true })).toBeDisabled();
     expect(await page.evaluate(() => window.__adminApproveCalls)).toEqual([]);
+  });
+
+  test("policy actions follow the complete role set, not only the primary role", async ({ page }) => {
+    await mount(page, {
+      role: "santri",
+      roles: ["santri", "yayasan"],
+      stats,
+      activePolicy,
+      pendingPolicies: [proposed],
+    });
+    await expect(page.getByRole("button", { name: "Setujui", exact: true })).toBeVisible();
+  });
+
+  test("super-admin activation is available when it is a secondary role", async ({ page }) => {
+    await mount(page, {
+      role: "santri",
+      roles: ["santri", "super_admin"],
+      stats,
+      activePolicy,
+      pendingPolicies: [{ ...proposed, status: "approved" }],
+    });
+    await expect(page.getByRole("button", { name: "Aktifkan", exact: true })).toBeVisible();
   });
 
   test("mobile viewport renders dashboard without horizontal overflow", async ({ page }) => {

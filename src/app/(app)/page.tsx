@@ -135,9 +135,8 @@ export default function BerandaPage() {
   const pinnedAnnouncement = announcements.find((a) => a.isPinned) || announcements[0];
 
   const isAdminOrPengurus =
-    currentUser?.role === "super_admin" ||
-    currentUser?.role === "yayasan" ||
-    currentUser?.role === "pengurus";
+    holdsRole(currentUser, ["super_admin", "yayasan", "pengurus"]);
+  const canManagePolicy = holdsRole(currentUser, ["super_admin"]);
 
   if (isLoadingData) {
     return (
@@ -162,14 +161,10 @@ export default function BerandaPage() {
               <p className="max-w-3xl font-body-sm text-xs sm:text-sm text-muted-foreground">
                 Pantau progres santri, kelola jam kebijakan, agenda jadwal, dan siaran pengumuman.
               </p>
-              <span className="inline-flex items-center gap-1.5 text-xs text-success">
-                <span className="material-symbols-outlined text-[16px]">cloud_done</span>
-                Data tersinkron
-              </span>
           </div>
 
           <div className="flex flex-col items-start gap-3 sm:items-end">
-            <time className="font-mono text-xs text-muted-foreground">{currentDateTime}</time>
+            <time className="tabular-nums text-xs text-muted-foreground">{currentDateTime}</time>
             <div className="flex flex-wrap gap-2">
               {/* Preview Toggle Button */}
               <button
@@ -182,19 +177,19 @@ export default function BerandaPage() {
               </button>
 
               {/* Quick Hours Config Button */}
-              <button
+              {canManagePolicy && <button
                 onClick={() => setIsPolicyModalOpen(true)}
                 className="px-3.5 py-2 rounded-lg bg-primary text-on-primary text-xs font-label-md hover:bg-primary-container transition-colors flex items-center gap-1.5"
               >
                 <span className="material-symbols-outlined text-[16px]">schedule</span>
                 <span>Atur Jam</span>
-              </button>
+              </button>}
             </div>
           </div>
         </section>
 
         {/* Operational Hours Policy Card */}
-        <section className="bg-card rounded-2xl p-4 sm:p-5 border border-border shadow-xs space-y-3">
+        <section className="bg-card rounded-2xl p-4 sm:p-5 border border-border space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 rounded-xl bg-accent text-primary flex items-center justify-center">
@@ -210,13 +205,13 @@ export default function BerandaPage() {
               </div>
             </div>
 
-            <button
+            {canManagePolicy && <button
               onClick={() => setIsPolicyModalOpen(true)}
               className="px-3 py-1.5 rounded-lg border border-primary/30 text-primary hover:bg-primary/10 text-xs font-label-md flex items-center gap-1 transition-colors"
             >
               <span className="material-symbols-outlined text-[16px]">edit</span>
               <span>Ubah Jam</span>
-            </button>
+            </button>}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
@@ -225,7 +220,7 @@ export default function BerandaPage() {
                 <span className="material-symbols-outlined text-[15px] text-success">alarm</span>
                 Batas Tepat Waktu
               </span>
-              <p className="font-headline-sm text-lg font-bold text-on-surface font-mono">
+              <p className="font-headline-sm text-lg font-bold text-on-surface tabular-nums">
                 {policy?.attendanceCutoffTime ? `${policy.attendanceCutoffTime} WIB` : "--:--"}
               </p>
               <p className="text-[10px] text-muted-foreground">Check-in setelah jam ini masuk toleransi</p>
@@ -236,7 +231,7 @@ export default function BerandaPage() {
                 <span className="material-symbols-outlined text-[15px] text-tertiary">timer</span>
                 Batas Akhir Toleransi
               </span>
-              <p className="font-headline-sm text-lg font-bold text-on-surface font-mono">
+              <p className="font-headline-sm text-lg font-bold text-on-surface tabular-nums">
                 {policy?.attendanceGraceCutoffTime ? `${policy.attendanceGraceCutoffTime} WIB` : "--:--"}
               </p>
               <p className="text-[10px] text-muted-foreground">Check-in setelah jam ini dicatat terlambat</p>
@@ -247,7 +242,7 @@ export default function BerandaPage() {
                 <span className="material-symbols-outlined text-[15px] text-primary">edit_document</span>
                 Batas Laporan Harian
               </span>
-              <p className="font-headline-sm text-lg font-bold text-on-surface font-mono">
+              <p className="font-headline-sm text-lg font-bold text-on-surface tabular-nums">
                 {policy?.reportDeadlineTime ? `${policy.reportDeadlineTime} WIB` : "--:--"}
               </p>
               <p className="text-[10px] text-muted-foreground">Laporan setelah jam ini ditandai terlambat</p>
@@ -269,7 +264,7 @@ export default function BerandaPage() {
             {isOperationalSupervisor && (
             <>
             {/* Presensi Hari Ini */}
-            <div className="bg-card p-4 rounded-xl border border-border shadow-xs space-y-2">
+            <div className="bg-card p-4 rounded-xl border border-border space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-muted-foreground font-medium">Presensi Hari Ini</span>
                 <span className="material-symbols-outlined text-primary text-[20px]">how_to_reg</span>
@@ -289,7 +284,7 @@ export default function BerandaPage() {
             </div>
 
             {/* Laporan Pending Review */}
-            <div className="bg-card p-4 rounded-xl border border-border shadow-xs space-y-2">
+            <div className="bg-card p-4 rounded-xl border border-border space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-muted-foreground font-medium">Laporan Pending</span>
                 <span className="material-symbols-outlined text-tertiary text-[20px]">fact_check</span>
@@ -315,7 +310,7 @@ export default function BerandaPage() {
 
             {/* Pendaftar Akun Baru (IAM) — super_admin only */}
             {canDecideIam && (
-            <div className="bg-card p-4 rounded-xl border border-border shadow-xs space-y-2">
+            <div className="bg-card p-4 rounded-xl border border-border space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-muted-foreground font-medium">Pengajuan Akun</span>
                 <span className="material-symbols-outlined text-primary text-[20px]">person_add</span>
@@ -339,7 +334,7 @@ export default function BerandaPage() {
             {/* Kesehatan Sistem (D3) — super_admin */}
             {canDecideIam && adminStats?.systemHealth && (
             <>
-              <div className="bg-card p-4 rounded-xl border border-border shadow-xs space-y-2">
+              <div className="bg-card p-4 rounded-xl border border-border space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-muted-foreground font-medium">Antrean Outbox</span>
                   <span className="material-symbols-outlined text-primary text-[20px]">notifications_active</span>
@@ -351,7 +346,7 @@ export default function BerandaPage() {
                   <span className="text-xs text-muted-foreground">menunggu kirim</span>
                 </div>
               </div>
-              <div className="bg-card p-4 rounded-xl border border-border shadow-xs space-y-2">
+              <div className="bg-card p-4 rounded-xl border border-border space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-muted-foreground font-medium">Cron Gagal</span>
                   <span className="material-symbols-outlined text-tertiary text-[20px]">schedule</span>
@@ -363,7 +358,7 @@ export default function BerandaPage() {
                   <span className="text-xs text-muted-foreground">eksekusi gagal</span>
                 </div>
               </div>
-              <div className="bg-card p-4 rounded-xl border border-border shadow-xs space-y-2">
+              <div className="bg-card p-4 rounded-xl border border-border space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-muted-foreground font-medium">Dead-letter</span>
                   <span className="material-symbols-outlined text-error text-[20px]">error</span>
@@ -377,7 +372,7 @@ export default function BerandaPage() {
                   </span>
                 </div>
               </div>
-              <div className="bg-card p-4 rounded-xl border border-border shadow-xs space-y-2">
+              <div className="bg-card p-4 rounded-xl border border-border space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs text-muted-foreground font-medium">Worker Terakhir</span>
                   <span className="material-symbols-outlined text-primary text-[20px]">alarm</span>
@@ -388,7 +383,7 @@ export default function BerandaPage() {
                       ? new Date(adminStats.systemHealth.lastWorkerTick).toLocaleTimeString("id-ID", {
                         hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta",
                       })
-                      : "—"}
+                      : "Belum tercatat"}
                   </span>
                   <span className="text-xs text-muted-foreground">tick sukses WIB</span>
                 </div>
@@ -398,7 +393,7 @@ export default function BerandaPage() {
 
             {/* Tugas & Proyek Aktif — operasional non-SA */}
             {isOperationalSupervisor && (
-            <div className="bg-card p-4 rounded-xl border border-border shadow-xs space-y-2">
+            <div className="bg-card p-4 rounded-xl border border-border space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-muted-foreground font-medium">Tugas &amp; Proyek</span>
                 <span className="material-symbols-outlined text-primary text-[20px]">task_alt</span>
@@ -430,9 +425,9 @@ export default function BerandaPage() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {/* Action 1: Atur Jam */}
-            <button
+            {canManagePolicy && <button
               onClick={() => setIsPolicyModalOpen(true)}
-              className="p-4 bg-card rounded-xl border border-border hover:border-primary/50 text-left transition-all space-y-2 shadow-2xs hover:shadow-xs group"
+              className="p-4 bg-card rounded-xl border border-border hover:border-primary/50 text-left transition-colors space-y-2 group"
             >
               <div className="w-10 h-10 rounded-xl bg-accent text-primary flex items-center justify-center group-hover:scale-105 transition-transform">
                 <span className="material-symbols-outlined text-[22px]">timer</span>
@@ -445,12 +440,12 @@ export default function BerandaPage() {
                   Batas check-in, toleransi &amp; deadline laporan
                 </p>
               </div>
-            </button>
+            </button>}
 
             {/* Action 2: Kelola Jadwal & Siaran */}
             <Link
               href="/admin/jadwal"
-              className="p-4 bg-card rounded-xl border border-border hover:border-primary/50 text-left transition-all space-y-2 shadow-2xs hover:shadow-xs group"
+              className="p-4 bg-card rounded-xl border border-border hover:border-primary/50 text-left transition-colors space-y-2 group"
             >
               <div className="w-10 h-10 rounded-xl bg-accent text-primary flex items-center justify-center group-hover:scale-105 transition-transform">
                 <span className="material-symbols-outlined text-[22px]">edit_calendar</span>
@@ -469,7 +464,7 @@ export default function BerandaPage() {
             {canReview && (
             <Link
               href="/review"
-              className="p-4 bg-card rounded-xl border border-border hover:border-primary/50 text-left transition-all space-y-2 shadow-2xs hover:shadow-xs group"
+              className="p-4 bg-card rounded-xl border border-border hover:border-primary/50 text-left transition-colors space-y-2 group"
             >
               <div className="w-10 h-10 rounded-xl bg-accent text-primary flex items-center justify-center group-hover:scale-105 transition-transform">
                 <span className="material-symbols-outlined text-[22px]">fact_check</span>
@@ -488,7 +483,7 @@ export default function BerandaPage() {
             {/* Action 4: the console is readable below super_admin; only the approval wording fits §3.1 */}
             <Link
               href="/admin/users"
-              className="p-4 bg-card rounded-xl border border-border hover:border-primary/50 text-left transition-all space-y-2 shadow-2xs hover:shadow-xs group"
+              className="p-4 bg-card rounded-xl border border-border hover:border-primary/50 text-left transition-colors space-y-2 group"
             >
               <div className="w-10 h-10 rounded-xl bg-accent text-primary flex items-center justify-center group-hover:scale-105 transition-transform">
                 <span className="material-symbols-outlined text-[22px]">manage_accounts</span>
@@ -550,7 +545,7 @@ export default function BerandaPage() {
                         <span>{evt.location}</span>
                       </p>
                     </div>
-                    <span className="font-mono text-xs text-primary font-bold shrink-0">
+                    <span className="tabular-nums text-xs text-primary font-bold shrink-0">
                       {evt.timeRangeStr.split(" - ")[0] || "-"}
                     </span>
                   </div>
@@ -560,7 +555,7 @@ export default function BerandaPage() {
           </section>
 
           {/* Pengumuman Section */}
-          <section className="bg-card rounded-2xl p-4 sm:p-5 border border-border shadow-xs space-y-3">
+          <section className="bg-card rounded-2xl p-4 sm:p-5 border border-border space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-primary text-[20px]">campaign</span>
@@ -620,7 +615,7 @@ export default function BerandaPage() {
             onClose={() => setIsPolicyModalOpen(false)}
             title="Atur Kebijakan Jam Operasional"
             backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
-            className="bg-card w-full max-w-lg rounded-2xl p-6 shadow-xl border border-border space-y-4 animate-in fade-in zoom-in-95 duration-150"
+            className="bg-card w-full max-w-lg rounded-2xl p-6 border border-border space-y-4 animate-in fade-in zoom-in-95 duration-150"
           >
               <div className="flex items-center justify-between pb-3 border-b border-border">
                 <div className="flex items-center gap-2">
@@ -719,7 +714,7 @@ export default function BerandaPage() {
                   <button
                     type="submit"
                     disabled={isUpdatingPolicy}
-                    className="px-5 py-2 rounded-xl bg-primary text-on-primary font-label-md text-xs shadow-xs hover:bg-primary-container disabled:opacity-50 transition-all flex items-center gap-1.5"
+                    className="px-5 py-2 rounded-xl bg-primary text-on-primary font-label-md text-xs hover:bg-primary-container disabled:opacity-50 transition-colors flex items-center gap-1.5"
                   >
                     {isUpdatingPolicy && <LoadingSpinner size="sm" />}
                     <span>Simpan &amp; Terapkan Langsung</span>
@@ -747,7 +742,7 @@ export default function BerandaPage() {
           </span>
           <button
             onClick={() => setPreviewAsMember(false)}
-            className="px-3 py-1 rounded-lg bg-primary text-on-primary font-bold hover:bg-primary-container transition-all"
+            className="px-3 py-1 rounded-lg bg-primary text-on-primary font-bold hover:bg-primary-container transition-colors"
           >
             Kembali ke Tampilan Admin
           </button>
@@ -755,7 +750,7 @@ export default function BerandaPage() {
       )}
 
       {/* Greeting & Server Sync Bar */}
-      <section className="bg-card rounded-2xl p-4 sm:p-5 border border-border shadow-xs flex flex-col space-y-2">
+      <section className="bg-card rounded-2xl p-4 sm:p-5 border border-border flex flex-col space-y-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-accent/60 text-accent-foreground w-fit">
             <Image
@@ -768,10 +763,6 @@ export default function BerandaPage() {
             <span className="font-label-sm text-label-sm">
               {policy ? policy.name : "Operasional Pesantren"}
             </span>
-          </div>
-          <div className="flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-surface-container-low text-success">
-            <span className="material-symbols-outlined text-[14px]">cloud_done</span>
-            <span className="font-label-sm text-[11px] leading-tight">Server Sinkron</span>
           </div>
         </div>
         <div>
@@ -789,7 +780,7 @@ export default function BerandaPage() {
 
       {/* Pinned Announcement Banner */}
       {pinnedAnnouncement ? (
-        <section className="bg-surface-container-low rounded-xl p-3.5 shadow-sm relative overflow-hidden flex flex-col gap-2 border border-border/50">
+        <section className="bg-surface-container-low rounded-xl p-3.5 relative overflow-hidden flex flex-col gap-2 border border-border/50">
           <div className="flex items-start gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
               <span className="material-symbols-outlined text-[18px]">campaign</span>
@@ -814,7 +805,7 @@ export default function BerandaPage() {
           <div className="flex justify-end">
             <Link
               href="/jadwal"
-              className="text-primary font-label-sm text-label-sm flex items-center gap-0.5 py-1 px-2 rounded-lg hover:bg-accent/40 active:scale-95 transition-all"
+              className="text-primary font-label-sm text-label-sm flex items-center gap-0.5 py-1 px-2 rounded-lg hover:bg-accent/40 active:scale-95 transition-transform"
             >
               <span>Lihat Selengkapnya</span>
               <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
@@ -824,7 +815,7 @@ export default function BerandaPage() {
       ) : null}
 
       {/* Card Presensi Hari Ini (Priority 1) */}
-      <section className="bg-card rounded-xl p-4 shadow-sm flex flex-col space-y-3.5 relative overflow-hidden border border-border">
+      <section className="bg-card rounded-xl p-4 flex flex-col space-y-3.5 relative overflow-hidden border border-border">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2">
             <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center text-primary flex-shrink-0">
@@ -873,13 +864,13 @@ export default function BerandaPage() {
 
         {/* Primary Touch CTA Button */}
         {isCheckedInToday ? (
-          <div className="w-full h-[52px] bg-success text-white font-label-md text-body-md rounded-xl flex items-center justify-center gap-2.5 shadow-sm">
+          <div className="w-full h-[52px] bg-success text-white font-label-md text-body-md rounded-xl flex items-center justify-center gap-2.5">
             <span className="material-symbols-outlined text-[24px]">check_circle</span>
             <span>Berhasil Presensi Hari Ini (<LiveClock suffix="WIB" />)</span>
           </div>
         ) : (
           <button
-            className={`w-full h-[52px] ${serverLateWindow ? "bg-red-600 hover:bg-red-700" : "bg-primary hover:bg-primary-container"} text-on-primary font-label-md text-body-md rounded-xl flex items-center justify-center gap-2.5 shadow-sm active:scale-[0.98] transition-all disabled:opacity-90`}
+            className={`w-full h-[52px] ${serverLateWindow ? "bg-red-600 hover:bg-red-700" : "bg-primary hover:bg-primary-container"} text-on-primary font-label-md text-body-md rounded-xl flex items-center justify-center gap-2.5 active:scale-[0.98] transition-[color,background-color,transform,opacity] disabled:opacity-90`}
             id="btn-checkin"
             type="button"
             onClick={handleCheckin}
@@ -923,7 +914,7 @@ export default function BerandaPage() {
       </section>
 
       {/* Card Laporan Aktivitas Harian (PRD-04) */}
-      <section className="bg-card rounded-xl p-4 shadow-sm flex flex-col space-y-3.5 relative overflow-hidden border border-border">
+      <section className="bg-card rounded-xl p-4 flex flex-col space-y-3.5 relative overflow-hidden border border-border">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2">
             <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center text-primary flex-shrink-0">
@@ -962,7 +953,7 @@ export default function BerandaPage() {
 
         <Link
           href="/laporan"
-          className="w-full h-[52px] bg-secondary-container text-on-secondary-container hover:bg-secondary-fixed font-label-md text-body-md rounded-xl flex items-center justify-center gap-2.5 shadow-sm active:scale-[0.98] transition-all"
+          className="w-full h-[52px] bg-secondary-container text-on-secondary-container hover:bg-secondary-fixed font-label-md text-body-md rounded-xl flex items-center justify-center gap-2.5 active:scale-[0.98] transition-[color,background-color,transform]"
         >
           <span className="material-symbols-outlined text-[22px]">edit_document</span>
           <span>Tulis Laporan Hari Ini</span>
@@ -970,7 +961,7 @@ export default function BerandaPage() {
       </section>
 
       {/* Agenda Hari Ini */}
-      <section className="bg-card rounded-xl p-4 shadow-sm flex flex-col space-y-3 border border-border">
+      <section className="bg-card rounded-xl p-4 flex flex-col space-y-3 border border-border">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-primary text-[20px]">event_note</span>

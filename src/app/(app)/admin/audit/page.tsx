@@ -127,6 +127,8 @@ export default function AdminAuditPage() {
   // enforce the same sets; the UI only mirrors them.
   const heldRoles = new Set<string>([currentUser?.role, ...(currentUser?.roles || [])].filter(Boolean) as string[]);
   const canReadAuditLogs = heldRoles.has("super_admin") || heldRoles.has("yayasan");
+  const canApprovePolicy = heldRoles.has("yayasan");
+  const canActivatePolicy = heldRoles.has("super_admin");
 
   if (!canReadAuditLogs) {
     return <UnauthorizedState requiredRole="Super Admin / Yayasan" />;
@@ -236,7 +238,7 @@ export default function AdminAuditPage() {
       </section>
       {/* Toast Alert Notice */}
       {toastMessage && (
-        <div role="status" aria-live="polite" className="p-3.5 rounded-xl bg-surface-container text-primary border border-border flex items-center justify-between text-xs sm:text-sm shadow-xs">
+        <div role="status" aria-live="polite" className="p-3.5 rounded-xl bg-surface-container text-primary border border-border flex items-center justify-between text-xs sm:text-sm">
           <div className="flex items-center gap-2">
             <span className="material-symbols-outlined text-[18px]">verified</span>
             <span>{toastMessage}</span>
@@ -267,13 +269,13 @@ export default function AdminAuditPage() {
       </div>
 
       {/* Scope Selector Bar */}
-      <div className="bg-card rounded-xl p-3 sm:p-4 shadow-xs border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-card rounded-xl p-3 sm:p-4 border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span className="font-label-md text-xs sm:text-sm font-semibold text-on-surface">
             Status Operasional
           </span>
-          <span className="font-mono text-xs text-muted-foreground">
-            • Data Terhubung Dinamis
+          <span className="text-xs text-muted-foreground">
+            Data audit dan kebijakan
           </span>
         </div>
 
@@ -305,7 +307,7 @@ export default function AdminAuditPage() {
         {/* Left Column: 3 Core Metrics & Guidance Banner (col-span-7) */}
         <div className="lg:col-span-7 space-y-4">
           {/* Metric 1: Kehadiran / Absensi */}
-          <div className="bg-card rounded-xl p-4 sm:p-5 shadow-xs border border-border flex flex-col gap-3.5">
+          <div className="bg-card rounded-xl p-4 sm:p-5 border border-border flex flex-col gap-3.5">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
@@ -368,7 +370,7 @@ export default function AdminAuditPage() {
           </div>
 
           {/* Metric 2: Kepatuhan Laporan Harian */}
-          <div className="bg-card rounded-xl p-4 sm:p-5 shadow-xs border border-border flex flex-col gap-3">
+          <div className="bg-card rounded-xl p-4 sm:p-5 border border-border flex flex-col gap-3">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-2.5">
                 <div className="w-10 h-10 rounded-lg bg-accent flex items-center justify-center text-accent-foreground shrink-0">
@@ -419,7 +421,7 @@ export default function AdminAuditPage() {
 
           {/* Guidance Banner ISO/IEC 27001 */}
           <div className="bg-surface-container-low rounded-xl p-4 flex items-center gap-3.5 border border-border/40">
-            <div className="w-9 h-9 rounded-lg bg-surface flex items-center justify-center text-primary shrink-0 shadow-2xs">
+            <div className="w-9 h-9 rounded-lg bg-surface flex items-center justify-center text-primary shrink-0">
               <span className="material-symbols-outlined text-[20px]">security</span>
             </div>
             <div className="flex-1 min-w-0">
@@ -439,10 +441,10 @@ export default function AdminAuditPage() {
           {pendingPolicies.length > 0 && (
             <div className="bg-accent/30 rounded-xl p-4 sm:p-5 border border-primary/20 space-y-3">
               <div className="flex items-center gap-2"><span className="material-symbols-outlined text-primary">pending_actions</span><div><p className="font-semibold text-sm text-on-surface">Alur persetujuan dua tahap</p><p className="text-[11px] text-muted-foreground">Usulan tidak mengubah kebijakan aktif sebelum Yayasan menyetujui dan Super Admin mengaktifkannya.</p></div></div>
-              {pendingPolicies.map((item) => <div key={item.id} className="rounded-lg bg-card border border-border p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><div><p className="text-xs font-semibold text-on-surface">{item.code} · {item.name}</p><p className="text-[11px] text-muted-foreground">Berlaku {item.effectiveFrom} · Tepat ≤ {item.attendanceCutoffTime} · Laporan {item.reportDeadlineTime}</p></div>{currentUser?.role === "yayasan" && item.status === "proposed" ? <button type="button" onClick={() => openApproveDialog(item.id)} className="h-8 px-3 rounded-lg bg-primary text-on-primary text-[11px] font-semibold">Setujui</button> : currentUser?.role === "super_admin" && item.status === "approved" ? <button type="button" onClick={() => handleActivatePolicy(item.id)} className="h-8 px-3 rounded-lg bg-primary text-on-primary text-[11px] font-semibold">Aktifkan</button> : <span className="text-[11px] text-muted-foreground">{item.status === "proposed" ? "Menunggu Yayasan" : "Menunggu aktivasi"}</span>}</div>)}
+              {pendingPolicies.map((item) => <div key={item.id} className="rounded-lg bg-card border border-border p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"><div><p className="text-xs font-semibold text-on-surface">{item.code} · {item.name}</p><p className="text-[11px] text-muted-foreground">Berlaku {item.effectiveFrom} · Tepat ≤ {item.attendanceCutoffTime} · Laporan {item.reportDeadlineTime}</p></div>{canApprovePolicy && item.status === "proposed" ? <button type="button" onClick={() => openApproveDialog(item.id)} className="h-8 px-3 rounded-lg bg-primary text-on-primary text-[11px] font-semibold">Setujui</button> : canActivatePolicy && item.status === "approved" ? <button type="button" onClick={() => handleActivatePolicy(item.id)} className="h-8 px-3 rounded-lg bg-primary text-on-primary text-[11px] font-semibold">Aktifkan</button> : <span className="text-[11px] text-muted-foreground">{item.status === "proposed" ? "Menunggu Yayasan" : "Menunggu aktivasi"}</span>}</div>)}
             </div>
           )}
-          <div className="bg-card rounded-xl p-4 sm:p-5 shadow-xs border border-border flex flex-col gap-3.5">
+          <div className="bg-card rounded-xl p-4 sm:p-5 border border-border flex flex-col gap-3.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-primary text-[20px]">
@@ -496,7 +498,7 @@ export default function AdminAuditPage() {
                   </span>
                 </div>
 
-                {currentUser?.role === "super_admin" && <button
+                {canActivatePolicy && <button
                   type="button"
                   onClick={() => setIsPolicyModalOpen(true)}
                   className="w-full mt-1 py-2 px-3 rounded-lg bg-surface-container hover:bg-surface-dim text-primary font-label-sm text-xs flex items-center justify-center gap-1.5 transition-colors font-semibold"
@@ -516,7 +518,7 @@ export default function AdminAuditPage() {
                 <p className="text-[11px] text-muted-foreground">
                   Atur jam masuk, batas toleransi, dan deadline laporan agar sistem memiliki jadwal yang pasti dan dapat diisi mandiri.
                 </p>
-                {currentUser?.role === "super_admin" && <button
+                {canActivatePolicy && <button
                   type="button"
                   onClick={() => setIsPolicyModalOpen(true)}
                   className="h-9 px-4 rounded-lg bg-primary text-on-primary font-label-md text-xs font-semibold inline-flex items-center gap-1.5 active:scale-95 transition-colors"
@@ -529,7 +531,7 @@ export default function AdminAuditPage() {
           </div>
 
           {/* Append-Only Audit Log List (PRD-08 §7) */}
-          <div className="bg-card rounded-xl p-4 sm:p-5 shadow-xs border border-border flex flex-col gap-3.5">
+          <div className="bg-card rounded-xl p-4 sm:p-5 border border-border flex flex-col gap-3.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-primary text-[20px]">
@@ -667,7 +669,7 @@ export default function AdminAuditPage() {
           onClose={() => setIsPolicyModalOpen(false)}
           title="Atur Kebijakan Jam Operasional"
           backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
-          className="bg-card rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-xl border border-border space-y-4"
+          className="bg-card rounded-2xl w-full max-w-lg p-5 sm:p-6 border border-border space-y-4"
         >
             <div className="flex items-center justify-between pb-2 border-b border-border">
               <div className="flex items-center gap-2">
@@ -777,7 +779,7 @@ export default function AdminAuditPage() {
                 </button>
                 <button
                   type="submit"
-                  className="h-10 px-5 rounded-xl bg-primary text-on-primary text-xs font-semibold shadow-xs hover:bg-primary-container"
+                  className="h-10 px-5 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container transition-colors"
                 >
                   Ajukan untuk Persetujuan Yayasan
                 </button>
@@ -793,7 +795,7 @@ export default function AdminAuditPage() {
           onClose={() => setIsDrilldownOpen(false)}
           title="Rincian Presensi Hari Ini (Drill-down BR-ADM-01)"
           backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
-          className="bg-card rounded-2xl w-full max-w-lg p-5 shadow-xl border border-border space-y-4"
+          className="bg-card rounded-2xl w-full max-w-lg p-5 border border-border space-y-4"
         >
             <div className="flex items-center justify-between pb-2 border-b border-border">
               <h3 className="font-headline-sm text-base text-on-surface font-semibold">
@@ -828,7 +830,7 @@ export default function AdminAuditPage() {
           onClose={() => setIsExportDialogOpen(false)}
           title="Ekspor Rekap Beraudit"
           backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
-          className="bg-card rounded-2xl w-full max-w-md p-5 shadow-xl border border-border space-y-4"
+          className="bg-card rounded-2xl w-full max-w-md p-5 border border-border space-y-4"
         >
             <div className="flex items-center justify-between pb-2 border-b border-border">
               <h3 className="font-headline-sm text-base text-on-surface font-semibold">
@@ -940,7 +942,7 @@ export default function AdminAuditPage() {
                 <button
                   type="submit"
                   disabled={isExporting}
-                  className="h-9 px-4 rounded-xl bg-primary text-on-primary text-xs font-semibold shadow-xs disabled:opacity-50"
+                  className="h-9 px-4 rounded-xl bg-primary text-on-primary text-xs font-semibold disabled:opacity-50"
                 >
                   {isExporting ? "Memproses..." : "Konfirmasi & Unduh"}
                 </button>
@@ -957,7 +959,7 @@ export default function AdminAuditPage() {
           title="Setujui Usulan Kebijakan"
           labelledBy="approve-policy-title"
           backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
-          className="bg-card rounded-2xl w-full max-w-md max-h-[85vh] overflow-y-auto p-5 shadow-xl border border-border space-y-4"
+          className="bg-card rounded-2xl w-full max-w-md max-h-[85vh] overflow-y-auto p-5 border border-border space-y-4"
         >
             <div className="flex items-center justify-between pb-2 border-b border-border">
               <h3 id="approve-policy-title" className="font-headline-sm text-base text-on-surface font-semibold">
@@ -1006,7 +1008,7 @@ export default function AdminAuditPage() {
                 type="button"
                 onClick={handleConfirmApprove}
                 disabled={isApproving || !approveReason.trim()}
-                className="h-10 px-5 rounded-xl bg-primary text-on-primary text-xs font-semibold shadow-xs hover:bg-primary-container disabled:opacity-50 inline-flex items-center gap-1.5"
+                className="h-10 px-5 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container disabled:opacity-50 inline-flex items-center gap-1.5 transition-colors"
               >
                 {isApproving && <span className="material-symbols-outlined text-[16px] animate-spin">progress_activity</span>}
                 {isApproving ? "Memproses..." : "Konfirmasi Setujui"}

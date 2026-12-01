@@ -4,10 +4,11 @@ import path from "node:path";
 
 // Real MobileNav + MoreSheet; mocked navigation/supabase/notification boundaries.
 // Component/browser integration, NOT authenticated production DB E2E.
-type Config = { role?: string };
+type Config = { role?: string; signedOut?: boolean };
 declare global {
   interface Window {
     __navConfig: Config;
+    __navDestination?: string;
   }
 }
 const root = path.resolve(__dirname, "..");
@@ -19,14 +20,15 @@ import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { MobileNav } from "@/components/layout/mobile-nav";
 const config = window.__navConfig;
-const user = { id: "user-a", role: config.role || "santri", status: "active", full_name: "Santri Uji", email: "santri@uji.id", team_name: "Tim Uji" };
+const role = config.role || "santri";
+const user = { id: "user-a", role, roles: [role], status: "active", full_name: "Santri Uji", email: "santri@uji.id", team_name: "Tim Uji" };
 const reactRoot = createRoot(document.getElementById("nav-root"));
 flushSync(() => reactRoot.render(React.createElement(MobileNav, { user })));
 `;
 const modules: Record<string, string> = {
   "next/link": `import React from "react"; export default function Link({ href, children, ...props }) { return React.createElement("a", { href, ...props }, children); }`,
-  "next/navigation": `export const useRouter = () => ({ replace(){}, refresh(){} }); export const usePathname = () => "/";`,
-  "@/lib/supabase/client": `export const createClient = () => ({ auth: { signOut: async () => {} } });`,
+  "next/navigation": `export const useRouter = () => ({ replace(path){ window.__navDestination = path; }, refresh(){} }); export const usePathname = () => "/";`,
+  "@/lib/supabase/client": `export const createClient = () => ({ auth: { signOut: async () => { window.__navConfig.signedOut = true; } } });`,
   "@/lib/notifications": `export const cleanupPushNotifications = async () => {};`,
 };
 const boundaries: Plugin = {
@@ -123,5 +125,20 @@ test.describe("UX-15 — Review koordinator dipromosikan ke nav utama", () => {
     const nav = page.getByRole("navigation", { name: "Navigasi Utama Mobile" });
     await expect(nav.getByRole("link", { name: "Kehadiran" })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Review" })).toHaveCount(0);
+  });
+
+  test("wali can open Lainnya and leave the portal", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mount(page, { role: "wali_santri" });
+    const nav = page.getByRole("navigation", { name: "Navigasi Utama Mobile" });
+    await expect(nav.getByRole("link", { name: "Portal Wali" })).toBeVisible();
+    await page.getByRole("button", { name: "Lainnya" }).click();
+    const dialog = page.getByRole("dialog", { name: "Menu wali" });
+    await expect(dialog.getByRole("button", { name: "Keluar Akun" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+    await dialog.getByRole("button", { name: "Keluar Akun" }).click();
+    await expect.poll(() => page.evaluate(() => window.__navConfig.signedOut)).toBe(true);
+    await expect.poll(() => page.evaluate(() => window.__navDestination)).toBe("/login");
   });
 });
