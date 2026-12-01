@@ -132,7 +132,13 @@ export default function TasrihWorkspace({ user }: { user: UserProfile }) {
 
       <section className={`order-1 space-y-4 rounded-2xl border border-border bg-card p-5 lg:col-start-1 lg:row-start-1 lg:order-none ${isOperator ? "lg:row-span-2" : ""}`}>
         <div><h2 className="text-lg font-semibold">Status izin</h2><p className="text-sm text-muted-foreground">Status keterlambatan dan waktu scan dihitung oleh database berdasarkan WIB.</p></div>
-        <div role="tablist" aria-label="Filter status izin" className="flex gap-2 overflow-x-auto pb-1">{tabs.map((item) => <button key={item.id} role="tab" aria-selected={tab === item.id} type="button" onClick={() => setTab(item.id)} className={`min-h-10 shrink-0 rounded-full px-4 text-sm ${tab === item.id ? "bg-primary text-primary-foreground" : "border border-border hover:bg-muted"}`}>{item.label}</button>)}</div>
+        <div role="tablist" aria-label="Filter status izin" className="flex gap-2 overflow-x-auto pb-1">{tabs.map((item) => {
+          const count = rows.filter((row) => {
+            if (item.id === "history") return ["returned", "rejected", "cancelled"].includes(row.status);
+            return row.status === item.id;
+          }).length;
+          return <button key={item.id} role="tab" aria-selected={tab === item.id} type="button" onClick={() => setTab(item.id)} className={`min-h-10 shrink-0 rounded-full px-4 text-sm transition-colors ${tab === item.id ? "bg-primary text-primary-foreground" : "border border-border hover:bg-muted"}`}>{item.label} <span className="ml-1 tabular-nums opacity-75">{count}</span></button>;
+        })}</div>
         {message && <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{message}</p>}
         {loading ? <p className="py-6 text-center text-sm text-muted-foreground">Memuat izin…</p> : visibleRows.length ? <div className="grid gap-3 lg:grid-cols-2">{visibleRows.map((row) => {
           const student = row.students;

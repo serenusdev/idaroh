@@ -42,6 +42,7 @@ export default function FacilityWorkspace({
   requireTeamScope: boolean;
 }) {
   const router = useRouter();
+  const [statusFilter, setStatusFilter] = React.useState<Ticket["status"] | "all">("all");
   const [teamId, setTeamId] = React.useState(teams.length === 1 ? teams[0].id : "");
   const [assetId, setAssetId] = React.useState("");
   const [classification, setClassification] = React.useState<Ticket["classification"]>("repair");
@@ -117,6 +118,15 @@ export default function FacilityWorkspace({
     { classification: "repair", title: "Perlu Diperbaiki" },
     { classification: "procurement", title: "Perlu Dibeli Kembali / Pengadaan" },
   ];
+  const visibleTickets = statusFilter === "all" ? tickets : tickets.filter((ticket) => ticket.status === statusFilter);
+  const statusFilters: Array<{ value: typeof statusFilter; label: string }> = [
+    { value: "all", label: "Semua" },
+    { value: "open", label: TICKET_STATUS.open },
+    { value: "in_progress", label: TICKET_STATUS.in_progress },
+    { value: "resolved", label: TICKET_STATUS.resolved },
+    { value: "closed", label: TICKET_STATUS.closed },
+    { value: "rejected", label: TICKET_STATUS.rejected },
+  ];
 
   return (
     <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)] lg:items-start">
@@ -148,8 +158,15 @@ export default function FacilityWorkspace({
 
       <section className={`order-1 space-y-4 rounded-2xl border border-border bg-card p-5 lg:col-start-1 lg:row-start-1 lg:order-none ${canManageAssets ? "lg:row-span-2" : ""}`}>
         <div><h2 className="text-lg font-semibold">Tiket perbaikan & pengadaan</h2><p className="text-sm text-muted-foreground">Antrean perbaikan dan pengadaan ditampilkan terpisah.</p></div>
+        <div role="tablist" aria-label="Filter status tiket sarpras" className="flex gap-2 overflow-x-auto pb-1">
+          {statusFilters.map((filter) => {
+            const count = filter.value === "all" ? tickets.length : tickets.filter((ticket) => ticket.status === filter.value).length;
+            return <button key={filter.value} type="button" role="tab" aria-selected={statusFilter === filter.value} onClick={() => setStatusFilter(filter.value)} className={`min-h-10 shrink-0 rounded-full px-4 text-sm transition-colors ${statusFilter === filter.value ? "bg-primary text-primary-foreground" : "border border-border hover:bg-muted"}`}>{filter.label} <span className="ml-1 tabular-nums opacity-75">{count}</span></button>;
+          })}
+        </div>
         <div className="grid gap-5 lg:grid-cols-2">{queues.map((queue) => {
-          const queueTickets = tickets.filter((ticket) => ticket.classification === queue.classification);
+          const queueTickets = visibleTickets.filter((ticket) => ticket.classification === queue.classification);
+          const hasQueueTickets = tickets.some((ticket) => ticket.classification === queue.classification);
           return <div key={queue.classification} className="space-y-3"><h3 className="font-semibold">{queue.title} <span className="tabular-nums text-xs text-muted-foreground">({queueTickets.length})</span></h3>
             {queueTickets.length ? queueTickets.map((ticket) => <article key={ticket.id} className="space-y-3 rounded-xl border border-border p-4">
               <div className="flex items-start justify-between gap-3"><div><p className="font-semibold">{ticket.title}</p><p className="text-xs text-muted-foreground">{ticket.location} · {ticket.urgency}</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs">{TICKET_STATUS[ticket.status]}</span></div>
@@ -157,7 +174,7 @@ export default function FacilityWorkspace({
               {ticket.evidence_file_id && <a href={`/api/files/${ticket.evidence_file_id}`} className="inline-flex rounded-lg border border-border px-3 py-2 text-sm">Lihat bukti privat</a>}
               {ticket.resolution && <p className="rounded-lg bg-muted/40 p-3 text-sm">Tindak lanjut: {ticket.resolution}</p>}
               {!['resolved', 'closed', 'rejected'].includes(ticket.status) && <div className="flex flex-wrap gap-2"><input value={resolution[ticket.id] ?? ""} onChange={(event) => setResolution({ ...resolution, [ticket.id]: event.target.value })} placeholder={ticket.status === "open" ? "Catatan proses" : "Catatan penyelesaian"} className="min-h-10 min-w-48 flex-1 rounded-lg border border-input bg-background px-3 text-sm" />{ticket.status === "open" && <button type="button" disabled={busy} onClick={() => void updateTicket(ticket, "in_progress")} className="rounded-lg border border-border px-3 py-2 text-sm">Mulai</button>}<button type="button" disabled={busy} onClick={() => void updateTicket(ticket, "resolved")} className="rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">Selesaikan</button>{canManageAssets && <button type="button" disabled={busy} onClick={() => void updateTicket(ticket, "rejected")} className="rounded-lg border border-border px-3 py-2 text-sm">Tolak</button>}</div>}
-            </article>) : <p className="rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">Belum ada antrean.</p>}
+            </article>) : <p className="rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">{hasQueueTickets ? "Tidak ada tiket dengan status ini." : "Belum ada antrean."}</p>}
           </div>;
         })}</div>
       </section>
