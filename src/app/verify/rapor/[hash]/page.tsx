@@ -12,13 +12,13 @@ export default async function VerifyReportCardPage({ params }: { params: Promise
   const verification = data?.[0];
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-xl items-center px-4 py-12">
-      <section className="w-full space-y-5 rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-8">
+    <main data-ui="app" className="mx-auto flex min-h-dvh w-full max-w-xl items-center px-4 py-12">
+      <section className="w-full space-y-5 rounded-2xl border border-border bg-card p-6 sm:p-8">
         <div className="flex items-center gap-3">
           <div className={`flex h-11 w-11 items-center justify-center rounded-full ${verification?.is_valid ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground"}`}>
             <span aria-hidden="true" className="material-symbols-outlined">{verification?.is_valid ? "verified" : "report_problem"}</span>
           </div>
-          <div><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Verifikasi rapor digital</p><h1 className="text-xl font-semibold">{verification?.is_valid ? "Rapor terverifikasi" : "Rapor tidak ditemukan"}</h1></div>
+          <h1 className="text-xl font-semibold">{verification?.is_valid ? "Rapor terverifikasi" : "Rapor tidak ditemukan"}</h1>
         </div>
         {verification?.is_valid ? <dl className="grid gap-3 rounded-xl bg-muted/30 p-4 text-sm">
           <div className="flex justify-between gap-4"><dt className="text-muted-foreground">Nama</dt><dd className="text-right font-medium">{verification.masked_student_name}</dd></div>

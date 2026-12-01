@@ -600,7 +600,7 @@ export default function ReviewPage() {
               {/* Items Details List */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="font-label-sm uppercase tracking-wider text-primary text-xs font-semibold">
+                  <span className="text-sm text-primary font-semibold">
                     Rincian Aktivitas Harian ({selectedReport.items.length})
                   </span>
                   <span className="text-xs text-muted-foreground">

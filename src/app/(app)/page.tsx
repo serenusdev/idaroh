@@ -16,7 +16,6 @@ import { cacheKeys, invalidateAttendance, invalidatePolicy } from "@/lib/cache-k
 import type { ScheduleEventItem, AnnouncementItem } from "@/modules/schedules/types";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { LiveClock } from "@/components/ui/live-clock";
-import { Illustration } from "@/components/ui/illustration";
 import { Modal } from "@/components/ui/modal";
 
 export default function BerandaPage() {
@@ -154,40 +153,28 @@ export default function BerandaPage() {
   // =========================================================================
   if (isAdminOrPengurus && !previewAsMember) {
     return (
-      <div className="flex flex-col w-full pb-16 space-y-6 max-w-5xl mx-auto">
-        {/* Admin Header Banner */}
-        <section className="bg-gradient-to-r from-primary/10 via-accent/30 to-surface-container rounded-2xl p-5 border border-primary/20 shadow-xs relative overflow-hidden">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <Image
-                  src="/idaroh-icon.svg"
-                  alt="IDAROH"
-                  width={40}
-                  height={40}
-                  className="w-10 h-10 rounded-xl shrink-0 object-contain bg-card/80 p-0.5"
-                />
-                <span className="px-2.5 py-0.5 rounded-full bg-primary text-on-primary font-label-sm text-[11px] font-semibold uppercase tracking-wider">
-                  Panel Administrator
-                </span>
-                <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                  <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-                  Supabase Live Sync
-                </span>
-              </div>
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col space-y-6 pb-16">
+        <section className="grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+          <div className="space-y-2">
               <h1 className="font-headline-sm text-xl sm:text-2xl text-on-surface font-bold tracking-tight">
                 Pusat Kendali Operasional Pesantren
               </h1>
-              <p className="font-body-sm text-xs sm:text-sm text-muted-foreground">
+              <p className="max-w-3xl font-body-sm text-xs sm:text-sm text-muted-foreground">
                 Pantau progres santri, kelola jam kebijakan, agenda jadwal, dan siaran pengumuman.
               </p>
-            </div>
+              <span className="inline-flex items-center gap-1.5 text-xs text-success">
+                <span className="material-symbols-outlined text-[16px]">cloud_done</span>
+                Data tersinkron
+              </span>
+          </div>
 
-            <div className="flex items-center gap-2 self-start md:self-auto">
+          <div className="flex flex-col items-start gap-3 sm:items-end">
+            <time className="font-mono text-xs text-muted-foreground">{currentDateTime}</time>
+            <div className="flex flex-wrap gap-2">
               {/* Preview Toggle Button */}
               <button
                 onClick={() => setPreviewAsMember(true)}
-                className="px-3 py-1.5 rounded-xl bg-card border border-border text-xs font-label-md text-on-surface hover:bg-accent/40 transition-colors flex items-center gap-1.5 shadow-2xs"
+                className="px-3 py-2 rounded-lg bg-card border border-border text-xs font-label-md text-on-surface hover:bg-muted transition-colors flex items-center gap-1.5"
                 title="Beralih ke tampilan pandangan santri biasa"
               >
                 <span className="material-symbols-outlined text-[16px]">visibility</span>
@@ -197,27 +184,12 @@ export default function BerandaPage() {
               {/* Quick Hours Config Button */}
               <button
                 onClick={() => setIsPolicyModalOpen(true)}
-                className="px-3.5 py-1.5 rounded-xl bg-primary text-on-primary text-xs font-label-md hover:bg-primary-container transition-all flex items-center gap-1.5 shadow-xs"
+                className="px-3.5 py-2 rounded-lg bg-primary text-on-primary text-xs font-label-md hover:bg-primary-container transition-colors flex items-center gap-1.5"
               >
                 <span className="material-symbols-outlined text-[16px]">schedule</span>
                 <span>Atur Jam</span>
               </button>
             </div>
-
-            {/* Decorative illustration — desktop only, aria-hidden */}
-            <div className="hidden md:flex items-end justify-end shrink-0 self-center" aria-hidden="true">
-              <Illustration
-                src="/illustrations/adapted/undraw_control-panel_s0j2.svg"
-                alt=""
-                width={140}
-                height={100}
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground mt-3 pt-3 border-t border-border/40 font-mono">
-            <span className="material-symbols-outlined text-[16px] text-primary">schedule</span>
-            <span>{currentDateTime}</span>
           </div>
         </section>
 
@@ -647,7 +619,7 @@ export default function BerandaPage() {
             isOpen
             onClose={() => setIsPolicyModalOpen(false)}
             title="Atur Kebijakan Jam Operasional"
-            backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs"
+            backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
             className="bg-card w-full max-w-lg rounded-2xl p-6 shadow-xl border border-border space-y-4 animate-in fade-in zoom-in-95 duration-150"
           >
               <div className="flex items-center justify-between pb-3 border-b border-border">
@@ -784,7 +756,6 @@ export default function BerandaPage() {
 
       {/* Greeting & Server Sync Bar */}
       <section className="bg-card rounded-2xl p-4 sm:p-5 border border-border shadow-xs flex flex-col space-y-2">
-        <h1 className="sr-only">Beranda Santri</h1>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 px-2.5 py-1 rounded-full bg-accent/60 text-accent-foreground w-fit">
             <Image
@@ -804,9 +775,9 @@ export default function BerandaPage() {
           </div>
         </div>
         <div>
-          <h2 className="font-headline-sm text-lg sm:text-xl font-bold text-on-surface tracking-tight">
+          <h1 className="font-headline-sm text-lg sm:text-xl font-bold text-on-surface tracking-tight">
             Assalamu&apos;alaikum Warahmatullahi Wabarakatuh
-          </h2>
+          </h1>
           <div className="flex items-center gap-1.5 text-muted-foreground mt-0.5">
             <span className="material-symbols-outlined text-[16px]">schedule</span>
             <p className="font-body-sm text-xs sm:text-sm" id="live-server-clock">

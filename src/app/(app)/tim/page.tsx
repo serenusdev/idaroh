@@ -109,21 +109,15 @@ export default function TimPage() {
       <section className="flex flex-col gap-2.5 pt-1">
         <div className="flex items-center justify-between">
           <div>
-            <p className="font-label-sm text-xs text-primary tracking-wide uppercase font-semibold">
-              PRD-07 • People &amp; Teams
-            </p>
             <h1 className="font-headline-lg-mobile text-headline-sm sm:text-headline-md text-on-surface tracking-tight font-bold">
               Direktori Anggota &amp; Tim
             </h1>
-          </div>
-          <div className="w-10 h-10 rounded-full bg-accent flex items-center justify-center text-primary shrink-0 shadow-xs">
-            <span className="material-symbols-outlined text-[22px]">diversity_3</span>
           </div>
         </div>
 
         {/* Stat bar pill */}
         <div className="flex flex-wrap items-center gap-2 bg-surface-container-high px-3.5 py-2.5 rounded-xl text-on-surface-variant text-xs sm:text-sm">
-          <span className="inline-flex w-2 h-2 rounded-full bg-success animate-pulse"></span>
+        <span className="inline-flex w-2 h-2 rounded-full bg-success"></span>
           <span className="font-label-sm font-semibold text-on-surface">
             {stats.total} Anggota Aktif
           </span>
@@ -200,7 +194,7 @@ export default function TimPage() {
           </div>
 
           {/* Filter chips scroll */}
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-nowrap">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-nowrap">
             {[
               { id: "all", label: "Semua", count: stats.total },
               { id: "santri", label: "Santri", count: stats.santri },
@@ -270,7 +264,7 @@ export default function TimPage() {
                         setActiveTab("tim");
                       }
                     }}
-                    className="p-3 rounded-xl bg-surface-container-low hover:bg-accent/40 cursor-pointer flex items-center justify-between gap-3 transition-all border border-border/40 focus-visible:outline-2 focus-visible:outline-primary"
+                    className="p-3 rounded-xl bg-surface-container-low hover:bg-accent/40 cursor-pointer flex items-center justify-between gap-3 transition-colors border border-border/40 focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div className="w-9 h-9 rounded-lg bg-surface text-primary flex items-center justify-center shrink-0 border border-border/40">
@@ -296,21 +290,6 @@ export default function TimPage() {
             </div>
           </section>
 
-          {/* Guidance Micro-Banner */}
-          <div className="bg-gradient-to-r from-accent/50 to-surface-container-high/60 rounded-2xl p-4 flex items-center gap-3.5 border border-border/40">
-            <div className="w-9 h-9 rounded-full bg-card flex items-center justify-center text-primary shrink-0 shadow-xs">
-              <span className="material-symbols-outlined text-[20px]">handshake</span>
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-label-md text-xs font-semibold text-on-surface leading-snug">
-                Ta&apos;awun &amp; Sinergi Kerja
-              </p>
-              <p className="font-body-sm text-[11px] text-muted-foreground leading-relaxed mt-0.5">
-                Saling membantu antar penugasan tim. Koordinasikan kendala lapangan
-                dengan pereview masing-masing.
-              </p>
-            </div>
-          </div>
         </div>
 
         {/* Right Column: Dynamic Tab Content (col-span-8) */}
@@ -608,7 +587,7 @@ export default function TimPage() {
 
       {/* Modal Dialog: Detail Profil Anggota */}
       {selectedPerson && (
-        <Modal isOpen onClose={() => setSelectedPerson(null)} title={selectedPerson.name} backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs" className="bg-card rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-xl border border-border space-y-4">
+        <Modal isOpen onClose={() => setSelectedPerson(null)} title={selectedPerson.name} backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40" className="bg-card rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-xl border border-border space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-border">
               <span className="font-label-sm text-xs text-primary font-semibold uppercase">
                 Profil Anggota IDAROH

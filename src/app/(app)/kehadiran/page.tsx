@@ -201,9 +201,8 @@ export default function KehadiranPage() {
       <div className="w-full bg-card rounded-2xl p-4 sm:p-5 shadow-xs space-y-3 border border-border">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <span className="inline-flex relative flex-shrink-0">
+            <span className="inline-flex flex-shrink-0">
               <span className="w-2.5 h-2.5 rounded-full bg-success" />
-              <span className="animate-ping absolute inset-0 w-2.5 h-2.5 rounded-full bg-success opacity-75" />
             </span>
             <span className="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1 font-semibold">
               Server Presensi Terverifikasi
@@ -661,7 +660,7 @@ export default function KehadiranPage() {
 
       {/* MODAL 1: Correction Modal Dialog (ATT-007) */}
       {isCorrectionOpen && selectedHistoryItem && (
-        <Modal isOpen onClose={() => setIsCorrectionOpen(false)} title="Formulir Koreksi Presensi" backdropClassName="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200" className="w-full max-w-lg bg-card rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto border border-border">
+        <Modal isOpen onClose={() => setIsCorrectionOpen(false)} title="Formulir Koreksi Presensi" backdropClassName="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 animate-in fade-in duration-200" className="w-full max-w-lg bg-card rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto border border-border">
             <div className="w-12 h-1.5 bg-muted rounded-full mx-auto sm:hidden mb-1" />
             <div className="flex items-center justify-between pb-2 border-b border-border/40">
               <div>
@@ -756,7 +755,7 @@ export default function KehadiranPage() {
 
       {/* MODAL 2: Sickness / Leave Exception Modal */}
       {isExceptionOpen && (
-        <Modal isOpen onClose={() => setIsExceptionOpen(false)} title="Permohonan Izin / Sakit" backdropClassName="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200" className="w-full max-w-lg bg-card rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto border border-border">
+        <Modal isOpen onClose={() => setIsExceptionOpen(false)} title="Permohonan Izin / Sakit" backdropClassName="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/40 animate-in fade-in duration-200" className="w-full max-w-lg bg-card rounded-t-3xl sm:rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto border border-border">
             <div className="w-12 h-1.5 bg-muted rounded-full mx-auto sm:hidden mb-1" />
             <div className="flex items-center justify-between pb-2 border-b border-border/40">
               <div>

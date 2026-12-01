@@ -66,17 +66,21 @@ export default function MutabaahWorkspace({
 
   return (
     <div className="space-y-5">
-      {operator && <section className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-3">
-        <label className="text-sm">Cari nama atau NIS<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Ketik nama atau NIS…" className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
-        <label className="text-sm">Filter kamar<select value={roomFilter} onChange={(event) => setRoomFilter(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3"><option value="">Semua kamar</option>{rooms.map((room) => <option key={room}>{room}</option>)}</select></label>
-        <label className="text-sm">Filter halaqah<select value={halaqahFilter} onChange={(event) => setHalaqahFilter(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3"><option value="">Semua halaqah</option>{halaqahs.map((halaqah) => <option key={halaqah}>{halaqah}</option>)}</select></label>
-      </section>}
-      <label className="block text-sm text-muted-foreground">Pilih santri<select value={student?.id ?? ""} onChange={(event) => setStudentId(event.target.value)} className="mt-1 block h-11 w-full rounded-lg border border-input bg-card px-3 text-base text-on-surface">{visibleStudents.map((item) => <option key={item.id} value={item.id}>{item.full_name} — {item.nis}{operator ? ` · ${loggedStudentIds.includes(item.id) ? "Sudah dicatat hari ini" : "Belum dicatat hari ini"}` : ""}</option>)}</select></label>
-      {student && <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm">
-        <span>{student.full_name} · NIS <span className="font-mono">{student.nis}</span> · {student.dorm_room ?? "Kamar belum diisi"} · {student.halaqah_group ?? "Halaqah belum diisi"}</span>
-        <span className={`rounded-full px-3 py-1 text-xs ${loggedStudentIds.includes(student.id) ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground"}`}>{loggedStudentIds.includes(student.id) ? "Sudah dicatat hari ini" : "Belum dicatat hari ini"}</span>
-      </div>}
-      {student && <MutabaahForm key={student.id} studentId={student.id} studentName={`${student.full_name} · NIS ${student.nis}`} today={today} operator={operator} onSaved={() => router.refresh()} />}
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)]">
+        <div className="space-y-4">
+          {operator && <section className="grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-1">
+            <label className="text-sm">Cari nama atau NIS<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Ketik nama atau NIS…" className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
+            <label className="text-sm">Filter kamar<select value={roomFilter} onChange={(event) => setRoomFilter(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3"><option value="">Semua kamar</option>{rooms.map((room) => <option key={room}>{room}</option>)}</select></label>
+            <label className="text-sm sm:col-span-2 lg:col-span-1">Filter halaqah<select value={halaqahFilter} onChange={(event) => setHalaqahFilter(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3"><option value="">Semua halaqah</option>{halaqahs.map((halaqah) => <option key={halaqah}>{halaqah}</option>)}</select></label>
+          </section>}
+          <label className="block text-sm text-muted-foreground">Pilih santri<select value={student?.id ?? ""} onChange={(event) => setStudentId(event.target.value)} className="mt-1 block h-11 w-full rounded-lg border border-input bg-card px-3 text-base text-on-surface">{visibleStudents.map((item) => <option key={item.id} value={item.id}>{item.full_name} — {item.nis}{operator ? ` · ${loggedStudentIds.includes(item.id) ? "Sudah dicatat hari ini" : "Belum dicatat hari ini"}` : ""}</option>)}</select></label>
+          {student && <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+            <span className="min-w-0">{student.full_name} · NIS <span className="font-mono">{student.nis}</span> · {student.dorm_room ?? "Kamar belum diisi"} · {student.halaqah_group ?? "Halaqah belum diisi"}</span>
+            <span className={`rounded-full px-3 py-1 text-xs ${loggedStudentIds.includes(student.id) ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground"}`}>{loggedStudentIds.includes(student.id) ? "Sudah dicatat hari ini" : "Belum dicatat hari ini"}</span>
+          </div>}
+        </div>
+        {student && <MutabaahForm key={student.id} studentId={student.id} studentName={`${student.full_name} · NIS ${student.nis}`} today={today} operator={operator} onSaved={() => router.refresh()} />}
+      </div>
       <section className="rounded-xl border border-border bg-card p-5">
         <div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Riwayat pencatatan</h2><p className="text-sm text-muted-foreground">30 log terakhir untuk santri yang dipilih.</p></div>{historyLoading && <span className="text-xs text-muted-foreground">Memuat…</span>}</div>
         {historyError && <p role="alert" className="mt-3 text-sm text-error">{historyError}</p>}

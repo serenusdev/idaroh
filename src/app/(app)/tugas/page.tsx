@@ -605,21 +605,11 @@ export default function TugasPage() {
             </div>
           </div>
 
-          {/* Bottom Visual Delight: Quote / Motivasi Santri */}
-          <div className="p-4 rounded-xl bg-gradient-to-r from-accent/40 via-surface-container to-accent/20 flex items-center gap-3 border border-border/40">
-            <span className="material-symbols-outlined text-primary text-[24px] shrink-0">
-              verified
-            </span>
-            <p className="font-body-sm text-xs sm:text-sm text-on-surface-variant italic leading-relaxed">
-              &quot;Selesaikan amanah harian dengan tuntas sebelum azan berkumandang.&quot;
-            </p>
-          </div>
-
           {/* Button Tambah Tugas (Desktop) */}
           <button
             type="button"
             onClick={() => { setEditingTaskId(null); setIsDialogOpen(true); }}
-            className="w-full h-12 rounded-xl bg-primary text-on-primary font-label-md flex items-center justify-center gap-2 shadow-sm hover:bg-primary-container transition-all"
+            className="w-full h-12 rounded-xl bg-primary text-on-primary font-label-md flex items-center justify-center gap-2 hover:bg-primary-container transition-colors"
           >
             <span className="material-symbols-outlined text-[20px]">add_task</span>
             <span className="font-semibold">+ Tambah Tugas Baru</span>
@@ -1023,7 +1013,7 @@ export default function TugasPage() {
 
       {/* Modal Dialog: Tambah Tugas Baru */}
       {isDialogOpen && (
-        <Modal isOpen onClose={() => setIsDialogOpen(false)} title={editingTaskId ? "Edit Tugas" : "Buat Tugas Baru"} backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs" className="bg-card rounded-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto p-5 sm:p-6 shadow-xl border border-border space-y-4">
+        <Modal isOpen onClose={() => setIsDialogOpen(false)} title={editingTaskId ? "Edit Tugas" : "Buat Tugas Baru"} backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40" className="bg-card rounded-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto p-5 sm:p-6 shadow-xl border border-border space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-border">
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-primary text-[22px]">
@@ -1220,7 +1210,7 @@ export default function TugasPage() {
       )}
 
       {isProjectDialogOpen && (
-        <Modal isOpen onClose={() => setIsProjectDialogOpen(false)} title={editingProjectId ? "Edit Proyek" : "Buat Proyek Baru"} backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs" className="bg-card rounded-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto p-5 sm:p-6 shadow-xl border border-border space-y-4">
+        <Modal isOpen onClose={() => setIsProjectDialogOpen(false)} title={editingProjectId ? "Edit Proyek" : "Buat Proyek Baru"} backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40" className="bg-card rounded-2xl w-full max-w-lg max-h-[85vh] overflow-y-auto p-5 sm:p-6 shadow-xl border border-border space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-border">
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-primary text-[22px]">create_new_folder</span>
@@ -1325,7 +1315,7 @@ function TaskCard({
           }`}
         >
           {task.priority === "urgent" && (
-            <span className="w-1.5 h-1.5 rounded-full bg-error animate-ping"></span>
+            <span aria-hidden="true" className="w-1.5 h-1.5 rounded-full bg-error"></span>
           )}
           <span className="capitalize">{task.priority}</span>
         </span>

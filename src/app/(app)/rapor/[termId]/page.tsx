@@ -67,7 +67,7 @@ export default async function ReportCardPage({ params }: { params: Promise<{ ter
   const rosterStudents = (students ?? []).map(({ id, nis, full_name, dorm_room, halaqah_group }) => ({ id, nis, full_name, dorm_room, halaqah_group }));
 
   return (
-    <main className="mx-auto w-full max-w-[1600px] space-y-6 p-4 pb-20 sm:p-6">
+    <div className="mx-auto w-full max-w-[1600px] space-y-6 p-4 pb-20 sm:p-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div><Link href="/rapor" className="text-sm text-primary hover:underline">← Semua semester</Link><h1 className="mt-2 text-2xl font-semibold tracking-tight text-on-surface">{term.name}</h1><p className="mt-1 text-sm text-muted-foreground">{term.code} · {term.start_date} – {term.end_date} WIB</p></div>
         <span className="rounded-full bg-muted px-3 py-1.5 text-sm">{term.is_locked ? "Semester terkunci" : "Semester aktif"}</span>
@@ -78,6 +78,6 @@ export default async function ReportCardPage({ params }: { params: Promise<{ ter
         <div><h2 className="text-lg font-semibold">Workspace nilai empat blok</h2><p className="text-sm text-muted-foreground">Edit draft untuk Tahfidz, Diniyah/Kitab, Adab, dan rekap kedisiplinan. Verifikasi dan publikasi dicatat terpisah.</p></div>
         <ReportCardGrid termId={termId} initialRows={initialRows} rubric={rubric} canVerify={true} canPublish={canManageRubric} canEdit={!term.is_locked} />
       </section>
-    </main>
+    </div>
   );
 }

@@ -143,7 +143,7 @@ export default function ResourceLibraryPage() {
             Everything Library v2.0
           </span>
           <div className="flex items-center gap-1.5 font-mono text-[12px] text-muted-foreground bg-card px-2.5 py-0.5 rounded-full border border-border shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
+            <span aria-hidden="true" className="w-2 h-2 rounded-full bg-success" />
             <span>{statsError ? "Database Sync Error" : stats ? "Database Sync OK" : "Database Syncing..."}</span>
           </div>
         </div>
@@ -160,7 +160,7 @@ export default function ResourceLibraryPage() {
           {/* Quick Stats Pill (Desktop & Mobile) */}
           <div className="flex items-center gap-2 self-start md:self-auto">
             {stats === null && !statsError ? (
-              <span className="px-3 py-1 rounded-lg bg-surface-container-high font-mono text-[12px] border border-primary/20 animate-pulse w-48 h-7" />
+              <span aria-hidden="true" className="px-3 py-1 rounded-lg bg-surface-container-high font-mono text-[12px] border border-primary/20 w-48 h-7" />
             ) : statsError ? (
               <span className="px-3 py-1 rounded-lg bg-surface-container-high text-muted-foreground font-mono text-[12px] font-medium border border-border/40">
                 Stats tidak tersedia
@@ -676,7 +676,7 @@ export default function ResourceLibraryPage() {
 
       {/* DETAIL DOCUMENT MODAL (Desktop Dialog & Mobile Sheet) */}
       {detailModalItem && (
-        <Modal isOpen onClose={() => setDetailModalItem(null)} title={detailModalItem.name} backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200" className="bg-card w-full max-w-2xl rounded-2xl border border-border shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+        <Modal isOpen onClose={() => setDetailModalItem(null)} title={detailModalItem.name} backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 animate-in fade-in duration-200" className="bg-card w-full max-w-2xl rounded-2xl border border-border shadow-2xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between pb-3 border-b border-border">
               <div>
                 <span className="px-2 py-0.5 rounded-md bg-accent text-accent-foreground font-mono text-[11px] font-semibold">

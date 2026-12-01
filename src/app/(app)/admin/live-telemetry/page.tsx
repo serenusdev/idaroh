@@ -62,7 +62,7 @@ export default function LiveTelemetryPage() {
   if (!allowed) return <UnauthorizedState requiredRole="Pengurus" />;
 
   return (
-    <main className="w-full max-w-6xl mx-auto space-y-6 pb-20" data-ui="live-telemetry-screen">
+    <div className="w-full max-w-6xl mx-auto space-y-6 pb-20" data-ui="live-telemetry-screen">
       <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div><h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-on-surface">Telemetry operasional langsung</h1><p className="text-base text-muted-foreground mt-2">Presensi, tugas, dan kepatuhan laporan diperbarui otomatis. Semua waktu mengikuti {data.timezone}.</p></div>
         <div className="text-sm text-muted-foreground tabular-nums">Hari server: {data.today || `${wibDateString()} (dari perangkat)`}</div>
@@ -78,6 +78,6 @@ export default function LiveTelemetryPage() {
 
         <section aria-labelledby="tasks-heading" className="space-y-3"><div className="flex items-center justify-between"><h2 id="tasks-heading" className="text-xl font-semibold text-on-surface">Progres tugas</h2><span className="text-sm text-muted-foreground">Status agregat</span></div><div className="grid grid-cols-1 sm:grid-cols-3 gap-3"><Metric label="Masih terbuka" value={data.tasks.open} tone="text-warning-foreground" /><Metric label="Selesai 7 hari" value={data.tasks.completed7Days} /><Metric label="Selesai 30 hari" value={data.tasks.completed30Days} /></div></section>
       </>}
-    </main>
+    </div>
   );
 }

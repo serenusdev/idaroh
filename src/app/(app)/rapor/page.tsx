@@ -31,7 +31,7 @@ export default async function ReportCardIndexPage() {
     : [[], []];
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-8 p-4 pb-20 sm:p-6">
+    <div className="mx-auto w-full max-w-6xl space-y-8 p-4 pb-20 sm:p-6">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight text-on-surface">Rapor Digital</h1>
         <p className="mt-2 text-sm text-muted-foreground">Pilih semester untuk melihat roster dan mengelola rapor dalam scope yang diizinkan.</p>
@@ -57,6 +57,6 @@ export default async function ReportCardIndexPage() {
           return <div key={archive.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="font-medium">{term?.name ?? "Arsip semester"}</p><p className="text-xs text-muted-foreground">{archive.processed_items}/{archive.total_items} rapor · selesai {archive.completed_at ?? "—"}</p></div><a href={`/api/files/${archive.archive_file_id}`} className="rounded-lg border border-border px-3 py-2 text-sm font-medium hover:bg-muted">Unduh ZIP</a></div>;
         })}</div> : <p className="rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">Belum ada arsip rapor terpublikasi yang siap diunduh.</p>}
       </section>}
-    </main>
+    </div>
   );
 }

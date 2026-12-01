@@ -757,7 +757,7 @@ export default function AdminJadwalPage() {
 
       {/* Modal: Tambah Agenda Baru */}
       {isEventModalOpen && (
-        <Modal isOpen onClose={() => setIsEventModalOpen(false)} title="Tambah Agenda Kegiatan Baru" backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs" className="bg-card w-full max-w-lg rounded-2xl p-6 shadow-xl border border-border space-y-4 animate-in fade-in zoom-in-95 duration-150">
+        <Modal isOpen onClose={() => setIsEventModalOpen(false)} title="Tambah Agenda Kegiatan Baru" backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" className="bg-card w-full max-w-lg rounded-2xl p-6 shadow-xl border border-border space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-primary text-[24px]">event</span>
@@ -928,7 +928,7 @@ export default function AdminJadwalPage() {
 
       {/* Modal: Buat Pengumuman Baru */}
       {isAnnouncementModalOpen && (
-        <Modal isOpen onClose={() => setIsAnnouncementModalOpen(false)} title="Siarkan Pengumuman Baru" backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs" className="bg-card w-full max-w-lg rounded-2xl p-6 shadow-xl border border-border space-y-4 animate-in fade-in zoom-in-95 duration-150">
+        <Modal isOpen onClose={() => setIsAnnouncementModalOpen(false)} title="Siarkan Pengumuman Baru" backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" className="bg-card w-full max-w-lg rounded-2xl p-6 shadow-xl border border-border space-y-4 animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-border">
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-primary text-[24px]">campaign</span>

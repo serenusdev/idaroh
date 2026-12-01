@@ -17,5 +17,5 @@ export default async function ViolationsPage() {
     ...violation,
     students: Array.isArray(violation.students) ? violation.students[0] ?? null : violation.students,
   })) as unknown as ViolationListItem[];
-  return <main className="mx-auto w-full max-w-5xl space-y-6 p-4 pb-20 sm:p-6"><header><h1 className="text-2xl font-semibold tracking-tight">Pelanggaran & Pembinaan</h1><p className="mt-2 text-sm text-muted-foreground">Catatan privat, bukti tersimpan melalui Drive, dan tindak lanjut diaudit.</p></header><ViolationsWorkspace students={students ?? []} violations={normalizedViolations} /></main>;
+  return <div className="mx-auto w-full max-w-5xl space-y-6 p-4 pb-20 sm:p-6"><header><h1 className="text-2xl font-semibold tracking-tight">Pelanggaran & Pembinaan</h1><p className="mt-2 text-sm text-muted-foreground">Catatan privat, bukti tersimpan melalui Drive, dan tindak lanjut diaudit.</p></header><ViolationsWorkspace students={students ?? []} violations={normalizedViolations} /></div>;
 }

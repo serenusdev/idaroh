@@ -24,7 +24,7 @@ export default async function ResourceDetailPage({
   ];
 
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 pb-16">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6 pb-16">
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <Link href="/resources" className="text-primary hover:underline">Resource Library</Link>
         <span aria-hidden="true">/</span>
@@ -55,6 +55,6 @@ export default async function ResourceDetailPage({
           </article>
         ))}
       </section>
-    </main>
+    </div>
   );
 }

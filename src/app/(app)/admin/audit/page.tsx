@@ -253,11 +253,8 @@ export default function AdminAuditPage() {
       {/* Sub-header & Meta Section */}
       <div className="flex flex-col gap-1 pt-1">
         <div className="flex items-center justify-between">
-          <span className="font-code-md text-xs text-primary font-medium tracking-wider uppercase px-2.5 py-0.5 bg-accent rounded-lg">
-            PRD-08 • ANALYTICS &amp; ADMIN
-          </span>
           <span className="inline-flex items-center gap-1.5 font-label-sm text-xs text-success bg-surface-container-low px-2.5 py-0.5 rounded-full font-medium">
-            <span className="w-2 h-2 rounded-full bg-success animate-pulse"></span>
+            <span aria-hidden="true" className="w-2 h-2 rounded-full bg-success"></span>
             {auditChain ? (auditChain.valid ? `Audit Chain Valid · ${auditChain.checked}` : "Audit Chain Perlu Pemeriksaan") : "Memeriksa Audit Chain…"}
           </span>
         </div>
@@ -315,7 +312,7 @@ export default function AdminAuditPage() {
                   <span className="material-symbols-outlined text-[22px]">how_to_reg</span>
                 </div>
                 <div>
-                  <span className="font-label-sm text-xs text-muted-foreground uppercase tracking-wider block">
+                  <span className="text-sm text-muted-foreground block">
                     Absensi Santri Hari Ini
                   </span>
                   <span className="font-headline-sm text-sm sm:text-base font-semibold text-on-surface">
@@ -378,7 +375,7 @@ export default function AdminAuditPage() {
                   <span className="material-symbols-outlined text-[22px]">assignment_turned_in</span>
                 </div>
                 <div>
-                  <span className="font-label-sm text-xs text-muted-foreground uppercase tracking-wider block">
+                  <span className="text-sm text-muted-foreground block">
                     Laporan Mutaba&apos;ah &amp; Kerja
                   </span>
                   <span className="font-headline-sm text-sm sm:text-base font-semibold text-on-surface">
@@ -669,7 +666,7 @@ export default function AdminAuditPage() {
           isOpen
           onClose={() => setIsPolicyModalOpen(false)}
           title="Atur Kebijakan Jam Operasional"
-          backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs"
+          backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
           className="bg-card rounded-2xl w-full max-w-lg p-5 sm:p-6 shadow-xl border border-border space-y-4"
         >
             <div className="flex items-center justify-between pb-2 border-b border-border">
@@ -795,7 +792,7 @@ export default function AdminAuditPage() {
           isOpen
           onClose={() => setIsDrilldownOpen(false)}
           title="Rincian Presensi Hari Ini (Drill-down BR-ADM-01)"
-          backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs"
+          backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
           className="bg-card rounded-2xl w-full max-w-lg p-5 shadow-xl border border-border space-y-4"
         >
             <div className="flex items-center justify-between pb-2 border-b border-border">
@@ -830,7 +827,7 @@ export default function AdminAuditPage() {
           isOpen
           onClose={() => setIsExportDialogOpen(false)}
           title="Ekspor Rekap Beraudit"
-          backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs"
+          backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
           className="bg-card rounded-2xl w-full max-w-md p-5 shadow-xl border border-border space-y-4"
         >
             <div className="flex items-center justify-between pb-2 border-b border-border">
@@ -959,7 +956,7 @@ export default function AdminAuditPage() {
           onClose={() => setApproveTargetId(null)}
           title="Setujui Usulan Kebijakan"
           labelledBy="approve-policy-title"
-          backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs"
+          backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
           className="bg-card rounded-2xl w-full max-w-md max-h-[85vh] overflow-y-auto p-5 shadow-xl border border-border space-y-4"
         >
             <div className="flex items-center justify-between pb-2 border-b border-border">

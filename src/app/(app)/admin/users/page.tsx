@@ -527,7 +527,7 @@ export default function AdminUsersPage() {
                 Antrean Registrasi Mandiri
               </span>
               {pendingRequests.length > 0 && (
-                <span className="w-2 h-2 rounded-full bg-warning animate-pulse" />
+                <span aria-hidden="true" className="w-2 h-2 rounded-full bg-warning" />
               )}
             </div>
             <span className="font-mono text-[12px] text-muted-foreground">
@@ -1008,7 +1008,7 @@ export default function AdminUsersPage() {
           isOpen
           onClose={() => setIsImportModalOpen(false)}
           title="Impor anggota dari CSV"
-          backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+          backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
           className="bg-card w-full max-w-xl rounded-2xl border border-border shadow-2xl p-5 sm:p-6 space-y-4"
         >
             <div className="flex items-start justify-between pb-3 border-b border-border">
@@ -1017,7 +1017,7 @@ export default function AdminUsersPage() {
             </div>
             <form onSubmit={handleImportMembers} className="space-y-3">
               <input type="file" accept=".csv,text/csv" aria-label="Berkas CSV anggota" onChange={(e) => { const file = e.target.files?.[0]; if (!file) return; setImportFileName(file.name); const reader = new FileReader(); reader.onload = () => setImportCsv(String(reader.result || "")); reader.readAsText(file); }} className="w-full text-xs text-muted-foreground" />
-              <textarea value={importCsv} aria-label="Isi CSV anggota" onChange={(e) => setImportCsv(e.target.value)} rows={8} placeholder={'full_name,email,phone_number,member_type,team_name\nAhmad,ahmad@example.com,0812...,santri,Sentra Digitalpreneur'} className="w-full rounded-xl border border-border bg-surface-container-low p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-primary" required />
+              <textarea value={importCsv} aria-label="Isi CSV anggota" onChange={(e) => setImportCsv(e.target.value)} rows={8} placeholder={'full_name,email,phone_number,member_type,team_name\nAhmad,ahmad@pondok.invalid,0812...,santri,Sentra Digitalpreneur'} className="w-full rounded-xl border border-border bg-surface-container-low p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-primary" required />
               <p className="text-[11px] text-muted-foreground">Kolom wajib: <code>full_name</code>, <code>email</code>. Kolom tambahan: <code>phone_number</code>, <code>member_type</code>, <code>team_name</code>, <code>attendance_required</code>, <code>report_required</code>.</p>
               {importFeedback && <div className="rounded-lg bg-surface-container-low p-3 text-xs text-on-surface" aria-live="polite">{importFeedback}</div>}
               <div className="flex justify-end gap-2 pt-2 border-t border-border"><button type="button" onClick={() => setIsImportModalOpen(false)} className="px-4 py-2 rounded-lg text-xs text-muted-foreground hover:bg-muted">Batal</button><button type="submit" disabled={isImporting} className="px-4 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold disabled:opacity-50">{isImporting ? "Memproses…" : "Validasi & Impor"}</button></div>
@@ -1030,7 +1030,7 @@ export default function AdminUsersPage() {
           isOpen
           onClose={() => setIsManualModalOpen(false)}
           title="Buat Akun Santri (Jalur B Admin)"
-          backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200"
+          backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 animate-in fade-in duration-200"
           className="bg-card w-full max-w-lg rounded-2xl border border-border shadow-2xl p-5 sm:p-6 space-y-4"
         >
             <div className="flex items-center justify-between pb-3 border-b border-border">
@@ -1177,7 +1177,7 @@ export default function AdminUsersPage() {
           isOpen
           onClose={() => setIsRejectModalOpen(false)}
           title="Tolak Permohonan Akun"
-          backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200"
+          backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 animate-in fade-in duration-200"
           className="bg-card w-full max-w-md rounded-2xl border border-border shadow-2xl p-5 space-y-3.5"
         >
             <div className="flex items-center gap-2 text-destructive">
@@ -1238,7 +1238,7 @@ export default function AdminUsersPage() {
           isOpen
           onClose={() => setEditUserTarget(null)}
           title="Edit Profil Pengguna"
-          backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200"
+          backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 animate-in fade-in duration-200"
           className="bg-card w-full max-w-md rounded-2xl border border-border shadow-2xl p-5 space-y-4"
         >
             <div className="flex items-center justify-between pb-3 border-b border-border">

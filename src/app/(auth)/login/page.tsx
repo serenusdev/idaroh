@@ -68,8 +68,8 @@ export default function LoginPage() {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
   return (
-    <div className="min-h-screen bg-background flex flex-col justify-center items-center px-4 py-8">
-      <div className="w-full flex flex-col lg:flex-row items-center justify-center gap-12 max-w-4xl">
+    <div data-ui="app" className="min-h-dvh bg-background flex flex-col justify-center items-center px-4 py-8">
+      <div className="w-full flex flex-col lg:flex-row items-center justify-center gap-12 max-w-5xl">
         {/* Decorative side illustration — desktop only */}
         <div className="hidden lg:flex flex-col items-center justify-center gap-4 shrink-0" aria-hidden="true">
           <Illustration
@@ -84,7 +84,7 @@ export default function LoginPage() {
         </div>
 
         {/* Login card */}
-      <div className="w-full max-w-md bg-card rounded-2xl border border-border p-6 sm:p-8 shadow-sm">
+      <div className="w-full max-w-md bg-card rounded-2xl border border-border p-6 sm:p-8">
         {/* Brand header */}
         <div className="flex flex-col items-center text-center mb-6">
           <Image
@@ -95,6 +95,7 @@ export default function LoginPage() {
             priority
             className="h-14 w-auto max-w-[220px] object-contain"
           />
+          <h1 className="mt-3 text-xl font-semibold text-on-surface">Masuk ke IDAROH</h1>
           <p className="font-body-sm text-[13px] text-muted-foreground mt-1">
             Platform Operasional Santri &amp; Pengurus
           </p>
