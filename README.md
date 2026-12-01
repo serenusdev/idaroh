@@ -73,7 +73,13 @@ Wajib di produksi (divalidasi `scripts/validate-production-env.mjs`, fail-closed
 `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
 `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_APP_URL`, `CRON_SECRET` (≥32 karakter),
 `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `RESEND_API_KEY`,
-`EMAIL_FROM`.
+`EMAIL_FROM`, `GDRIVE_ROOT_FOLDER_ID`, `SUPABASE_DB_URL`,
+`INNGEST_EVENT_KEY`, and `INNGEST_SIGNING_KEY`.
+
+Google Drive also requires one complete credential mode: either
+`GDRIVE_SERVICE_ACCOUNT_JSON`, or all of `GDRIVE_CLIENT_ID`,
+`GDRIVE_CLIENT_SECRET`, and `GDRIVE_REFRESH_TOKEN`. `GEMINI_API_KEY` is optional;
+manual health and feedback workflows remain available without it.
 
 `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` adalah pasangan
 wajib di production: site key merender widget dan secret key memverifikasi token.

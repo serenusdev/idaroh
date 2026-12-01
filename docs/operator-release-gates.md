@@ -167,14 +167,19 @@ Validator `scripts/validate-production-env.mjs` berjalan saat build produksi dan
 | `TURNSTILE_SECRET_KEY` | Cloudflare → Turnstile → secret key |
 | `RESEND_API_KEY` | Resend → API Keys |
 | `EMAIL_FROM` | Alamat pengirim terverifikasi di Resend. Target IDAROH: `IDAROH <noreply@mail.pondokabdurrahmanbinauf.web.id>` |
+| `GDRIVE_ROOT_FOLDER_ID` | ID folder root Shared Drive yang dipakai IDAROH |
+| `GDRIVE_SERVICE_ACCOUNT_JSON` **atau** trio OAuth | JSON service account, atau isi bersama `GDRIVE_CLIENT_ID`, `GDRIVE_CLIENT_SECRET`, `GDRIVE_REFRESH_TOKEN` |
+| `SUPABASE_DB_URL` | Supabase Postgres pooler connection string (`postgresql://…`) |
+| `INNGEST_EVENT_KEY` | Inngest → Event Key untuk pengiriman batch rapor |
+| `INNGEST_SIGNING_KEY` | Inngest → Signing Key untuk verifikasi callback |
 
-Opsional: `FIREBASE_SERVICE_ACCOUNT_KEY` (bila kosong, push disabled + warning), `NEXT_PUBLIC_ADMIN_CONTACT_EMAIL`/`NEXT_PUBLIC_ADMIN_WHATSAPP`, `OPS_ERROR_WEBHOOK_URL`. `VITEST` tidak boleh ada di produksi.
+Ada 13 variabel wajib bersama dan satu mode autentikasi Google Drive. Opsional: `GEMINI_API_KEY` (fitur AI saja), `FIREBASE_SERVICE_ACCOUNT_KEY` (bila kosong, push disabled + warning), `NEXT_PUBLIC_ADMIN_CONTACT_EMAIL`/`NEXT_PUBLIC_ADMIN_WHATSAPP`, `OPS_ERROR_WEBHOOK_URL`, `CAPACITOR_SERVER_URL`, `SUPABASE_DB_SSL_MODE`, dan `WORKER_SECRET`. `INNGEST_DEV=1` dan `VITEST` tidak boleh ada di produksi.
 
 ### 3a. Turnstile (Cloudflare)
 1. Cloudflare dashboard → **Turnstile** → **Add site**.
 2. Isi nama site + domain produksi (mis. `app.domainmu`) → widget mode **Managed** → Create.
 3. Catat **Site Key** (publik → `NEXT_PUBLIC_TURNSTILE_SITE_KEY`) dan **Secret Key** (→ `TURNSTILE_SECRET_KEY`).
-4. Widget sudah ada di kode (register & login) dan **hanya muncul bila `NEXT_PUBLIC_TURNSTILE_SITE_KEY` diisi**. Server menolak login/registrasi tanpa token Turnstile di produksi (fail-closed). Karena itu **kedua kunci wajib dipasang bersama**: secret tanpa site key = widget tidak render = token kosong = **semua login/registrasi terkunci**. Validator build produksi menegakkan keduanya (9 wajib, §3) — build gagal bila salah satu kurang/placeholder.
+4. Widget sudah ada di kode (register & login) dan **hanya muncul bila `NEXT_PUBLIC_TURNSTILE_SITE_KEY` diisi**. Server menolak login/registrasi tanpa token Turnstile di produksi (fail-closed). Karena itu **kedua kunci wajib dipasang bersama**: secret tanpa site key = widget tidak render = token kosong = **semua login/registrasi terkunci**. Validator build produksi menegakkan keduanya — build gagal bila salah satu kurang/placeholder.
 5. **Uji di browser produksi** (langkah operator, bukan klaim otomatis dari kode): buka `/register` dan `/login`, pastikan widget Turnstile benar-benar muncul, selesaikan challenge, dan submit berhasil. Catat bukti di §8. Jangan menganggap Turnstile "aktif" hanya karena secret terpasang — widget harus terlihat dan token terverifikasi server.
 
 ### 3b. Resend (email transaksional)

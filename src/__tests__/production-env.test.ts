@@ -17,6 +17,8 @@ const valid = {
   TURNSTILE_SECRET_KEY: "0x4AAAAAAA_valid_turnstile_secret",
   GDRIVE_SERVICE_ACCOUNT_JSON: '{"client_email":"drive@example.iam.gserviceaccount.com","private_key":"private-key"}',
   GDRIVE_ROOT_FOLDER_ID: "drive-root-folder",
+  INNGEST_EVENT_KEY: "event-prod-key",
+  INNGEST_SIGNING_KEY: "signkey-prod-key",
   RESEND_API_KEY: "re_valid_resend_key",
   EMAIL_FROM: "IDAROH <no-reply@idaroh.sch.id>",
   // DX-01: the direct read-only connection the typed analytics path needs.
@@ -42,9 +44,32 @@ describe("production environment", () => {
     expect(() => validateProductionEnvironment({ ...valid, RESEND_API_KEY: "" })).toThrow("RESEND_API_KEY");
     expect(() => validateProductionEnvironment({ ...valid, EMAIL_FROM: "" })).toThrow("EMAIL_FROM");
   });
-  it("requires Google Drive storage configuration", () => {
-    expect(() => validateProductionEnvironment({ ...valid, GDRIVE_SERVICE_ACCOUNT_JSON: "" })).toThrow("GDRIVE_SERVICE_ACCOUNT_JSON");
+  it("accepts either complete Google Drive credential mode", () => {
+    expect(() => validateProductionEnvironment({
+      ...valid,
+      GDRIVE_SERVICE_ACCOUNT_JSON: "",
+      GDRIVE_CLIENT_ID: "oauth-client-id",
+      GDRIVE_CLIENT_SECRET: "oauth-client-secret",
+      GDRIVE_REFRESH_TOKEN: "oauth-refresh-token",
+    })).not.toThrow();
+    expect(() => validateProductionEnvironment({
+      ...valid,
+      GDRIVE_SERVICE_ACCOUNT_JSON: "",
+      GDRIVE_CLIENT_ID: "oauth-client-id",
+    })).toThrow("GDRIVE_REFRESH_TOKEN harus dikonfigurasi bersama");
+    expect(() => validateProductionEnvironment({
+      ...valid,
+      GDRIVE_SERVICE_ACCOUNT_JSON: "",
+      GDRIVE_CLIENT_ID: "",
+      GDRIVE_CLIENT_SECRET: "",
+      GDRIVE_REFRESH_TOKEN: "",
+    })).toThrow("GDRIVE_SERVICE_ACCOUNT_JSON");
     expect(() => validateProductionEnvironment({ ...valid, GDRIVE_ROOT_FOLDER_ID: "" })).toThrow("GDRIVE_ROOT_FOLDER_ID");
+  });
+  it("requires production Inngest event and signing keys, not dev mode", () => {
+    expect(() => validateProductionEnvironment({ ...valid, INNGEST_EVENT_KEY: "" })).toThrow("INNGEST_EVENT_KEY");
+    expect(() => validateProductionEnvironment({ ...valid, INNGEST_SIGNING_KEY: "" })).toThrow("INNGEST_SIGNING_KEY");
+    expect(() => validateProductionEnvironment({ ...valid, INNGEST_DEV: "1" })).toThrow("INNGEST_DEV");
   });
   it("requires the Turnstile site key alongside the secret so the widget can render", () => {
     // Secret without site key would fail-closed every login/registration (no token).
