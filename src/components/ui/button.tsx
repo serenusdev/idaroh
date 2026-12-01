@@ -3,14 +3,14 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-body-md font-label-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none active:scale-[0.98]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-body-md font-label-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none",
   {
     variants: {
       variant: {
         primary:
-          "bg-primary text-on-primary shadow-sm hover:bg-primary-container active:bg-primary",
+          "bg-primary text-on-primary hover:bg-primary-container active:bg-primary",
         default:
-          "bg-primary text-on-primary shadow-sm hover:bg-primary-container active:bg-primary",
+          "bg-primary text-on-primary hover:bg-primary-container active:bg-primary",
         secondary:
           "bg-secondary-container text-on-secondary-container hover:bg-secondary-fixed active:bg-secondary-container",
         outline:
@@ -18,9 +18,9 @@ const buttonVariants = cva(
         ghost:
           "text-on-surface-variant hover:bg-accent/40 hover:text-primary",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
         success:
-          "bg-success text-white shadow-sm hover:bg-success/90",
+          "bg-success text-white hover:bg-success/90",
         accent:
           "bg-accent text-accent-foreground hover:bg-accent/80",
       },
@@ -51,11 +51,12 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
         disabled={disabled || isLoading}
+        aria-busy={isLoading || undefined}
         {...props}
       >
         {isLoading ? (
           <>
-            <span className="inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin mr-1" />
+            <span className="inline-block w-4 h-4 border-2 border-current border-t-transparent rounded-full motion-safe:animate-spin mr-1" />
             <span>Memproses...</span>
           </>
         ) : (

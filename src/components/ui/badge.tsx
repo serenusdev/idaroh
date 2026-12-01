@@ -8,7 +8,7 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-accent text-accent-foreground",
+          "bg-secondary-container text-on-secondary-container",
         tepat_waktu:
           "bg-[#eaf7f0] text-success border border-success/20",
         toleransi:
@@ -26,7 +26,7 @@ const badgeVariants = cva(
         secondary:
           "bg-secondary-container text-on-secondary-container",
         tag:
-          "bg-accent/60 text-accent-foreground text-[10px] uppercase tracking-wider font-semibold",
+          "bg-muted text-muted-foreground text-xs font-medium",
       },
     },
     defaultVariants: {

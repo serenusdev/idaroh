@@ -113,7 +113,7 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
   const roleLabels = getRoleLabels(user);
 
   return (
-    <aside className="hidden md:flex flex-col w-64 fixed left-0 top-0 bottom-0 bg-card border-r border-border z-40">
+    <aside className="hidden md:flex flex-col w-64 fixed left-0 top-0 bottom-0 bg-background z-40">
       {/* Brand & Organization */}
       <div className="h-16 px-5 flex items-center gap-3 border-b border-border">
         <Image
@@ -122,19 +122,16 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
           width={36}
           height={36}
           priority
-          className="w-9 h-9 rounded-xl shrink-0 object-contain shadow-sm"
+          className="w-9 h-9 shrink-0 object-contain"
         />
         <div className="flex flex-col min-w-0">
           <div className="flex items-center gap-1.5">
             <span className="font-headline-sm text-headline-sm text-primary font-bold tracking-tight leading-none">
               IDAROH
             </span>
-            <span className="px-1.5 py-0.5 rounded-full bg-accent text-accent-foreground font-label-sm text-[10px] leading-tight flex-shrink-0">
-              {roleLabels[0] ?? "Tanpa peran"}{roleLabels.length > 1 ? ` +${roleLabels.length - 1}` : ""}
-            </span>
           </div>
           <span className="font-body-sm text-[11px] text-muted-foreground truncate leading-tight mt-0.5">
-            Pondok Quran Abdurrahman bin Auf
+            {roleLabels[0] ?? "Tanpa peran"} · Pondok Quran Abdurrahman bin Auf
           </span>
         </div>
       </div>
@@ -143,8 +140,8 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
         {/* Main Group */}
         <div>
-          <p className="px-3 text-[11px] font-label-sm uppercase tracking-wider text-muted-foreground mb-1.5">
-            Operasional Utama
+          <p className="px-3 text-xs font-label-sm text-muted-foreground mb-2">
+            Operasional utama
           </p>
           <div className="space-y-0.5">
             {mainNav.map((item) => {
@@ -154,10 +151,10 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded-xl font-label-md text-label-md transition-all",
+                    "flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md transition-colors",
                     active
-                      ? "bg-accent/70 text-primary font-semibold shadow-xs"
-                      : "text-on-surface-variant hover:text-primary hover:bg-accent/30"
+                      ? "bg-muted text-on-surface font-medium"
+                      : "text-on-surface-variant hover:bg-muted/70"
                   )}
                 >
                   <span className="material-symbols-outlined text-[20px]">
@@ -172,7 +169,7 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
 
         {/* Resources Group */}
         <div>
-          <p className="px-3 text-[11px] font-label-sm uppercase tracking-wider text-muted-foreground mb-1.5">
+          <p className="px-3 text-xs font-label-sm text-muted-foreground mb-2">
             Pustaka &amp; Tim
           </p>
           <div className="space-y-0.5">
@@ -183,10 +180,10 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded-xl font-label-md text-label-md transition-all",
+                    "flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md transition-colors",
                     active
-                      ? "bg-accent/70 text-primary font-semibold shadow-xs"
-                      : "text-on-surface-variant hover:text-primary hover:bg-accent/30"
+                      ? "bg-muted text-on-surface font-medium"
+                      : "text-on-surface-variant hover:bg-muted/70"
                   )}
                 >
                   <span className="material-symbols-outlined text-[20px]">
@@ -202,7 +199,7 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
         {/* Admin Group */}
         {isAdminOrPengurus && (
           <div>
-            <p className="px-3 text-[11px] font-label-sm uppercase tracking-wider text-muted-foreground mb-1.5">
+            <p className="px-3 text-xs font-label-sm text-muted-foreground mb-2">
               Administrasi
             </p>
             <div className="space-y-0.5">
@@ -213,10 +210,10 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "flex items-center gap-3 px-3 py-2.5 rounded-xl font-label-md text-label-md transition-all",
+                      "flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md transition-colors",
                       active
-                        ? "bg-accent/70 text-primary font-semibold shadow-xs"
-                        : "text-on-surface-variant hover:text-primary hover:bg-accent/30"
+                        ? "bg-muted text-on-surface font-medium"
+                        : "text-on-surface-variant hover:bg-muted/70"
                     )}
                   >
                     <span className="material-symbols-outlined text-[20px]">

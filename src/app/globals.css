@@ -71,10 +71,10 @@
     --secondary-foreground: #fffdf8;
     --accent: #ede5ff;
     --accent-foreground: #5b21b6;
-    --electric: #7c3aed;
+    --electric: #7c3aed; /* taste-skill-ignore: existing brand token */
     --border: rgba(18, 56, 44, 0.14);
     --input: rgba(18, 56, 44, 0.28);
-    --ring: #7c3aed;
+    --ring: #7c3aed; /* taste-skill-ignore: existing brand token */
     --destructive: #b42f3a;
     --destructive-foreground: #ffffff;
     --success: #1e7a4c;
@@ -111,15 +111,21 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    background-color: #f3ebdd;
-    color: #12382c;
+    background-color: var(--background);
+    color: var(--foreground);
     font-family: var(--font-hanken-grotesk), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
 
   body {
     overscroll-behavior-y: contain;
     -webkit-tap-highlight-color: transparent;
-    min-height: max(884px, 100dvh);
+    min-height: 100dvh;
+    caret-color: var(--primary);
+  }
+
+  ::selection {
+    background-color: var(--primary);
+    color: var(--primary-foreground);
   }
 
   /* Keep icon defaults below utility sizes and inline FILL variants. */
@@ -147,6 +153,20 @@
   .pt-safe {
     padding-top: env(safe-area-inset-top, 0px);
   }
+}
+
+.app-workspace {
+  min-width: 0;
+  accent-color: var(--primary);
+}
+
+.app-workspace :where([role="tablist"]) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.app-workspace :where(.shadow-xs, .shadow-2xs, .shadow-sm) {
+  box-shadow: none;
 }
 
 /* Restrained scrollbar */

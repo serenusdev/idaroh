@@ -62,7 +62,7 @@ export function Modal({
   return (
     <div
       className={cn(
-        "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in duration-200",
+        "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200",
         backdropClassName
       )}
       onClick={(e) => {
@@ -76,7 +76,7 @@ export function Modal({
         {...(labelledBy ? { "aria-labelledby": labelledBy } : { "aria-label": title })}
         tabIndex={-1}
         className={cn(
-          "w-full bg-card rounded-2xl shadow-2xl border border-border max-h-[85vh] overflow-y-auto focus:outline-none",
+          "w-full bg-card rounded-2xl shadow-lg border border-border max-h-[85dvh] overflow-y-auto focus:outline-none",
           className
         )}
       >

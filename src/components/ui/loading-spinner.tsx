@@ -27,7 +27,7 @@ export function LoadingSpinner({
         )}
       />
       {label && (
-        <p className="font-body-sm text-[13px] text-muted-foreground animate-pulse">
+        <p className="font-body-sm text-[13px] text-muted-foreground">
           {label}
         </p>
       )}

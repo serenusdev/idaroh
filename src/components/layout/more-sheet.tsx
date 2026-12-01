@@ -106,7 +106,7 @@ export function MoreSheet({ isOpen, onClose, user, modules }: MoreSheetProps) {
     <div className="fixed inset-0 z-50 md:hidden flex flex-col justify-end">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-black/40 transition-opacity"
         onClick={onClose}
       />
 

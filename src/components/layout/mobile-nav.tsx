@@ -128,7 +128,7 @@ export function MobileNav({ user }: MobileNavProps) {
     <>
       <nav
         aria-label="Navigasi Utama Mobile"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 pb-safe bg-card shadow-[0_-2px_12px_rgba(0,0,0,0.05)] border-t border-border"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 pb-safe bg-background border-t border-border/50"
       >
         <div className="flex items-center justify-around h-16 px-1 max-w-lg mx-auto">
           {navItems.map((item) => {
@@ -137,7 +137,7 @@ export function MobileNav({ user }: MobileNavProps) {
                 key={item.label}
                 href={item.href}
                 className={cn(
-                  "flex-1 min-w-[56px] h-12 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-all",
+                  "flex-1 min-w-[56px] h-12 flex flex-col items-center justify-center gap-0.5 transition-colors",
                   item.active
                     ? "text-primary font-semibold"
                     : "text-on-surface-variant hover:text-primary"
@@ -158,7 +158,7 @@ export function MobileNav({ user }: MobileNavProps) {
             type="button"
             onClick={() => setIsMoreOpen(true)}
             className={cn(
-              "flex-1 min-w-[56px] h-12 flex flex-col items-center justify-center gap-0.5 active:scale-95 transition-all",
+              "flex-1 min-w-[56px] h-12 flex flex-col items-center justify-center gap-0.5 transition-colors",
               isOtherActive || isMoreOpen
                 ? "text-primary font-semibold"
                 : "text-on-surface-variant hover:text-primary"

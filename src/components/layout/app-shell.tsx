@@ -22,7 +22,7 @@ export function AppShell({ children, user }: AppShellProps) {
           role means a new QueryClient, so no row fetched under the old identity survives (D3). */}
       <QueryProvider key={`${user.id}:${user.role}`}>
         <ToastProvider>
-          <div className="min-h-screen bg-background text-on-surface antialiased flex flex-col">
+          <div className="min-h-dvh bg-background text-on-surface antialiased flex flex-col">
             {!hasAnyRole(user, ["wali_santri"]) && <PushNotificationsInit userId={user.id} />}
             {/* Mobile Header & Bottom Navigation */}
             <MobileHeader key={user.id} user={user} />
@@ -33,8 +33,8 @@ export function AppShell({ children, user }: AppShellProps) {
             <DesktopHeader key={user.id} user={user} />
 
             {/* Main Content Area */}
-            <main className="flex-1 w-full pt-16 pb-24 md:pb-8 md:pl-64 transition-all">
-              <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 md:py-6">
+            <main data-ui="app" className="app-workspace min-w-0 flex-1 w-full pt-16 pb-24 transition-[padding] md:pl-64 md:pt-[72px] md:pb-2">
+              <div className="mx-auto min-h-[calc(100dvh-4rem)] w-full max-w-[1440px] min-w-0 bg-card px-4 py-4 sm:px-6 md:my-2 md:mr-2 md:min-h-[calc(100dvh-5.5rem)] md:rounded-xl md:border md:border-border/50 md:px-8 md:py-6 xl:px-10">
                 {children}
               </div>
             </main>
