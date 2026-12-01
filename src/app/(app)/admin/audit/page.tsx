@@ -332,7 +332,7 @@ export default function AdminAuditPage() {
 
             {/* Progress Bar Segments */}
             <div className="w-full bg-muted h-2.5 rounded-full overflow-hidden flex">
-              <div className="bg-primary h-full transition-all" style={{ width: `${checkInRate}%` }} />
+              <div className="bg-primary h-full transition-[width]" style={{ width: `${checkInRate}%` }} />
             </div>
 
             {/* Detailed Badges */}
@@ -360,7 +360,7 @@ export default function AdminAuditPage() {
             <button
               type="button"
               onClick={() => setIsDrilldownOpen(true)}
-              className="w-full mt-1 py-2 px-3 rounded-lg bg-surface-container-high hover:bg-surface-dim text-primary font-label-sm text-xs flex items-center justify-center gap-1.5 transition-all"
+              className="w-full mt-1 py-2 px-3 rounded-lg bg-surface-container-high hover:bg-surface-dim text-primary font-label-sm text-xs flex items-center justify-center gap-1.5 transition-colors"
             >
               <span>Rincian Record Presensi</span>
               <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
@@ -499,7 +499,7 @@ export default function AdminAuditPage() {
                 {currentUser?.role === "super_admin" && <button
                   type="button"
                   onClick={() => setIsPolicyModalOpen(true)}
-                  className="w-full mt-1 py-2 px-3 rounded-lg bg-surface-container hover:bg-surface-dim text-primary font-label-sm text-xs flex items-center justify-center gap-1.5 transition-all font-semibold"
+                  className="w-full mt-1 py-2 px-3 rounded-lg bg-surface-container hover:bg-surface-dim text-primary font-label-sm text-xs flex items-center justify-center gap-1.5 transition-colors font-semibold"
                 >
                   <span className="material-symbols-outlined text-[16px]">tune</span>
                   <span>Ubah Jam Operasional (Super Admin)</span>
@@ -519,7 +519,7 @@ export default function AdminAuditPage() {
                 {currentUser?.role === "super_admin" && <button
                   type="button"
                   onClick={() => setIsPolicyModalOpen(true)}
-                  className="h-9 px-4 rounded-lg bg-primary text-on-primary font-label-md text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition-all"
+                  className="h-9 px-4 rounded-lg bg-primary text-on-primary font-label-md text-xs font-semibold inline-flex items-center gap-1.5 active:scale-95 transition-colors"
                 >
                   <span className="material-symbols-outlined text-[16px]">edit_calendar</span>
                   <span>+ Atur Jam Operasional Sekarang</span>
@@ -638,7 +638,7 @@ export default function AdminAuditPage() {
               <button
                 type="button"
                 onClick={() => setIsExportDialogOpen(true)}
-                className="w-full h-11 bg-primary hover:bg-primary-container text-on-primary rounded-xl font-label-md text-xs font-semibold flex items-center justify-center gap-2 shadow-xs transition-all"
+                className="w-full h-11 bg-primary hover:bg-primary-container text-on-primary rounded-xl font-label-md text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
               >
                 <span className="material-symbols-outlined text-[18px]">download</span>
                 <span>Ekspor Rekap Beraudit (CSV / PDF)</span>
@@ -651,7 +651,7 @@ export default function AdminAuditPage() {
                 if (searchLogQuery === "" && auditPage === 1) void logsQuery.refetch();
                 else handleSearchLogs("");
               }}
-              className="w-full h-11 bg-secondary-container hover:bg-secondary-fixed text-on-secondary-fixed font-label-md text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition-all"
+              className="w-full h-11 bg-secondary-container hover:bg-secondary-fixed text-on-secondary-fixed font-label-md text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition-colors"
             >
               <span className="material-symbols-outlined text-[18px]">manage_search</span>
               <span>Reset &amp; Muat Ulang Log Explorer</span>
@@ -903,7 +903,7 @@ export default function AdminAuditPage() {
                   <button
                     type="button"
                     onClick={() => setExportFormat("csv")}
-                    className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-all ${
+                    className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-colors ${
                       exportFormat === "csv"
                         ? "bg-primary text-on-primary border-primary"
                         : "bg-card text-on-surface border-border hover:bg-muted"
@@ -914,7 +914,7 @@ export default function AdminAuditPage() {
                   <button
                     type="button"
                     onClick={() => setExportFormat("pdf")}
-                    className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-all ${
+                    className={`py-2 px-3 rounded-lg text-xs font-semibold border transition-colors ${
                       exportFormat === "pdf"
                         ? "bg-primary text-on-primary border-primary"
                         : "bg-card text-on-surface border-border hover:bg-muted"

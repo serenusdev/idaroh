@@ -44,11 +44,11 @@ export default function FeedbackReviewWorkspace({ rows, canUseAi }: { rows: Feed
   }
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-6 p-4 pb-20 sm:p-6">
+    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 pb-20 sm:p-6">
       <header><h1 className="text-2xl font-semibold tracking-tight">Tinjauan Aspirasi Anonim</h1><p className="mt-2 text-sm text-muted-foreground">Antrean tidak menyimpan user ID atau IP. Jangan mencoba mengidentifikasi pengirim.</p></header>
-      {canUseAi && <section className="space-y-3 rounded-xl border border-border bg-card p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Ringkasan bulanan (bantuan AI)</h2><p className="text-sm text-muted-foreground">Ringkasan hanya saran internal dan tidak menggantikan tinjauan manusia.</p></div><button type="button" onClick={() => void summarize()} className="rounded-lg border border-border px-4 py-2 text-sm">Buat ringkasan</button></div>{summary && <pre className="whitespace-pre-wrap rounded-lg bg-muted/40 p-4 text-sm font-sans">{summary}</pre>}</section>}
       {notice && <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{notice}</p>}
-      <section className="space-y-3">{rows.length ? rows.map((row) => {
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)]">
+      <section className="order-1 min-w-0 space-y-3">{rows.length ? rows.map((row) => {
         const draft = drafts[row.id] ?? { response: row.response_text ?? "", note: row.moderation_note ?? "" };
         const setDraft = (patch: Partial<typeof draft>) => setDrafts((current) => ({ ...current, [row.id]: { ...draft, ...patch } }));
         return <article key={row.id} className="space-y-3 rounded-2xl border border-border bg-card p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-semibold">Kategori: {row.category}</p><p className="text-xs text-muted-foreground">{new Date(row.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB · ID internal {row.id.slice(0, 8)}</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs">{row.status} · {row.moderation_status}</span></div>
@@ -58,6 +58,8 @@ export default function FeedbackReviewWorkspace({ rows, canUseAi }: { rows: Feed
           <div className="flex flex-wrap gap-2"><button type="button" disabled={busyId === row.id} onClick={() => void update(row, "under_review", "reviewed")} className="rounded-lg border border-border px-3 py-2 text-sm">Tandai ditinjau</button><button type="button" disabled={busyId === row.id || draft.response.trim().length < 3} onClick={() => void update(row, "responded", "reviewed")} className="rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">Kirim tanggapan</button><button type="button" disabled={busyId === row.id} onClick={() => void update(row, "closed", "redacted")} className="rounded-lg border border-border px-3 py-2 text-sm">Tutup / redaksi</button></div>
         </article>;
       }) : <p className="rounded-xl bg-muted/40 p-5 text-sm text-muted-foreground">Belum ada aspirasi dalam scope tugas ini.</p>}</section>
+      {canUseAi && <aside className="order-2 space-y-3 lg:sticky lg:top-6"><section className="space-y-3 rounded-xl border border-border bg-card p-5"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Ringkasan bulanan (bantuan AI)</h2><p className="text-sm text-muted-foreground">Ringkasan hanya saran internal dan tidak menggantikan tinjauan manusia.</p></div><button type="button" onClick={() => void summarize()} className="rounded-lg border border-border px-4 py-2 text-sm">Buat ringkasan</button></div>{summary && <pre className="whitespace-pre-wrap rounded-lg bg-muted/40 p-4 text-sm font-sans">{summary}</pre>}</section></aside>}
+      </div>
     </div>
   );
 }

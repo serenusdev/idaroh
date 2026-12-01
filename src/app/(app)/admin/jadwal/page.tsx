@@ -449,7 +449,7 @@ export default function AdminJadwalPage() {
   };
 
   return (
-    <div className="flex flex-col w-full pb-16 space-y-6 max-w-5xl mx-auto">
+    <div className="flex w-full max-w-6xl flex-col gap-6 pb-16 mx-auto">
       {/* Header */}
       <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
         <div>
@@ -473,7 +473,7 @@ export default function AdminJadwalPage() {
           {activeTab === "agenda" ? (
             <button
               onClick={() => setIsEventModalOpen(true)}
-              className="h-10 px-4 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-md text-xs flex items-center gap-1.5 shadow-sm transition-all"
+              className="h-10 px-4 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-md text-xs flex items-center gap-1.5 transition-colors"
             >
               <span className="material-symbols-outlined text-[18px]">add_circle</span>
               <span>Tambah Agenda Baru</span>
@@ -481,7 +481,7 @@ export default function AdminJadwalPage() {
           ) : (
             <button
               onClick={() => setIsAnnouncementModalOpen(true)}
-              className="h-10 px-4 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-md text-xs flex items-center gap-1.5 shadow-sm transition-all"
+              className="h-10 px-4 rounded-xl bg-primary text-on-primary hover:bg-primary-container font-label-md text-xs flex items-center gap-1.5 transition-colors"
             >
               <span className="material-symbols-outlined text-[18px]">campaign</span>
               <span>Siarkan Pengumuman</span>
@@ -493,7 +493,7 @@ export default function AdminJadwalPage() {
       {/* Toast Feedback */}
       {feedbackNotice && (
         <div
-          className={`p-4 rounded-xl flex items-center justify-between gap-3 text-sm font-medium shadow-sm ${
+          className={`p-4 rounded-xl flex items-center justify-between gap-3 text-sm font-medium ${
             feedbackNotice.type === "success"
               ? "bg-success/15 text-success border border-success/30"
               : "bg-error/15 text-error border border-error/30"
@@ -518,7 +518,7 @@ export default function AdminJadwalPage() {
       <div className="flex border-b border-border gap-6">
         <button
           onClick={() => setActiveTab("agenda")}
-          className={`pb-3 font-label-md text-sm flex items-center gap-2 border-b-2 transition-all ${
+          className={`pb-3 font-label-md text-sm flex items-center gap-2 border-b-2 transition-colors ${
             activeTab === "agenda"
               ? "border-primary text-primary font-bold"
               : "border-transparent text-muted-foreground hover:text-on-surface"
@@ -531,7 +531,7 @@ export default function AdminJadwalPage() {
         {canManageAnnouncements && (
           <button
             onClick={() => setActiveTab("pengumuman")}
-            className={`pb-3 font-label-md text-sm flex items-center gap-2 border-b-2 transition-all ${
+            className={`pb-3 font-label-md text-sm flex items-center gap-2 border-b-2 transition-colors ${
               activeTab === "pengumuman"
                 ? "border-primary text-primary font-bold"
                 : "border-transparent text-muted-foreground hover:text-on-surface"
@@ -597,7 +597,7 @@ export default function AdminJadwalPage() {
               {events.map((evt) => (
                 <div
                   key={evt.id}
-                  className="bg-card rounded-xl p-4 border border-border shadow-xs flex flex-col justify-between space-y-3 hover:border-primary/50 transition-all"
+                  className="bg-card rounded-xl p-4 border border-border flex flex-col justify-between space-y-3 hover:border-primary/50 transition-colors"
                 >
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
@@ -916,7 +916,7 @@ export default function AdminJadwalPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 rounded-xl bg-primary text-on-primary font-label-md text-xs shadow-xs hover:bg-primary-container disabled:opacity-50 transition-all flex items-center gap-1.5"
+                  className="px-5 py-2 rounded-xl bg-primary text-on-primary font-label-md text-xs hover:bg-primary-container disabled:opacity-50 transition-colors flex items-center gap-1.5"
                 >
                   {isSubmitting && <LoadingSpinner size="sm" />}
                   <span>Simpan Agenda</span>
@@ -1065,7 +1065,7 @@ export default function AdminJadwalPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="px-5 py-2 rounded-xl bg-primary text-on-primary font-label-md text-xs shadow-xs hover:bg-primary-container disabled:opacity-50 transition-all flex items-center gap-1.5"
+                  className="px-5 py-2 rounded-xl bg-primary text-on-primary font-label-md text-xs hover:bg-primary-container disabled:opacity-50 transition-colors flex items-center gap-1.5"
                 >
                   {isSubmitting && <LoadingSpinner size="sm" />}
                   <span>{announcementForm.status === "draft" ? "Simpan Draft" : "Terbitkan Pengumuman"}</span>

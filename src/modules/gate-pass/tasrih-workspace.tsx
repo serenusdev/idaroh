@@ -115,8 +115,8 @@ export default function TasrihWorkspace({ user }: { user: UserProfile }) {
   ];
 
   return (
-    <div className="space-y-6">
-      <section className="rounded-2xl border border-border bg-card p-5">
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)] lg:items-start">
+      <section className="order-2 rounded-2xl border border-border bg-card p-5 lg:col-start-2 lg:row-start-1 lg:order-none">
         <h2 className="text-lg font-semibold">Ajukan izin keluar</h2>
         <form onSubmit={submitRequest} className="mt-4 grid gap-3 md:grid-cols-2">
           {isOperator && <div className="md:col-span-2"><StudentCombobox students={students} value={studentId} onChange={setStudentId} /></div>}
@@ -128,9 +128,9 @@ export default function TasrihWorkspace({ user }: { user: UserProfile }) {
         </form>
       </section>
 
-      {isOperator && <section className="rounded-2xl border border-border bg-card p-5"><h2 className="text-lg font-semibold">Pemindai QR dua tahap</h2><p className="mb-4 text-sm text-muted-foreground">Identitas dan status ditampilkan untuk ditinjau sebelum tindakan keluar/kembali dicatat.</p><GatePassScanner onMessage={setMessage} /></section>}
+      {isOperator && <section className="order-3 rounded-2xl border border-border bg-card p-5 lg:col-start-2 lg:row-start-2 lg:order-none"><h2 className="text-lg font-semibold">Pemindai QR dua tahap</h2><p className="mb-4 text-sm text-muted-foreground">Identitas dan status ditampilkan untuk ditinjau sebelum tindakan keluar/kembali dicatat.</p><GatePassScanner onMessage={setMessage} /></section>}
 
-      <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
+      <section className={`order-1 space-y-4 rounded-2xl border border-border bg-card p-5 lg:col-start-1 lg:row-start-1 lg:order-none ${isOperator ? "lg:row-span-2" : ""}`}>
         <div><h2 className="text-lg font-semibold">Status izin</h2><p className="text-sm text-muted-foreground">Status keterlambatan dan waktu scan dihitung oleh database berdasarkan WIB.</p></div>
         <div role="tablist" aria-label="Filter status izin" className="flex gap-2 overflow-x-auto pb-1">{tabs.map((item) => <button key={item.id} role="tab" aria-selected={tab === item.id} type="button" onClick={() => setTab(item.id)} className={`min-h-10 shrink-0 rounded-full px-4 text-sm ${tab === item.id ? "bg-primary text-primary-foreground" : "border border-border hover:bg-muted"}`}>{item.label}</button>)}</div>
         {message && <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{message}</p>}
@@ -139,7 +139,7 @@ export default function TasrihWorkspace({ user }: { user: UserProfile }) {
           const canCancel = row.created_by === user.id || isOperator;
           const showQr = ["approved", "out"].includes(row.status);
           return <article key={row.id} className="space-y-3 rounded-xl border border-border p-4">
-            <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-semibold">{student?.full_name ?? "Santri"} <span className="font-mono text-sm text-muted-foreground">· {student?.nis ?? "—"}</span></p><p className="text-sm">{row.reason} · {row.destination}</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs">{STATUS_LABELS[row.status] ?? row.status}</span></div>
+            <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-semibold">{student?.full_name ?? "Santri"} <span className="tabular-nums text-sm text-muted-foreground">· {student?.nis ?? "—"}</span></p><p className="text-sm">{row.reason} · {row.destination}</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs">{STATUS_LABELS[row.status] ?? row.status}</span></div>
             <p className="text-xs text-muted-foreground">Batas kembali: {dateWib(row.due_back_at)} WIB{row.actual_back_at ? ` · Kembali: ${dateWib(row.actual_back_at)} WIB` : ""}{row.returned_late ? ` · Terlambat ${row.late_minutes ?? 0} menit` : ""}</p>
             {showQr && <div className="flex flex-wrap items-center gap-3 rounded-lg bg-muted/30 p-3"><GatePassQr token={row.qr_token} /><div><p className="font-medium">Kartu izin digital</p><p className="text-xs text-muted-foreground">Hanya berlaku untuk status Disetujui/Sedang Keluar.</p><button type="button" onClick={() => window.print()} className="mt-2 rounded border border-border px-3 py-1.5 text-xs">Cetak kartu</button></div></div>}
             {isOperator && row.status === "pending" && <div className="flex gap-2"><button type="button" disabled={busy} onClick={() => void review(row.id, true)} className="rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">Setujui</button><button type="button" disabled={busy} onClick={() => void review(row.id, false)} className="rounded-lg border border-border px-3 py-2 text-sm">Tolak</button></div>}

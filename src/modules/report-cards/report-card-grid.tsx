@@ -159,9 +159,9 @@ export default function ReportCardGrid({
   const table = useReactTable({ data: rows, columns, getCoreRowModel: getCoreRowModel() });
   return <div className="space-y-3">
     {notice && <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{notice}</p>}
-    <div className="overflow-x-auto rounded-xl border border-border">
-      <table className="min-w-[1300px] text-sm"><thead className="bg-muted/50"><tr>{table.getHeaderGroups()[0].headers.map((header) => <th key={header.id} className="px-3 py-3 text-left align-top">{flexRender(header.column.columnDef.header, header.getContext())}</th>)}</tr></thead>
-        <tbody className="divide-y divide-border">{table.getRowModel().rows.map((row) => <tr key={row.id} className="align-top">{row.getVisibleCells().map((cell) => <td key={cell.id} className="px-3 py-3">{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>)}</tr>)}
+    <div className="max-w-full overflow-x-auto rounded-xl border border-border">
+      <table className="min-w-[1300px] text-sm"><thead className="bg-muted/50"><tr>{table.getHeaderGroups()[0].headers.map((header) => <th key={header.id} className={`px-3 py-3 text-left align-top ${header.column.id === "nis" ? "sticky left-0 z-20 bg-muted/50" : ""}`}>{flexRender(header.column.columnDef.header, header.getContext())}</th>)}</tr></thead>
+        <tbody className="divide-y divide-border">{table.getRowModel().rows.map((row) => <tr key={row.id} className="align-top">{row.getVisibleCells().map((cell) => <td key={cell.id} className={`px-3 py-3 ${cell.column.id === "nis" ? "sticky left-0 z-10 bg-card" : ""}`}>{flexRender(cell.column.columnDef.cell, cell.getContext())}</td>)}</tr>)}
           {!rows.length && <tr><td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">Belum ada rapor dalam scope semester ini.</td></tr>}
         </tbody>
       </table>

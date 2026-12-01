@@ -119,8 +119,8 @@ export default function FacilityWorkspace({
   ];
 
   return (
-    <div className="space-y-6">
-      <form onSubmit={createTicket} className="grid gap-4 rounded-2xl border border-border bg-card p-5 md:grid-cols-2">
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)] lg:items-start">
+      <form onSubmit={createTicket} className="order-2 grid gap-4 rounded-2xl border border-border bg-card p-5 md:grid-cols-2 lg:col-start-2 lg:row-start-1 lg:order-none">
         <div className="md:col-span-2"><h2 className="text-lg font-semibold">Buat tiket sarpras</h2><p className="text-sm text-muted-foreground">Pilih jalur perbaikan atau pengadaan; foto bukti disimpan privat di Google Drive.</p></div>
         <label className="text-sm">Judul<input required maxLength={160} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
         <label className="text-sm">Kategori tindak lanjut<select value={classification} onChange={(event) => setClassification(event.target.value as Ticket["classification"])} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3"><option value="repair">Perlu diperbaiki</option><option value="procurement">Perlu dibeli kembali / pengadaan</option></select></label>
@@ -134,7 +134,7 @@ export default function FacilityWorkspace({
         {message && <p role="status" aria-live="polite" className="self-center text-sm text-muted-foreground">{message}</p>}
       </form>
 
-      {canManageAssets && <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
+      {canManageAssets && <section className="order-3 space-y-4 rounded-2xl border border-border bg-card p-5 lg:col-start-2 lg:row-start-2 lg:order-none">
         <div><h2 className="text-lg font-semibold">Inventaris fasilitas</h2><p className="text-sm text-muted-foreground">Pengurus mengelola aset; koordinator hanya memperbarui tiket dalam tim aktif.</p></div>
         <form onSubmit={createAsset} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <label className="text-sm">Nama aset<input required value={assetForm.name} onChange={(event) => setAssetForm({ ...assetForm, name: event.target.value })} className="mt-1 h-10 w-full rounded border border-input bg-background px-2" /></label>
@@ -146,11 +146,11 @@ export default function FacilityWorkspace({
         <div className="divide-y divide-border">{assets.map((asset) => <form key={asset.id} onSubmit={(event) => void updateAsset(asset, event)} className="grid gap-2 py-3 sm:grid-cols-5 sm:items-end"><div><p className="font-medium">{asset.asset_name}</p><p className="text-xs text-muted-foreground">{asset.asset_category} · {asset.location}</p></div><label className="text-xs">Kondisi<select name="condition" defaultValue={asset.condition} className="mt-1 h-9 w-full rounded border border-input bg-background px-2"><option value="baik">Baik</option><option value="perlu_perbaikan">Perlu perbaikan</option><option value="rusak">Rusak</option></select></label><label className="text-xs">Status<select name="status" defaultValue={asset.status} className="mt-1 h-9 w-full rounded border border-input bg-background px-2"><option value="active">Aktif</option><option value="maintenance">Perawatan</option><option value="retired">Pensiun</option></select></label><label className="text-xs">Jumlah<input name="quantity" type="number" min="0" defaultValue={asset.quantity} className="mt-1 h-9 w-full rounded border border-input bg-background px-2" /></label><button type="submit" disabled={busy} className="h-9 rounded border border-border px-3 text-sm">Simpan aset</button></form>)}</div>
       </section>}
 
-      <section className="space-y-4 rounded-2xl border border-border bg-card p-5">
+      <section className={`order-1 space-y-4 rounded-2xl border border-border bg-card p-5 lg:col-start-1 lg:row-start-1 lg:order-none ${canManageAssets ? "lg:row-span-2" : ""}`}>
         <div><h2 className="text-lg font-semibold">Tiket perbaikan & pengadaan</h2><p className="text-sm text-muted-foreground">Antrean perbaikan dan pengadaan ditampilkan terpisah.</p></div>
         <div className="grid gap-5 lg:grid-cols-2">{queues.map((queue) => {
           const queueTickets = tickets.filter((ticket) => ticket.classification === queue.classification);
-          return <div key={queue.classification} className="space-y-3"><h3 className="font-semibold">{queue.title} <span className="font-mono text-xs text-muted-foreground">({queueTickets.length})</span></h3>
+          return <div key={queue.classification} className="space-y-3"><h3 className="font-semibold">{queue.title} <span className="tabular-nums text-xs text-muted-foreground">({queueTickets.length})</span></h3>
             {queueTickets.length ? queueTickets.map((ticket) => <article key={ticket.id} className="space-y-3 rounded-xl border border-border p-4">
               <div className="flex items-start justify-between gap-3"><div><p className="font-semibold">{ticket.title}</p><p className="text-xs text-muted-foreground">{ticket.location} · {ticket.urgency}</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs">{TICKET_STATUS[ticket.status]}</span></div>
               <p className="whitespace-pre-wrap text-sm text-muted-foreground">{ticket.description}</p>

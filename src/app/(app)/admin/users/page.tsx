@@ -422,25 +422,18 @@ export default function AdminUsersPage() {
   });
 
   return (
-    <div className="flex flex-col w-full pb-8 max-w-4xl mx-auto">
-      {/* 1. Content Context Header */}
-      <div className="flex flex-col gap-1 mb-4">
-        <div className="flex items-center gap-2">
-          <span className="px-2 py-0.5 rounded-full bg-accent text-accent-foreground font-mono text-[12px] tracking-tight font-semibold">
-            PRD-01 • IAM &amp; ACCESS
-          </span>
-          <span className="font-mono text-[12px] text-muted-foreground">IAM-001</span>
-        </div>
-        <h2 className="font-headline-lg text-headline-lg font-bold text-on-surface">
+    <div className="flex w-full max-w-6xl flex-col pb-8 mx-auto">
+      <div className="mb-4 flex flex-col gap-1">
+        <h1 className="font-headline-lg text-headline-lg font-bold text-on-surface">
           Kelola Akses &amp; Akun
-        </h2>
+        </h1>
         <p className="font-body-md text-body-md text-muted-foreground">
           Persetujuan pendaftaran santri, manajemen sesi aktif, dan kontrol peran berbasis RBAC.
         </p>
       </div>
 
       {/* 2. Security Notice Banner */}
-      <div className="rounded-xl bg-card p-3.5 mb-5 shadow-sm border border-border">
+      <div className="rounded-xl bg-card p-3.5 mb-5 border border-border">
         <div className="flex items-start gap-3">
           <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary flex-shrink-0 mt-0.5">
             <span className="material-symbols-outlined text-[20px]">shield</span>
@@ -450,7 +443,7 @@ export default function AdminUsersPage() {
               <span className="font-label-sm text-label-sm text-primary uppercase tracking-wide font-semibold">
                 BR-IAM-01 &amp; BR-IAM-04
               </span>
-              <span className="font-mono text-[12px] text-muted-foreground">• Guard Aktif</span>
+              <span className="text-[12px] text-muted-foreground">• Guard Aktif</span>
             </div>
             <p className="font-body-sm text-body-sm text-on-surface-variant mt-0.5 leading-snug">
               Registrasi publik tidak aktif otomatis. Persetujuan admin mutlak diperlukan sebelum hak akses diberikan. Akun Super Admin dilindungi kebijakan zero-revoke.
@@ -460,12 +453,12 @@ export default function AdminUsersPage() {
       </div>
 
       {/* 3. Segmented Tabs Navigation */}
-      <div className="flex items-center gap-1.5 p-1 rounded-xl bg-muted mb-5">
+      <div className="mb-5 flex items-center gap-2 overflow-x-auto pb-1">
         {canDecideIam && (
           <button
-            className={`flex-1 py-2 px-2.5 rounded-lg font-label-sm text-label-sm shadow-sm flex items-center justify-center gap-1.5 transition-all ${
+            className={`min-w-max shrink-0 py-2 px-2.5 rounded-lg font-label-sm text-label-sm flex items-center justify-center gap-1.5 transition-colors ${
               activeTab === "queue"
-                ? "bg-card text-primary font-semibold shadow-xs"
+                ? "bg-card text-primary font-semibold"
                 : "text-on-surface-variant hover:text-on-surface"
             }`}
             onClick={() => setActiveTab("queue")}
@@ -473,7 +466,7 @@ export default function AdminUsersPage() {
           >
             <span>Antrean</span>
             {pendingRequests.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full bg-error text-white font-mono text-[11px] leading-tight font-bold">
+              <span className="px-1.5 py-0.2 rounded-full bg-error text-white tabular-nums text-[11px] leading-tight font-bold">
                 {pendingRequests.length}
               </span>
             )}
@@ -481,7 +474,7 @@ export default function AdminUsersPage() {
         )}
 
         <button
-          className="w-full h-11 rounded-xl bg-secondary-container text-on-secondary-container font-label-md text-sm flex items-center justify-center gap-2 transition-all hover:bg-secondary-fixed"
+          className="h-10 w-auto shrink-0 rounded-lg bg-secondary-container px-3 text-sm text-on-secondary-container font-label-md flex items-center justify-center gap-2 transition-colors hover:bg-secondary-fixed"
           type="button"
           onClick={() => { setImportFeedback(null); setIsImportModalOpen(true); }}
         >
@@ -489,30 +482,30 @@ export default function AdminUsersPage() {
           <span>Impor Anggota dari CSV</span>
         </button>
         <button
-          className={`flex-1 py-2 px-2.5 rounded-lg font-label-sm text-label-sm flex items-center justify-center gap-1.5 transition-all ${
+          className={`min-w-max shrink-0 py-2 px-2.5 rounded-lg font-label-sm text-label-sm flex items-center justify-center gap-1.5 transition-colors ${
             activeTab === "active"
-              ? "bg-card text-primary font-semibold shadow-xs"
+              ? "bg-card text-primary font-semibold"
               : "text-on-surface-variant hover:text-on-surface"
           }`}
           onClick={() => setActiveTab("active")}
           type="button"
         >
           <span>Aktif</span>
-          <span className="text-muted-foreground font-mono text-[11px]">
+          <span className="text-muted-foreground tabular-nums text-[11px]">
             {activeUsersList.length}
           </span>
         </button>
         <button
-          className={`flex-1 py-2 px-2.5 rounded-lg font-label-sm text-label-sm flex items-center justify-center gap-1.5 transition-all ${
+          className={`min-w-max shrink-0 py-2 px-2.5 rounded-lg font-label-sm text-label-sm flex items-center justify-center gap-1.5 transition-colors ${
             activeTab === "archived"
-              ? "bg-card text-primary font-semibold shadow-xs"
+              ? "bg-card text-primary font-semibold"
               : "text-on-surface-variant hover:text-on-surface"
           }`}
           onClick={() => setActiveTab("archived")}
           type="button"
         >
           <span>Ditangguhkan</span>
-          <span className="text-muted-foreground font-mono text-[11px]">
+          <span className="text-muted-foreground tabular-nums text-[11px]">
             {suspendedUsersList.length}
           </span>
         </button>
@@ -530,7 +523,7 @@ export default function AdminUsersPage() {
                 <span aria-hidden="true" className="w-2 h-2 rounded-full bg-warning" />
               )}
             </div>
-            <span className="font-mono text-[12px] text-muted-foreground">
+            <span className="tabular-nums text-[12px] text-muted-foreground">
               {pendingRequests.length === 0
                 ? "Tidak ada antrean"
                 : `${pendingRequests.length} Menunggu`}
@@ -565,7 +558,7 @@ export default function AdminUsersPage() {
             pendingRequests.map((applicant) => (
               <div
                 key={applicant.id}
-                className={`rounded-xl bg-card p-4 shadow-sm flex flex-col gap-3.5 transition-all border border-border ${
+                className={`rounded-xl bg-card p-4 flex flex-col gap-3.5 transition-colors border border-border ${
                   approvedCards[applicant.id] ? "bg-accent/30 border-success/30" : ""
                 } ${rejectedCards[applicant.id] ? "bg-error-container/20 border-error/30" : ""}`}
                 id={applicant.id}
@@ -597,11 +590,11 @@ export default function AdminUsersPage() {
                             {applicant.email}
                           </span>
                           <div className="flex items-center gap-2 mt-0.5">
-                            <span className="font-mono text-[12px] text-muted-foreground">
+                            <span className="tabular-nums text-[12px] text-muted-foreground">
                               {applicant.phoneNumber}
                             </span>
-                            <span className="text-muted-foreground font-mono text-[12px]">•</span>
-                            <span className="inline-flex items-center gap-0.5 font-mono text-[12px] text-success">
+                            <span className="text-muted-foreground text-[12px]">•</span>
+                            <span className="inline-flex items-center gap-0.5 text-[12px] text-success">
                               <span className="material-symbols-outlined text-[14px]">security</span>
                               Turnstile Valid
                             </span>
@@ -621,7 +614,7 @@ export default function AdminUsersPage() {
                           {applicant.claimedMemberType ?? "Belum tercatat"} ({applicant.teamRequested})
                         </span>
                       </div>
-                      <div className="flex items-center justify-between font-mono text-[12px]">
+                      <div className="flex items-center justify-between tabular-nums text-[12px]">
                         <span className="text-muted-foreground">Waktu Pengajuan:</span>
                         <span className="text-on-surface-variant">{applicant.createdAt}</span>
                       </div>
@@ -652,7 +645,7 @@ export default function AdminUsersPage() {
                       <div className="grid grid-cols-2 gap-2">
                         <div className="relative">
                           <select
-                            className="w-full h-11 px-3 pr-8 rounded-lg bg-surface-container font-label-md text-label-md text-on-surface appearance-none focus:outline-none focus:ring-2 focus:ring-primary transition-all border border-border"
+                            className="w-full h-11 px-3 pr-8 rounded-lg bg-surface-container font-label-md text-label-md text-on-surface appearance-none focus:outline-none focus:ring-2 focus:ring-primary transition-colors border border-border"
                             id={`role-select-${applicant.id}`}
                             aria-label="Peran"
                             value={applicantRoles[applicant.id] || "santri"}
@@ -675,7 +668,7 @@ export default function AdminUsersPage() {
                         </div>
                         <div className="relative">
                           <select
-                            className="w-full h-11 px-3 pr-8 rounded-lg bg-surface-container font-label-md text-label-md text-on-surface appearance-none focus:outline-none focus:ring-2 focus:ring-primary transition-all border border-border"
+                            className="w-full h-11 px-3 pr-8 rounded-lg bg-surface-container font-label-md text-label-md text-on-surface appearance-none focus:outline-none focus:ring-2 focus:ring-primary transition-colors border border-border"
                             id={`team-select-${applicant.id}`}
                             aria-label="Tim / Sentra"
                             value={applicantTeams[applicant.id] ?? defaultTeamId(applicant)}
@@ -703,7 +696,7 @@ export default function AdminUsersPage() {
                     {/* Decision Action Buttons */}
                     <div className="grid grid-cols-2 gap-2 pt-1">
                       <button
-                        className="h-11 rounded-lg bg-error-container text-on-error-container font-label-md text-label-md flex items-center justify-center gap-1.5 active:scale-95 transition-all"
+                        className="h-11 rounded-lg bg-error-container text-on-error-container font-label-md text-label-md flex items-center justify-center gap-1.5 active:scale-95 transition-colors"
                         onClick={() => openRejectDialog(applicant.id)}
                         type="button"
                         disabled={!!processingCards[applicant.id]}
@@ -712,7 +705,7 @@ export default function AdminUsersPage() {
                         Tolak
                       </button>
                       <button
-                        className="h-11 rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all disabled:opacity-60"
+                        className="h-11 rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-1.5 active:scale-95 transition-colors disabled:opacity-60"
                         onClick={() => handleApprove(applicant)}
                         type="button"
                         disabled={!!processingCards[applicant.id]}
@@ -765,7 +758,7 @@ export default function AdminUsersPage() {
                 search
               </span>
               <input
-                className="w-full h-11 pl-10 pr-4 rounded-xl bg-card font-body-sm text-body-sm text-on-surface placeholder:text-muted-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all border border-border"
+                className="w-full h-11 pl-10 pr-4 rounded-xl bg-card font-body-sm text-body-sm text-on-surface placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary transition-colors border border-border"
                 placeholder="Cari nama, email, atau peran..."
                 type="text"
                 value={searchQuery}
@@ -780,10 +773,10 @@ export default function AdminUsersPage() {
                   <button
                     key={chip}
                     onClick={() => setSelectedRoleFilter(label)}
-                    className={`px-3 py-1.5 rounded-full font-label-sm text-label-sm flex-shrink-0 transition-all ${
+                    className={`px-3 py-1.5 rounded-full font-label-sm text-label-sm flex-shrink-0 transition-colors ${
                       active
                         ? "bg-primary text-on-primary font-semibold"
-                        : "bg-card text-on-surface-variant shadow-sm border border-border hover:bg-muted"
+                        : "bg-card text-on-surface-variant border border-border hover:bg-muted"
                     }`}
                     type="button"
                   >
@@ -795,16 +788,16 @@ export default function AdminUsersPage() {
           </div>
 
           {/* Active User List */}
-          <div className="flex flex-col gap-2.5">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {isLoading ? (
-              <div className="p-8 text-center bg-card rounded-xl border border-border text-muted-foreground">
+              <div className="col-span-full p-8 text-center bg-card rounded-xl border border-border text-muted-foreground">
                 <span className="material-symbols-outlined text-[32px] animate-spin text-primary">
                   progress_activity
                 </span>
                 <p className="font-body-sm text-[13px] mt-2">Memuat daftar pengguna aktif...</p>
               </div>
             ) : filteredActiveUsers.length === 0 ? (
-              <div className="p-8 sm:p-10 text-center bg-card rounded-2xl border border-dashed border-border flex flex-col items-center justify-center space-y-3">
+              <div className="col-span-full p-8 sm:p-10 text-center bg-card rounded-2xl border border-dashed border-border flex flex-col items-center justify-center space-y-3">
                 <Illustration
                   src="/illustrations/undraw_team-permissions_1lrk.svg"
                   alt="Belum ada pengguna terdaftar"
@@ -824,7 +817,7 @@ export default function AdminUsersPage() {
               filteredActiveUsers.map((user) => (
                 <div
                   key={user.id}
-                  className="rounded-xl bg-card p-3.5 shadow-sm flex flex-col gap-2.5 border border-border"
+                  className="rounded-xl bg-card p-3.5 flex flex-col gap-2.5 border border-border"
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-2.5 min-w-0">
@@ -846,11 +839,11 @@ export default function AdminUsersPage() {
                             {user.role}
                           </span>
                           {user.memberType && user.memberType !== user.role && (
-                            <span className="px-2 py-0.2 rounded-md bg-surface-container-high text-on-surface-variant font-mono text-[11px]">
+                            <span className="px-2 py-0.2 rounded-md bg-surface-container-high text-on-surface-variant text-[11px]">
                               {user.memberType}
                             </span>
                           )}
-                          <span className="px-2 py-0.2 rounded-md bg-surface-container text-on-surface-variant font-mono text-[11px]">
+                          <span className="px-2 py-0.2 rounded-md bg-surface-container text-on-surface-variant text-[11px]">
                             {user.teamName}
                           </span>
                         </div>
@@ -869,7 +862,7 @@ export default function AdminUsersPage() {
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className="material-symbols-outlined text-[15px] text-muted-foreground">shield</span>
-                    <span className={`px-2 py-0.5 rounded-md font-mono text-[11px] font-semibold ${MFA_EVIDENCE_CLASS[user.mfaEvidence]}`}>
+                    <span className={`px-2 py-0.5 rounded-md text-[11px] font-semibold ${MFA_EVIDENCE_CLASS[user.mfaEvidence]}`}>
                       {MFA_EVIDENCE_LABEL[user.mfaEvidence]}
                     </span>
                   </div>
@@ -879,16 +872,16 @@ export default function AdminUsersPage() {
                         smartphone
                       </span>
                       <div className="flex flex-col">
-                        <span className="font-mono text-[12px] text-on-surface leading-tight font-medium">
+                        <span className="text-[12px] text-on-surface leading-tight font-medium">
                           {resetSessions[user.id] ? "0 Sesi & Perangkat (Telah Dicabut)" : user.deviceInfo}
                         </span>
                       </div>
                     </div>
                     {resetSessions[user.id] ? (
-                        <span className="text-[11px] font-mono text-success">Sesi &amp; Perangkat Dicabut</span>
+                        <span className="text-[11px] text-success">Sesi &amp; Perangkat Dicabut</span>
                     ) : canDecideIam ? (
                       <button
-                        className="px-2.5 py-1 rounded-md bg-card text-destructive font-label-sm text-label-sm active:scale-95 shadow-xs transition-all border border-border hover:bg-destructive/10"
+                        className="px-2.5 py-1 rounded-md bg-card text-destructive font-label-sm text-label-sm active:scale-95 transition-colors border border-border hover:bg-destructive/10"
                         onClick={() => handleResetSession(user.id)}
                         type="button"
                       >
@@ -940,7 +933,7 @@ export default function AdminUsersPage() {
             suspendedUsersList.map((user) => (
               <div
                 key={user.id}
-                className="rounded-xl bg-card p-4 shadow-sm border border-border flex items-center justify-between"
+                className="rounded-xl bg-card p-4 border border-border flex items-center justify-between"
               >
                 <div>
                   <h4 className="font-headline-sm text-[16px] text-on-surface font-semibold">
@@ -964,7 +957,7 @@ export default function AdminUsersPage() {
         {/* §3.1: minting an account and granting its first role is super_admin only. */}
         {canDecideIam && (
           <button
-            className="w-full h-12 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-2 shadow-md active:scale-98 transition-all hover:bg-primary-container"
+            className="w-full h-12 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-2 active:scale-98 transition-colors hover:bg-primary-container"
             type="button"
             onClick={() => setIsManualModalOpen(true)}
           >
@@ -976,7 +969,7 @@ export default function AdminUsersPage() {
         <div className="flex items-center justify-between gap-2">
           {canExportAccounts && (
             <button
-              className="flex-1 h-11 rounded-xl bg-card text-on-surface-variant font-label-sm text-label-sm shadow-sm flex items-center justify-center gap-1.5 active:bg-muted transition-all border border-border hover:bg-surface-container"
+              className="flex-1 h-11 rounded-xl bg-card text-on-surface-variant font-label-sm text-label-sm flex items-center justify-center gap-1.5 active:bg-muted transition-colors border border-border hover:bg-surface-container"
               type="button"
               onClick={exportUsers}
               disabled={isExportingUsers}
@@ -987,7 +980,7 @@ export default function AdminUsersPage() {
           )}
           <Link
             href="/admin/audit"
-            className="flex-1 h-11 rounded-xl bg-card text-on-surface-variant font-label-sm text-label-sm shadow-sm flex items-center justify-center gap-1.5 active:bg-muted transition-all border border-border hover:bg-surface-container"
+            className="flex-1 h-11 rounded-xl bg-card text-on-surface-variant font-label-sm text-label-sm flex items-center justify-center gap-1.5 active:bg-muted transition-colors border border-border hover:bg-surface-container"
           >
             <span className="material-symbols-outlined text-[18px]">history</span>
             Log Audit IAM
@@ -997,7 +990,7 @@ export default function AdminUsersPage() {
           <p className="text-center text-xs text-error" role="alert">{exportFeedback}</p>
         )}
 
-        <p className="text-center font-mono text-[11px] text-muted-foreground mt-1">
+        <p className="text-center text-[11px] text-muted-foreground mt-1">
           IDAROH IAM Module v2.0 • Sesuai standar ISO/IEC 27001 Access Control
         </p>
       </div>
@@ -1161,7 +1154,7 @@ export default function AdminUsersPage() {
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 h-11 rounded-xl bg-primary text-white font-label-md shadow-sm"
+                    className="flex-1 h-11 rounded-xl bg-primary text-white font-label-md"
                   >
                     Terbitkan Akun Aktif
                   </button>
@@ -1224,7 +1217,7 @@ export default function AdminUsersPage() {
                 type="button"
                 onClick={handleConfirmReject}
                 disabled={isRejecting || !rejectionReason.trim()}
-                className="flex-1 h-11 rounded-xl bg-destructive text-white font-label-md shadow-sm disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex-1 h-11 rounded-xl bg-destructive text-white font-label-md disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isRejecting && <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />}
                 {isRejecting ? "Memproses..." : "Konfirmasi Tolak"}
@@ -1377,7 +1370,7 @@ export default function AdminUsersPage() {
                 <button
                   type="submit"
                   disabled={isEditingUser}
-                  className="flex-1 h-11 rounded-xl bg-primary text-white font-label-md shadow-sm disabled:opacity-60"
+                  className="flex-1 h-11 rounded-xl bg-primary text-white font-label-md disabled:opacity-60"
                 >
                   {isEditingUser ? "Menyimpan..." : "Simpan Perubahan"}
                 </button>

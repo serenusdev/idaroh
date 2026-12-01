@@ -32,7 +32,7 @@ function Bar({ label, value, max, tone = "bg-primary" }: { label: string; value:
         <span className="font-mono font-semibold text-on-surface">{value}</span>
       </div>
       <div className="h-2 rounded-full bg-muted overflow-hidden" aria-label={`${label}: ${value}`}>
-        <div className={`h-full rounded-full ${tone} transition-all`} style={{ width: `${max ? Math.max(3, (value / max) * 100) : 0}%` }} />
+        <div className={`h-full rounded-full ${tone} transition-[width]`} style={{ width: `${max ? Math.max(3, (value / max) * 100) : 0}%` }} />
       </div>
     </div>
   );

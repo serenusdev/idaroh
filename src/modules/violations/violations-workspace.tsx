@@ -60,8 +60,8 @@ export default function ViolationsWorkspace({ students, violations }: { students
   }
 
   return (
-    <div className="space-y-6">
-      <form onSubmit={submit} className="grid gap-4 rounded-2xl border border-border bg-card p-5 md:grid-cols-2">
+    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)] lg:items-start">
+      <form onSubmit={submit} className="order-2 grid gap-4 rounded-2xl border border-border bg-card p-5 md:grid-cols-2 lg:col-start-2 lg:row-start-1 lg:order-none">
         <div className="md:col-span-2"><h2 className="text-lg font-semibold">Catat pelanggaran & pembinaan</h2><p className="text-sm text-muted-foreground">Pencatatan dibatasi ke assignment tim aktif; bukti disimpan privat di Google Drive.</p></div>
         <div className="md:col-span-2"><StudentCombobox students={students} value={studentId} onChange={setStudentId} /></div>
         <label className="text-sm">Jenis pelanggaran<input required minLength={2} maxLength={80} value={violationType} onChange={(event) => setViolationType(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
@@ -72,10 +72,10 @@ export default function ViolationsWorkspace({ students, violations }: { students
         {message && <p role="status" aria-live="polite" className="self-center text-sm text-muted-foreground">{message}</p>}
       </form>
 
-      <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
+      <section className="order-1 space-y-3 rounded-2xl border border-border bg-card p-5 lg:col-start-1 lg:row-start-1 lg:order-none">
         <div><h2 className="text-lg font-semibold">Kronologi & tindak lanjut</h2><p className="text-sm text-muted-foreground">Penutupan laporan harus dilakukan oleh petugas yang berbeda dari pelapor.</p></div>
         {violations.length ? violations.map((violation) => <article key={violation.id} className="space-y-3 rounded-xl border border-border p-4">
-          <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-semibold">{violation.students?.full_name ?? "Santri"} <span className="font-mono text-sm text-muted-foreground">· {violation.students?.nis ?? "—"}</span></p><p className="text-sm">{violation.violation_type} · tingkat {violation.severity} · {violation.severity_points} poin</p><p className="text-xs text-muted-foreground">{new Date(violation.occurred_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs">{displayStatus(violation.status)}</span></div>
+          <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-semibold">{violation.students?.full_name ?? "Santri"} <span className="tabular-nums text-sm text-muted-foreground">· {violation.students?.nis ?? "—"}</span></p><p className="text-sm">{violation.violation_type} · tingkat {violation.severity} · {violation.severity_points} poin</p><p className="text-xs text-muted-foreground">{new Date(violation.occurred_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs">{displayStatus(violation.status)}</span></div>
           <p className="whitespace-pre-wrap text-sm text-muted-foreground">{violation.description}</p>
           {violation.evidence_file_id && <a href={`/api/files/${violation.evidence_file_id}`} className="inline-flex rounded-lg border border-border px-3 py-2 text-sm">Lihat bukti privat</a>}
           {violation.follow_up && <p className="rounded-lg bg-muted/40 p-3 text-sm">Tindak lanjut: {violation.follow_up}</p>}
