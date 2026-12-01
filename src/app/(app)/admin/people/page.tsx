@@ -25,6 +25,7 @@ export default function AdminPeoplePage() {
   const [submitting, setSubmitting] = React.useState(false);
   const [memberForm, setMemberForm] = React.useState({ teamId: "", userId: "", teamRole: "member" as "member" | "coordinator" | "assistant" });
   const [reviewerForm, setReviewerForm] = React.useState({ revieweeId: "", reviewerId: "" });
+  const [peopleSearch, setPeopleSearch] = React.useState("");
 
   React.useEffect(() => {
     if (peopleQuery.data && teamsQuery.data) {
@@ -38,6 +39,16 @@ export default function AdminPeoplePage() {
   const reload = () => {
     void invalidateDirectory(queryClient, user);
   };
+  const visiblePeople = React.useMemo(() => {
+    const query = peopleSearch.trim().toLocaleLowerCase("id-ID");
+    if (!query) return people;
+    return people.filter((person) => [
+      person.name,
+      person.memberTypeLabel,
+      person.teamName,
+      person.primaryReviewerName,
+    ].some((value) => String(value ?? "").toLocaleLowerCase("id-ID").includes(query)));
+  }, [people, peopleSearch]);
 
   if (loading) return <div className="min-h-[360px] grid place-items-center"><LoadingSpinner size="lg" /></div>;
   // PPL-01: §3.7 grants yayasan team.member.manage / team.coordinator.set /
@@ -101,7 +112,18 @@ export default function AdminPeoplePage() {
         <section className="rounded-2xl border border-border bg-card p-5 space-y-4"><div><h2 className="font-semibold text-on-surface">Kelola keanggotaan tim</h2><p className="text-xs text-muted-foreground mt-1">Koordinator utama hanya dapat dikelola satu per tim melalui aturan atomik. Pengakhiran menyimpan riwayat.</p></div><form onSubmit={submitMember} className="space-y-3"><label className="block text-xs text-muted-foreground">Anggota<select value={memberForm.userId} onChange={(e) => setMemberForm({ ...memberForm, userId: e.target.value })} className="mt-1 w-full h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm">{people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label><label className="block text-xs text-muted-foreground">Tim<select value={memberForm.teamId} onChange={(e) => setMemberForm({ ...memberForm, teamId: e.target.value })} className="mt-1 w-full h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm">{teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}</select></label><label className="block text-xs text-muted-foreground">Peran tim<select value={memberForm.teamRole} onChange={(e) => setMemberForm({ ...memberForm, teamRole: e.target.value as typeof memberForm.teamRole })} className="mt-1 w-full h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm"><option value="member">Anggota</option><option value="assistant">Asisten</option><option value="coordinator">Koordinator</option></select></label><div className="flex flex-wrap gap-2"><button type="submit" disabled={submitting} className="h-10 px-4 rounded-lg bg-primary text-on-primary text-xs font-semibold disabled:opacity-50">Simpan keanggotaan</button><button type="button" onClick={removeMember} disabled={submitting} className="h-10 px-4 rounded-lg border border-border text-xs font-semibold text-error hover:bg-error-container/30 disabled:opacity-50">Akhiri keanggotaan</button></div></form></section>
         <section className="rounded-2xl border border-border bg-card p-5 space-y-4"><div><h2 className="font-semibold text-on-surface">Tetapkan reviewer utama</h2><p className="text-xs text-muted-foreground mt-1">Assignment baru menutup assignment aktif sebelumnya tanpa kehilangan riwayat.</p></div><form onSubmit={submitReviewer} className="space-y-3"><label className="block text-xs text-muted-foreground">Reviewee<select value={reviewerForm.revieweeId} onChange={(e) => setReviewerForm({ ...reviewerForm, revieweeId: e.target.value })} className="mt-1 w-full h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm">{people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label><label className="block text-xs text-muted-foreground">Reviewer<select value={reviewerForm.reviewerId} onChange={(e) => setReviewerForm({ ...reviewerForm, reviewerId: e.target.value })} className="mt-1 w-full h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm">{people.filter((person) => person.id !== reviewerForm.revieweeId).map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label><button type="submit" disabled={submitting} className="h-10 px-4 rounded-lg bg-primary text-on-primary text-xs font-semibold disabled:opacity-50">Tetapkan reviewer</button></form></section>
       </div>
-      <section className="order-1 min-w-0 overflow-hidden rounded-2xl border border-border bg-card lg:col-start-1"><div className="border-b border-border p-5"><h2 className="font-semibold text-on-surface">Daftar anggota aktif</h2><p className="mt-1 text-xs text-muted-foreground">{people.length} profil terbaca sesuai scope akun.</p></div><div className="divide-y divide-border">{people.slice(0, 20).map((person) => <div key={person.id} className="flex flex-col gap-2 px-5 py-3 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="text-sm font-medium text-on-surface">{person.name}</p><p className="text-xs text-muted-foreground">{person.memberTypeLabel} · {person.teamName || "Belum ditempatkan"} · Reviewer: {person.primaryReviewerName || "Belum ditetapkan"}</p></div><span className="shrink-0 rounded-full bg-surface-container px-2 py-1 text-[11px] text-muted-foreground">{person.dutyFlags.reportRequired ? "Wajib lapor" : "Tanpa laporan"}</span></div>)}</div></section>
+      <section className="order-1 min-w-0 overflow-hidden rounded-2xl border border-border bg-card lg:col-start-1">
+        <div className="flex flex-col gap-3 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div><h2 className="font-semibold text-on-surface">Daftar anggota aktif</h2><p className="mt-1 text-xs text-muted-foreground">{visiblePeople.length} dari {people.length} profil sesuai scope akun.</p></div>
+          <label className="w-full text-xs text-muted-foreground sm:max-w-xs">Cari anggota
+            <input type="search" value={peopleSearch} onChange={(event) => setPeopleSearch(event.target.value)} placeholder="Nama, tim, atau reviewer" className="mt-1 h-10 w-full rounded-lg border border-border bg-surface-container-low px-3 text-sm text-on-surface placeholder:text-muted-foreground" />
+          </label>
+        </div>
+        <div className="divide-y divide-border lg:max-h-[68vh] lg:overflow-y-auto">
+          {visiblePeople.map((person) => <div key={person.id} className="flex flex-col gap-2 px-5 py-3 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="text-sm font-medium text-on-surface">{person.name}</p><p className="text-xs text-muted-foreground">{person.memberTypeLabel} · {person.teamName || "Belum ditempatkan"} · Reviewer: {person.primaryReviewerName || "Belum ditetapkan"}</p></div><span className="shrink-0 rounded-full bg-surface-container px-2 py-1 text-[11px] text-muted-foreground">{person.dutyFlags.reportRequired ? "Wajib lapor" : "Tanpa laporan"}</span></div>)}
+          {visiblePeople.length === 0 && <p className="px-5 py-8 text-center text-sm text-muted-foreground" role="status">Tidak ada anggota yang cocok dengan pencarian.</p>}
+        </div>
+      </section>
     </div>
   );
 }

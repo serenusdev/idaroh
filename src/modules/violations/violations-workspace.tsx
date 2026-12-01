@@ -26,6 +26,7 @@ function displayStatus(status: ViolationListItem["status"]) {
 
 export default function ViolationsWorkspace({ students, violations }: { students: StudentOption[]; violations: ViolationListItem[] }) {
   const router = useRouter();
+  const [statusFilter, setStatusFilter] = React.useState<ViolationListItem["status"] | "all">("all");
   const [studentId, setStudentId] = React.useState("");
   const [violationType, setViolationType] = React.useState("");
   const [severity, setSeverity] = React.useState<ViolationListItem["severity"]>("ringan");
@@ -59,6 +60,15 @@ export default function ViolationsWorkspace({ students, violations }: { students
     if (result.success) router.refresh();
   }
 
+  const visibleViolations = statusFilter === "all" ? violations : violations.filter((item) => item.status === statusFilter);
+  const statusFilters: Array<{ value: typeof statusFilter; label: string }> = [
+    { value: "all", label: "Semua" },
+    { value: "reported", label: "Dilaporkan" },
+    { value: "under_review", label: "Dalam pembinaan" },
+    { value: "resolved", label: "Selesai" },
+    { value: "dismissed", label: "Ditutup" },
+  ];
+
   return (
     <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)] lg:items-start">
       <form onSubmit={submit} className="order-2 grid gap-4 rounded-2xl border border-border bg-card p-5 md:grid-cols-2 lg:col-start-2 lg:row-start-1 lg:order-none">
@@ -74,13 +84,19 @@ export default function ViolationsWorkspace({ students, violations }: { students
 
       <section className="order-1 space-y-3 rounded-2xl border border-border bg-card p-5 lg:col-start-1 lg:row-start-1 lg:order-none">
         <div><h2 className="text-lg font-semibold">Kronologi & tindak lanjut</h2><p className="text-sm text-muted-foreground">Penutupan laporan harus dilakukan oleh petugas yang berbeda dari pelapor.</p></div>
-        {violations.length ? violations.map((violation) => <article key={violation.id} className="space-y-3 rounded-xl border border-border p-4">
-          <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-semibold">{violation.students?.full_name ?? "Santri"} <span className="tabular-nums text-sm text-muted-foreground">· {violation.students?.nis ?? "—"}</span></p><p className="text-sm">{violation.violation_type} · tingkat {violation.severity} · {violation.severity_points} poin</p><p className="text-xs text-muted-foreground">{new Date(violation.occurred_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs">{displayStatus(violation.status)}</span></div>
+        <div role="tablist" aria-label="Filter status pelanggaran" className="flex gap-2 overflow-x-auto pb-1">
+          {statusFilters.map((filter) => {
+            const count = filter.value === "all" ? violations.length : violations.filter((item) => item.status === filter.value).length;
+            return <button key={filter.value} type="button" role="tab" aria-selected={statusFilter === filter.value} onClick={() => setStatusFilter(filter.value)} className={`min-h-10 shrink-0 rounded-full px-4 text-sm transition-colors ${statusFilter === filter.value ? "bg-primary text-primary-foreground" : "border border-border hover:bg-muted"}`}>{filter.label} <span className="ml-1 tabular-nums opacity-75">{count}</span></button>;
+          })}
+        </div>
+        {violations.length === 0 ? <p className="rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">Belum ada laporan pelanggaran dalam scope tim ini.</p> : visibleViolations.length ? visibleViolations.map((violation) => <article key={violation.id} className="space-y-3 rounded-xl border border-border p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-semibold">{violation.students?.full_name ?? "Santri"} <span className="tabular-nums text-sm text-muted-foreground">· {violation.students?.nis ?? "-"}</span></p><p className="text-sm">{violation.violation_type} · tingkat {violation.severity} · {violation.severity_points} poin</p><p className="text-xs text-muted-foreground">{new Date(violation.occurred_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs">{displayStatus(violation.status)}</span></div>
           <p className="whitespace-pre-wrap text-sm text-muted-foreground">{violation.description}</p>
           {violation.evidence_file_id && <a href={`/api/files/${violation.evidence_file_id}`} className="inline-flex rounded-lg border border-border px-3 py-2 text-sm">Lihat bukti privat</a>}
           {violation.follow_up && <p className="rounded-lg bg-muted/40 p-3 text-sm">Tindak lanjut: {violation.follow_up}</p>}
           {!['resolved', 'dismissed'].includes(violation.status) && <div className="flex flex-wrap gap-2"><input value={followUps[violation.id] ?? ""} onChange={(event) => setFollowUps({ ...followUps, [violation.id]: event.target.value })} placeholder="Catatan pembinaan / tindak lanjut" className="min-h-10 min-w-48 flex-1 rounded-lg border border-input bg-background px-3 text-sm" />{violation.status === "reported" && <button type="button" disabled={busy} onClick={() => void update(violation, "under_review")} className="rounded-lg border border-border px-3 py-2 text-sm">Mulai pembinaan</button>}{violation.status === "under_review" && <><button type="button" disabled={busy} onClick={() => void update(violation, "resolved")} className="rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">Selesaikan</button><button type="button" disabled={busy} onClick={() => void update(violation, "dismissed")} className="rounded-lg border border-border px-3 py-2 text-sm">Tutup</button></>}</div>}
-        </article>) : <p className="rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">Belum ada laporan pelanggaran dalam scope tim ini.</p>}
+        </article>) : <p className="rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">Tidak ada laporan pada status ini.</p>}
       </section>
     </div>
   );

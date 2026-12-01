@@ -25,6 +25,7 @@ const CARE_STATUS: Record<HealthLogListItem["care_status"], string> = {
 
 export default function HealthWorkspace({ students, logs }: { students: StudentOption[]; logs: HealthLogListItem[] }) {
   const router = useRouter();
+  const [careFilter, setCareFilter] = React.useState<HealthLogListItem["care_status"] | "all">("all");
   const [studentId, setStudentId] = React.useState("");
   const [symptoms, setSymptoms] = React.useState("");
   const [temperature, setTemperature] = React.useState("");
@@ -82,6 +83,14 @@ export default function HealthWorkspace({ students, logs }: { students: StudentO
   }
 
   const selectedTriage = triage;
+  const visibleLogs = careFilter === "all" ? logs : logs.filter((log) => log.care_status === careFilter);
+  const careFilters: Array<{ value: typeof careFilter; label: string }> = [
+    { value: "all", label: "Semua" },
+    { value: "recorded", label: "Dicatat" },
+    { value: "under_treatment", label: "Dalam perawatan" },
+    { value: "referred", label: "Dirujuk" },
+    { value: "recovered", label: "Pulih" },
+  ];
   return (
     <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)] lg:items-start">
       <form onSubmit={saveHealthLog} className="order-2 grid gap-4 rounded-2xl border border-border bg-card p-5 md:grid-cols-2 lg:col-start-2 lg:row-start-1 lg:order-none">
@@ -99,13 +108,19 @@ export default function HealthWorkspace({ students, logs }: { students: StudentO
       {selectedTriage && <section className={`order-3 space-y-3 rounded-xl border p-4 lg:col-start-2 lg:row-start-2 lg:order-none ${selectedTriage.red_flags.length || selectedTriage.urgency === "emergency" ? "border-error/50 bg-error/5" : "border-border bg-card"}`}>
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Saran awal (bukan diagnosis)</h2><span className="rounded-full bg-muted px-3 py-1 text-xs">Urgensi: {selectedTriage.urgency}</span></div>
         <p className="text-sm">{selectedTriage.summary}</p>
-        {!!selectedTriage.red_flags.length && <div className="rounded-lg border border-error/40 bg-error/5 p-3"><p className="font-semibold text-error">Tanda bahaya — segera rujuk ke tenaga kesehatan.</p><ul className="mt-1 list-disc pl-5 text-sm">{selectedTriage.red_flags.map((flag, index) => <li key={`${flag}-${index}`}>{flag}</li>)}</ul></div>}
+        {!!selectedTriage.red_flags.length && <div className="rounded-lg border border-error/40 bg-error/5 p-3"><p className="font-semibold text-error">Tanda bahaya. Segera rujuk ke tenaga kesehatan.</p><ul className="mt-1 list-disc pl-5 text-sm">{selectedTriage.red_flags.map((flag, index) => <li key={`${flag}-${index}`}>{flag}</li>)}</ul></div>}
         <div className="grid gap-3 md:grid-cols-2"><div><h3 className="text-sm font-medium">Pertolongan awal</h3><ul className="mt-1 list-disc pl-5 text-sm text-muted-foreground">{selectedTriage.first_aid.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul></div><div><h3 className="text-sm font-medium">Panduan OTC</h3><ul className="mt-1 list-disc pl-5 text-sm text-muted-foreground">{selectedTriage.otc_guidance.map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul></div></div>
         <p className="text-xs text-muted-foreground">{selectedTriage.disclaimer}</p>
       </section>}
 
       <section className={`order-1 space-y-3 rounded-2xl border border-border bg-card p-5 lg:col-start-1 lg:row-start-1 lg:order-none ${selectedTriage ? "lg:row-span-2" : ""}`}><div><h2 className="text-lg font-semibold">Riwayat kesehatan</h2><p className="text-sm text-muted-foreground">Catatan klinis dan bukti hanya ditampilkan dalam scope operasional yang diizinkan.</p></div>
-        {logs.length ? logs.map((log) => <article key={log.id} className="space-y-2 rounded-xl border border-border p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-semibold">{log.students?.full_name ?? "Santri"} · {log.students?.nis ?? "—"}</p><p className="text-xs text-muted-foreground">{new Date(log.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB · {log.temperature_c ? `${log.temperature_c}°C · ` : ""}{log.severity}</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs">{CARE_STATUS[log.care_status]}</span></div><p className="text-sm">{log.symptoms}</p>{log.evidence_file_id && <a href={`/api/files/${log.evidence_file_id}`} className="inline-flex rounded-lg border border-border px-3 py-2 text-sm">Buka bukti privat</a>}<label className="flex max-w-sm items-center gap-2 text-sm">Status<select value={log.care_status} onChange={(event) => void updateStatus(log, event.target.value as HealthLogListItem["care_status"])} className="h-9 flex-1 rounded-lg border border-input bg-background px-2"><option value="recorded">Dicatat</option><option value="under_treatment">Dalam perawatan</option><option value="referred">Dirujuk</option><option value="recovered">Pulih</option></select></label></article>) : <p className="rounded-lg bg-muted/40 p-4 text-sm text-muted-foreground">Belum ada catatan kesehatan dalam scope tim ini.</p>}
+        <div role="tablist" aria-label="Filter status perawatan" className="flex gap-2 overflow-x-auto pb-1">
+          {careFilters.map((filter) => {
+            const count = filter.value === "all" ? logs.length : logs.filter((log) => log.care_status === filter.value).length;
+            return <button key={filter.value} type="button" role="tab" aria-selected={careFilter === filter.value} onClick={() => setCareFilter(filter.value)} className={`min-h-10 shrink-0 rounded-full px-4 text-sm transition-colors ${careFilter === filter.value ? "bg-primary text-primary-foreground" : "border border-border hover:bg-muted"}`}>{filter.label} <span className="ml-1 tabular-nums opacity-75">{count}</span></button>;
+          })}
+        </div>
+        {logs.length === 0 ? <p className="rounded-lg bg-muted/40 p-4 text-sm text-muted-foreground">Belum ada catatan kesehatan dalam scope tim ini.</p> : visibleLogs.length ? visibleLogs.map((log) => <article key={log.id} className="space-y-2 rounded-xl border border-border p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-semibold">{log.students?.full_name ?? "Santri"} · {log.students?.nis ?? "-"}</p><p className="text-xs text-muted-foreground">{new Date(log.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB · {log.temperature_c ? `${log.temperature_c}°C · ` : ""}{log.severity}</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs">{CARE_STATUS[log.care_status]}</span></div><p className="text-sm">{log.symptoms}</p>{log.evidence_file_id && <a href={`/api/files/${log.evidence_file_id}`} className="inline-flex rounded-lg border border-border px-3 py-2 text-sm">Buka bukti privat</a>}<label className="flex max-w-sm items-center gap-2 text-sm">Status<select value={log.care_status} onChange={(event) => void updateStatus(log, event.target.value as HealthLogListItem["care_status"])} className="h-9 flex-1 rounded-lg border border-input bg-background px-2"><option value="recorded">Dicatat</option><option value="under_treatment">Dalam perawatan</option><option value="referred">Dirujuk</option><option value="recovered">Pulih</option></select></label></article>) : <p className="rounded-lg bg-muted/40 p-4 text-sm text-muted-foreground">Tidak ada catatan pada status perawatan ini.</p>}
       </section>
     </div>
   );
