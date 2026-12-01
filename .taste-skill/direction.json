@@ -1,0 +1,196 @@
+{
+ "version": 1,
+ "kind": "app",
+ "at": "2026-12-01T13:40:11.906Z",
+ "seed": 19709965,
+ "input": {
+  "kind": "smb-admin",
+  "brief": "IDAROH is a daily operations workspace for a pesantren team; dense approvals, student records, finance and guardian oversight need a clear emerald identity, layered slate canvas, raised white work panels, and mobile-first task completion",
+  "theme": null,
+  "screens": [
+   "overview",
+   "list",
+   "settings"
+  ],
+  "keep": [],
+  "style": "accent-ladder"
+ },
+ "style": {
+  "id": "accent-ladder",
+  "name": "Accent ladder",
+  "theme": "light",
+  "basis": "3 screens: a newsletter home, a network analytics overview, a cap-table company home",
+  "suits": [
+   "creator",
+   "smb-admin",
+   "community",
+   "analytics"
+  ],
+  "idea": "A decisive emerald action hue sits inside a cool slate workspace; quiet surface steps organize dense operational data, with elevation reserved for working panels and floating controls.",
+  "colourBudget": "Emerald is focused on actions and active states; slate neutrals carry the canvas and panels.",
+  "tokens": {
+   "ground": "#f8fafc",
+   "surface": "#ffffff",
+   "raised": "#f1f5f9",
+   "border": "#dbe3eb",
+   "rule": "#e8edf2",
+   "control": "#cbd5e1",
+   "text": "#0f172a",
+   "muted": "#526171",
+   "accent": "#065f46",
+   "accentSoft": "#ecfdf5",
+   "accentTrack": "#d1fae5",
+   "accentInk": "#064e3b",
+   "positive": "#067647",
+   "negative": "#b42318",
+   "warning": "#92400e",
+   "chart": [
+    "#047857",
+    "#64748b",
+    "#d97706"
+   ],
+   "pills": {
+    "positive": [
+     "#dcfce7",
+     "#166534"
+    ],
+    "negative": [
+     "#fef2f2",
+     "#991b1b"
+    ],
+    "warning": [
+     "#fffbeb",
+     "#92400e"
+    ],
+    "neutral": [
+     "#f1f5f9",
+     "#334155"
+    ],
+    "accent": [
+     "#ecfdf5",
+     "#065f46"
+    ]
+   },
+   "radius": {
+    "card": 16,
+    "control": 12
+   },
+   "font": {
+    "family": "Hanken Grotesk",
+    "second": "IBM Plex Mono",
+    "fallback": "system-ui, sans-serif",
+    "sizes": {
+     "title": 36,
+     "section": 20,
+     "kpi": 32,
+     "body": 16,
+     "small": 14
+    },
+    "weights": [
+     400,
+     500,
+     600,
+     700
+    ],
+    "note": "Hanken Grotesk carries interface text; IBM Plex Mono is reserved for codes and tabular values."
+   },
+   "density": "balanced",
+   "rowHeight": 48,
+   "sidebarWidth": 256,
+   "gap": 16,
+   "pad": 24,
+   "controlHeight": 44
+  },
+  "shell": "operations-frame",
+  "shellAlternatives": [
+   "ruled-t-frame"
+  ],
+  "signature": "The full hue goes only on small marks: the one filled-button style, the data series and the active nav icon. Its 50-200 tints carry every area: the active nav row (tint fill with the dark ink of the hue), the plan or trial card, badges and progress tracks. The primary action may instead be near-black, as on the study's newsletter home.",
+  "identity": [
+   "Emerald actions and active navigation stay distinct from a slate canvas and neutral raised work surfaces.",
+   "Operational screens use a compact KPI summary, a data-first working area, and a contextual inspection rail rather than repeated equal cards.",
+   "The Hanken Grotesk font already bundled by IDAROH is the interface face; tabular figures and IBM Plex Mono are limited to real identifiers and numeric data."
+  ],
+  "avoid": [
+   "heavy shadows on every card or nested panels",
+   "invented KPI values or decorative chart series",
+   "tinted icon boxes that add no information",
+   "violet, indigo, or gradients",
+   "monospace text used as decoration"
+  ],
+  "notes": "This direction follows the explicit Emerald/Slate Operations Workspace brief; the app uses surface contrast first and only subtle elevation where a panel or control floats."
+ },
+ "shell": {
+  "id": "ruled-t-frame",
+  "name": "Ruled T-frame",
+  "basis": "4 of 23 screens (3 dark, 1 light)",
+  "suits": [
+   "community",
+   "creator",
+   "smb-admin"
+  ],
+  "numbers": {
+   "sidebarWidth": "210-240",
+   "topBar": "64px with a 1px bottom rule",
+   "rules": "1px; #1a1a1a on #000, #f2f2f2 on white",
+   "navPitch": "34 (dark) or 40 (light)",
+   "switcher": "at the top bar's right end, behind a full-height 1px divider",
+   "contentGutter": "29px from the sidebar rule and the window edge"
+  },
+  "blueprint": "A 210-240px sidebar and a 64px top bar share one ground, divided only by 1px rules. The workspace or community switcher sits at the right end of the top bar behind a full-height divider; the sidebar holds the wordmark and the nav on a 34px pitch with sentence-case group labels. On dark, the active item is its label going from #bbb to #fff. The top bar must carry something real (search, the back link and object name, the switcher): two studied screens left about 1070px of it blank and were flagged.",
+  "phone": "The top bar stays at 48-56px with the switcher reduced to its mark; the sidebar becomes a full-screen menu sheet or a bottom bar of four or five destinations."
+ },
+ "screens": [
+  {
+   "name": "overview",
+   "pattern": {
+    "id": "kpi-strip-chart-rail",
+    "name": "KPI strip, main chart and a side rail",
+    "screen": "overview",
+    "kinds": [
+     "creator",
+     "smb-admin",
+     "community",
+     "analytics"
+    ],
+    "basis": "a newsletter home; a community overview",
+    "blueprint": "Title row: a 24px noun or the product's name at 600-700, an optional 14-16px grey line under it, and the one primary action on the right, bottom-aligned with that line. 16-24px below, the scope row: section tabs and the date range in one row of 32-36px controls, or a 48px segmented track with the range select inside its right end. Then a grid of 1fr and a fixed 384px rail with a 24px gap. Main column: one KPI container split by 1px dividers into 3-5 equal cells (14px grey label, 24px value at 400-600, a 12px caption naming the baseline and window), then the main chart card, which is the largest thing on the screen, then the next card, all 16px apart. Rail: 16px headings outside their cards, 8px above each and 16px after the previous card; a recent-items list of 3-5 rows on a 45px pitch with 1px rules, closed by a 30px outlined 'View all' button instead of pagination. The rail starts level with the first card, not with the title.",
+    "phone": "The rail moves below the main column; the KPI container becomes a 2-column grid; tabs scroll inside their own row."
+   }
+  },
+  {
+   "name": "list",
+   "pattern": {
+    "id": "table-filter-bar",
+    "name": "Table with tabs and a filter bar",
+    "screen": "list",
+    "kinds": [
+     "community",
+     "devtools",
+     "commerce",
+     "support",
+     "smb-admin"
+    ],
+    "basis": "an events back office, a tracks studio, a sessions overview",
+    "blueprint": "Title row: an 18-24px title on the left, at most an outlined secondary and the one primary (36px) on the right. Underline tabs for the list's states on a full-width 1px rule with a 2px indicator as wide as the label; 22-32px below, the toolbar: a search of about 252-316 x 32-36 on the left, the count ('7 events') and the sort on the right. The table sits on the panel or page ground with no card around it: a header of 12-13px grey sentence-case labels with no fill and no rule, rows on a 48-56px pitch for one line or 72-92px with a thumbnail (media height plus 24-32px), 1px rules 3-7% darker than the ground or no rules at all, the identity column given the most width, numbers right-aligned in tabular figures with the unit muted ('5 /10'), one status mark per row and one kebab at the far right. Drop a column that is empty in every row (a blank co-host column left a 300px dead band). On an overview, cap the rows and link to the full list; on the full list, state the total and load more at the end.",
+    "phone": "Rows become two-line items: identity and the key number on line 1, the secondary fields in 13px grey on line 2, the kebab at the right. Tabs scroll in their own row; the search becomes a full-width field."
+   }
+  },
+  {
+   "name": "settings",
+   "pattern": {
+    "id": "settings-with-usage",
+    "name": "Settings with usage on top",
+    "screen": "settings",
+    "kinds": [
+     "devtools",
+     "smb-admin",
+     "support"
+    ],
+    "basis": "one settings page",
+    "blueprint": "Use this only when usage is the question of the view (a plan, billing or quota view), and show only numbers no section below repeats, at a size below the h1. When a settings screen also reports usage, put 3-4 usage numbers in one row on top (a 14px grey label, a 30px regular value, a 12px change pinned to the card bottom with its window in words, a grey dash where there is no comparison) and link out to the analytics screen ('View more') instead of drawing a chart. Below, the two-column settings rows. One dark primary per screen. Keep upsell to one surface: the studied settings page carried three nags (a top banner, a setup button and a gated strip) and was flagged for it.",
+    "phone": "The usage row becomes a 2-column grid of label-value pairs; settings rows stack."
+   }
+  }
+ ]
+}

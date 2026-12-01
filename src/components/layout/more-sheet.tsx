@@ -90,7 +90,7 @@ export function MoreSheet({ isOpen, onClose, user, modules }: MoreSheetProps) {
     return (
       <div className="fixed inset-0 z-50 md:hidden flex flex-col justify-end">
         <div className="fixed inset-0 bg-black/40" onClick={onClose} />
-        <div ref={panelRef} role="dialog" aria-modal="true" aria-label="Menu wali" tabIndex={-1} className="relative z-10 rounded-t-2xl border-t border-border bg-card p-5 pb-safe">
+        <div ref={panelRef} role="dialog" aria-modal="true" aria-label="Menu wali" tabIndex={-1} className="relative z-10 rounded-t-xl border-t border-border bg-card p-5 pb-safe shadow-floating">
           <div className="flex items-center justify-between border-b border-border pb-4">
             <div className="flex items-center gap-3"><Avatar src={user.avatar_url} alt={user.full_name} fallback={user.full_name} size="lg" /><div><h2 className="font-semibold">{user.full_name}</h2><p className="text-xs text-muted-foreground">Wali Santri</p></div></div>
             <button type="button" onClick={onClose} aria-label="Tutup menu" className="h-9 w-9 rounded-md hover:bg-muted"><span className="material-symbols-outlined">close</span></button>
@@ -117,7 +117,7 @@ export function MoreSheet({ isOpen, onClose, user, modules }: MoreSheetProps) {
         aria-modal="true"
         aria-label="Menu lainnya"
         tabIndex={-1}
-        className="relative z-10 w-full bg-card rounded-t-2xl shadow-xl border-t border-border p-5 pb-safe max-h-[85vh] overflow-y-auto animate-in slide-in-from-bottom duration-200 focus:outline-none"
+        className="relative z-10 w-full bg-card rounded-t-xl shadow-floating border-t border-border p-5 pb-safe max-h-[85vh] overflow-y-auto animate-in slide-in-from-bottom duration-200 focus:outline-none"
       >
         <div className="w-12 h-1.5 bg-muted rounded-full mx-auto mb-4" />
 
@@ -148,7 +148,7 @@ export function MoreSheet({ isOpen, onClose, user, modules }: MoreSheetProps) {
 
         {/* Modules Section */}
         <div className="py-4 space-y-1">
-          <p className="font-label-sm text-[11px] uppercase tracking-wider text-muted-foreground px-3 mb-2">
+          <p className="font-label-md text-sm text-muted-foreground px-3 mb-2">
             Modul Operasional
           </p>
 

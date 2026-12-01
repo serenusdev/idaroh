@@ -128,7 +128,7 @@ export function MobileNav({ user }: MobileNavProps) {
     <>
       <nav
         aria-label="Navigasi Utama Mobile"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 pb-safe bg-background border-t border-border/50"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 pb-safe bg-card border-t border-border/70"
       >
         <div className="flex items-center justify-around h-16 px-1 max-w-lg mx-auto">
           {navItems.map((item) => {

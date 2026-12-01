@@ -119,7 +119,7 @@ export function ConfirmDialog({
             onClick={onConfirm}
             disabled={isLoading}
             className={cn(
-              "flex-1 h-11 rounded-xl font-label-md text-sm font-semibold flex items-center justify-center gap-1.5 transition-all disabled:opacity-50",
+              "flex-1 h-11 rounded-xl font-label-md text-sm font-semibold flex items-center justify-center gap-1.5 transition-colors disabled:opacity-50",
               confirmBtnClass
             )}
           >

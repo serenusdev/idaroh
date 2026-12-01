@@ -10,15 +10,15 @@ const badgeVariants = cva(
         default:
           "bg-secondary-container text-on-secondary-container",
         tepat_waktu:
-          "bg-[#eaf7f0] text-success border border-success/20",
+          "bg-success/10 text-success",
         toleransi:
-          "bg-[#fdf7e7] text-[#9b6c00] border border-warning/30",
+          "bg-warning/10 text-warning",
         terlambat:
-          "bg-[#fdedee] text-destructive border border-destructive/20",
+          "bg-destructive/10 text-destructive",
         menunggu:
-          "bg-surface-container-high text-tertiary",
+          "bg-warning/10 text-warning",
         disetujui:
-          "bg-surface-container-low text-success border border-success/20",
+          "bg-success/10 text-success",
         perlu_tindakan:
           "bg-error-container text-on-error-container",
         outline:

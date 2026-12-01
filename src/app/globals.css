@@ -59,51 +59,147 @@
   :root {
     --font-hanken-grotesk: "Hanken Grotesk";
     --font-ibm-plex-mono: "IBM Plex Mono";
-    --background: #f3ebdd;
-    --foreground: #12382c;
-    --card: #fffdf8;
-    --card-foreground: #12382c;
-    --muted: #e6e0d4;
-    --muted-foreground: #52615a;
-    --primary: #185c45;
-    --primary-foreground: #fffdf8;
-    --secondary: #3d6b58;
-    --secondary-foreground: #fffdf8;
-    --accent: #ede5ff;
-    --accent-foreground: #5b21b6;
-    --electric: #7c3aed; /* taste-skill-ignore: existing brand token */
-    --border: rgba(18, 56, 44, 0.14);
-    --input: rgba(18, 56, 44, 0.28);
-    --ring: #7c3aed; /* taste-skill-ignore: existing brand token */
-    --destructive: #b42f3a;
-    --destructive-foreground: #ffffff;
-    --success: #1e7a4c;
-    --warning: #f0b94a;
+    --background: 210 40% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 39%;
+    --primary: 160 84% 24%;
+    --primary-foreground: 0 0% 100%;
+    --primary-container: 152 81% 94%;
+    --on-primary-container: 158 84% 20%;
+    --primary-fixed: 152 81% 86%;
+    --primary-fixed-dim: 152 55% 75%;
+    --on-primary-fixed: 158 84% 15%;
+    --on-primary-fixed-variant: 158 75% 24%;
+    --inverse-primary: 152 55% 67%;
+    --secondary: 215 25% 27%;
+    --secondary-foreground: 0 0% 100%;
+    --secondary-container: 210 40% 96%;
+    --on-secondary-container: 215 25% 27%;
+    --secondary-fixed: 210 40% 96%;
+    --secondary-fixed-dim: 214 32% 88%;
+    --on-secondary-fixed: 222 47% 11%;
+    --on-secondary-fixed-variant: 215 25% 27%;
+    --tertiary: 32 91% 35%;
+    --tertiary-foreground: 0 0% 100%;
+    --tertiary-container: 38 92% 91%;
+    --on-tertiary-container: 32 90% 23%;
+    --tertiary-fixed: 38 92% 88%;
+    --tertiary-fixed-dim: 38 70% 76%;
+    --on-tertiary-fixed: 32 90% 14%;
+    --on-tertiary-fixed-variant: 32 80% 25%;
+    --surface: 0 0% 100%;
+    --surface-dim: 214 32% 91%;
+    --surface-bright: 0 0% 100%;
+    --surface-container-lowest: 0 0% 100%;
+    --surface-container-low: 210 40% 98%;
+    --surface-container: 210 40% 96%;
+    --surface-container-high: 214 32% 91%;
+    --surface-container-highest: 214 24% 87%;
+    --surface-variant: 214 24% 91%;
+    --surface-tint: 160 84% 24%;
+    --on-surface: 222 47% 11%;
+    --on-surface-variant: 215 16% 37%;
+    --inverse-surface: 222 47% 11%;
+    --inverse-on-surface: 210 40% 98%;
+    --on-background: 222 47% 11%;
+    --accent: 152 81% 94%;
+    --accent-foreground: 158 84% 20%;
+    --electric: 152 81% 94%;
+    --electric-foreground: 158 84% 20%;
+    --electric-container: 152 81% 94%;
+    --electric-on-container: 158 84% 20%;
+    --border: 214 32% 91%;
+    --input: 214 20% 80%;
+    --outline: 215 16% 47%;
+    --outline-variant: 214 20% 82%;
+    --ring: 160 84% 24%;
+    --error: 0 72% 45%;
+    --error-foreground: 0 0% 100%;
+    --error-container: 0 100% 97%;
+    --on-error-container: 0 70% 33%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 152 82% 25%;
+    --success-foreground: 0 0% 100%;
+    --warning: 32 91% 35%;
+    --warning-foreground: 0 0% 100%;
+    --shadow-panel: 0 1px 3px rgb(15 23 42 / 0.06);
+    --shadow-floating: 0 18px 48px -20px rgb(15 23 42 / 0.24);
   }
 
   .dark {
-    /* The dark theme stays within the same Forest Green / Sand / Electric
-       Purple system; it does not introduce a separate deep-green brand color. */
-    --background: #185c45;
-    --foreground: #fffdf8;
-    --card: #2d7357;
-    --card-foreground: #fffdf8;
-    --muted: #3d6b58;
-    --muted-foreground: #e4dacc;
-    --primary: #f3ebdd;
-    --primary-foreground: #185c45;
-    --secondary: #e4dacc;
-    --secondary-foreground: #185c45;
-    --accent: #ede5ff;
-    --accent-foreground: #5b21b6;
-    --electric: #c4b5fd;
-    --border: rgba(255, 253, 248, 0.2);
-    --input: rgba(255, 253, 248, 0.32);
-    --ring: #c4b5fd;
-    --destructive: #ffb3b8;
-    --destructive-foreground: #5c0b12;
-    --success: #9bd8b5;
-    --warning: #fbe6a9;
+    --background: 222 47% 11%;
+    --foreground: 210 40% 96%;
+    --card: 217 33% 17%;
+    --card-foreground: 210 40% 96%;
+    --muted: 215 28% 17%;
+    --muted-foreground: 215 20% 68%;
+    --primary: 158 64% 52%;
+    --primary-foreground: 164 86% 10%;
+    --primary-container: 162 75% 19%;
+    --on-primary-container: 152 81% 86%;
+    --primary-fixed: 152 81% 86%;
+    --primary-fixed-dim: 152 55% 75%;
+    --on-primary-fixed: 158 84% 15%;
+    --on-primary-fixed-variant: 158 75% 24%;
+    --inverse-primary: 160 84% 24%;
+    --secondary: 215 20% 70%;
+    --secondary-foreground: 222 47% 11%;
+    --secondary-container: 215 28% 24%;
+    --on-secondary-container: 210 40% 96%;
+    --secondary-fixed: 210 40% 96%;
+    --secondary-fixed-dim: 214 32% 88%;
+    --on-secondary-fixed: 222 47% 11%;
+    --on-secondary-fixed-variant: 215 25% 27%;
+    --tertiary: 38 92% 65%;
+    --tertiary-foreground: 32 90% 10%;
+    --tertiary-container: 32 70% 22%;
+    --on-tertiary-container: 38 92% 88%;
+    --tertiary-fixed: 38 92% 88%;
+    --tertiary-fixed-dim: 38 70% 76%;
+    --on-tertiary-fixed: 32 90% 14%;
+    --on-tertiary-fixed-variant: 32 80% 25%;
+    --surface: 217 33% 17%;
+    --surface-dim: 222 47% 11%;
+    --surface-bright: 215 28% 24%;
+    --surface-container-lowest: 222 47% 9%;
+    --surface-container-low: 217 33% 17%;
+    --surface-container: 215 28% 19%;
+    --surface-container-high: 215 28% 24%;
+    --surface-container-highest: 215 24% 30%;
+    --surface-variant: 215 28% 24%;
+    --surface-tint: 158 64% 52%;
+    --on-surface: 210 40% 96%;
+    --on-surface-variant: 215 20% 75%;
+    --inverse-surface: 210 40% 96%;
+    --inverse-on-surface: 222 47% 11%;
+    --on-background: 210 40% 96%;
+    --accent: 162 75% 19%;
+    --accent-foreground: 152 81% 86%;
+    --electric: 162 75% 19%;
+    --electric-foreground: 152 81% 86%;
+    --electric-container: 162 75% 19%;
+    --electric-on-container: 152 81% 86%;
+    --border: 215 28% 25%;
+    --input: 215 20% 35%;
+    --outline: 215 20% 60%;
+    --outline-variant: 215 20% 38%;
+    --ring: 158 64% 52%;
+    --error: 0 78% 69%;
+    --error-foreground: 0 70% 12%;
+    --error-container: 0 55% 20%;
+    --on-error-container: 0 78% 88%;
+    --destructive: 0 78% 69%;
+    --destructive-foreground: 0 70% 12%;
+    --success: 152 64% 52%;
+    --success-foreground: 164 86% 10%;
+    --warning: 38 92% 65%;
+    --warning-foreground: 32 90% 10%;
+    --shadow-panel: 0 1px 3px rgb(0 0 0 / 0.06);
+    --shadow-floating: 0 18px 48px -20px rgb(0 0 0 / 0.64);
   }
 
   html,
@@ -111,8 +207,8 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    background-color: var(--background);
-    color: var(--foreground);
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
     font-family: var(--font-hanken-grotesk), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
 
@@ -120,12 +216,12 @@
     overscroll-behavior-y: contain;
     -webkit-tap-highlight-color: transparent;
     min-height: 100dvh;
-    caret-color: var(--primary);
+    caret-color: hsl(var(--primary));
   }
 
   ::selection {
-    background-color: var(--primary);
-    color: var(--primary-foreground);
+    background-color: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
   }
 
   /* Keep icon defaults below utility sizes and inline FILL variants. */
@@ -157,7 +253,7 @@
 
 .app-workspace {
   min-width: 0;
-  accent-color: var(--primary);
+  accent-color: hsl(var(--primary));
 }
 
 .app-workspace :where([role="tablist"]) {
@@ -178,7 +274,7 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(18, 56, 44, 0.2);
+  background: hsl(var(--foreground) / 0.2);
   border-radius: 9999px;
 }
 

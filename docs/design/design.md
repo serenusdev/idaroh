@@ -26,13 +26,13 @@ Mobile is the primary experience, not a reduced desktop layout. Many users will 
 - **Approachable:** friendly rounded surfaces without looking childish or overly playful.
 - **Efficient:** common actions should take as few steps as reasonably possible.
 
-### Visual direction: Forest Green, Sand Beige, and Electric Purple
+### Visual direction: Pearl, Emerald, and Slate
 
-Use **Sand Beige** as the calm foundation, **Forest Green** for structure and primary actions, and **Electric Purple** as a restrained 10% accent for focus, highlights, and selected states. Warm white is used only as a readable content surface—not as a fourth brand color.
+Use a cool pearl canvas, clean white work surfaces, and slate text and borders. Emerald is the primary action and active-state color; muted emerald tints may group selected or successful states. Amber and red are reserved for warnings and destructive/error states.
 
-Borrow only selected qualities from **Aurora Glass**: subtle color atmosphere, gentle surface layering, and soft transitions. Do not apply heavy glassmorphism throughout the product. Operational screens must remain crisp, readable, fast, and accessible.
+Create hierarchy with surface steps, spacing, crisp typography, and compact data layouts. Use a restrained panel shadow only where elevation clarifies a working surface; reserve stronger elevation for menus, dialogs, and sheets. Avoid gradients, glass effects, ornamental icon tiles, and repeated generic card grids.
 
-The result should feel like a well-designed campus operations system—not a healthcare portal and not a wellness app.
+The result should feel like a precise SaaS operations workspace for a pesantren—not a marketing site, healthcare portal, or wellness app.
 
 ## 2. Responsive strategy
 
@@ -90,7 +90,7 @@ Suggested starting structure (final visibility depends on role and usage):
 
 Rules:
 - Use an icon plus a short text label. Never rely on icons alone for primary navigation.
-- Make the active destination visually clear using the primary Forest Green treatment.
+- Make the active destination visually clear using the primary Emerald treatment.
 - Keep the bar compact and safe-area aware.
 - Do not put every module in the bottom bar.
 - Provide a visible route to profile, help, notifications, and other modules.
@@ -117,55 +117,55 @@ Use semantic tokens. Components must not hardcode unrelated hex values. The ligh
 
 | Token | Value | Purpose |
 |---|---|---|
-| `background` | `#f3ebdd` | Main Sand Beige page canvas |
-| `foreground` | `#12382c` | Forest Green text |
-| `card` | `#fffdf8` | Warm white cards, sheets, menus |
-| `card-foreground` | `#12382c` | Text on cards |
-| `muted` | `#e6e0d4` | Quiet Sand Beige surfaces |
-| `muted-foreground` | `#52615a` | Secondary text |
-| `primary` | `#185c45` | Forest Green actions and navigation |
-| `primary-foreground` | `#fffdf8` | Text/icons on primary |
-| `secondary` | `#3d6b58` | Forest Green secondary surfaces |
-| `secondary-foreground` | `#fffdf8` | Text on secondary |
-| `accent` | `#ede5ff` | Electric Purple tint for highlights |
-| `accent-foreground` | `#5b21b6` | Text on purple accent |
-| `border` | `rgba(18,56,44,0.14)` | Dividers and outlines |
-| `input` | `rgba(18,56,44,0.28)` | Input borders |
-| `ring` | `#7c3aed` | Electric Purple focus indicator |
-| `destructive` | `#b42f3a` | Destructive actions and blocking errors |
-| `success` | `#1e7a4c` | Successful or approved state |
-| `warning` | `#f0b94a` | Caution, pending attention, deadline reminders |
+| `background` | `#f8fafc` | Cool pearl workspace canvas |
+| `foreground` | `#0f172a` | Primary slate text |
+| `card` | `#ffffff` | Clean work surfaces, sheets, and menus |
+| `card-foreground` | `#0f172a` | Text on work surfaces |
+| `muted` | `#f1f5f9` | Quiet raised surface |
+| `muted-foreground` | `#526171` | Secondary text with readable contrast |
+| `primary` | `#065f46` | Emerald actions and active navigation |
+| `primary-foreground` | `#ffffff` | Text/icons on primary |
+| `secondary` | `#334155` | Slate secondary controls |
+| `secondary-foreground` | `#ffffff` | Text on secondary |
+| `accent` | `#dcfce7` | Soft emerald tint for selected states |
+| `accent-foreground` | `#065f46` | Text on accent |
+| `border` | `#dbe3eb` | Quiet panel boundaries |
+| `input` | `#aebccc` | Form-control borders |
+| `ring` | `#047857` | Emerald keyboard-focus indicator |
+| `destructive` | `#b42318` | Destructive actions and blocking errors |
+| `success` | `#067647` | Successful or approved state |
+| `warning` | `#92400e` | Caution and pending attention |
 
 ### Dark theme
 
 | Token | Value |
 |---|---|
-| `background` | `#185c45` |
-| `foreground` | `#fffdf8` |
-| `card` | `#2d7357` |
-| `card-foreground` | `#fffdf8` |
-| `muted` | `#3d6b58` |
-| `muted-foreground` | `#e4dacc` |
-| `primary` | `#f3ebdd` |
-| `primary-foreground` | `#185c45` |
-| `secondary` | `#e4dacc` |
-| `secondary-foreground` | `#185c45` |
-| `accent` | `#ede5ff` |
-| `accent-foreground` | `#5b21b6` |
-| `border` | `rgba(255,253,248,0.20)` |
-| `input` | `rgba(255,253,248,0.32)` |
-| `ring` | `#c4b5fd` |
-| `destructive` | `#ffb3b8` |
-| `destructive-foreground` | `#5c0b12` |
-| `success` | `#9bd8b5` |
-| `success-foreground` | `#185c45` |
-| `warning` | `#fbe6a9` |
-| `warning-foreground` | `#3d2a00` |
+| `background` | `#0f172a` |
+| `foreground` | `#f1f5f9` |
+| `card` | `#1e293b` |
+| `card-foreground` | `#f1f5f9` |
+| `muted` | `#1e293b` |
+| `muted-foreground` | `#a3b1c2` |
+| `primary` | `#34d399` |
+| `primary-foreground` | `#052e25` |
+| `secondary` | `#aab6c6` |
+| `secondary-foreground` | `#0f172a` |
+| `accent` | `#064e3b` |
+| `accent-foreground` | `#d1fae5` |
+| `border` | `#334155` |
+| `input` | `#475569` |
+| `ring` | `#34d399` |
+| `destructive` | `#fb7185` |
+| `destructive-foreground` | `#450a0a` |
+| `success` | `#34d399` |
+| `success-foreground` | `#052e25` |
+| `warning` | `#fbbf24` |
+| `warning-foreground` | `#451a03` |
 
 ### Color usage rules
 
-- Forest Green is the primary action color. Use it deliberately, not as decoration on every element.
-- Keep the visual ratio near 60% Sand Beige/warm neutral surfaces, 30% Forest Green structure, and 10% Electric Purple accents.
+- Emerald is the primary action color. Use it deliberately, not as decoration on every element.
+- Let slate and white surfaces carry most of the screen; reserve strong emerald for actions and active states.
 - Keep one visually dominant primary action per screen or section. Other actions should be secondary, outline, or ghost.
 - Status colors must always be paired with a readable text label and, where useful, an icon.
 - Never communicate attendance or report status by color alone.
@@ -174,13 +174,13 @@ Use semantic tokens. Components must not hardcode unrelated hex values. The ligh
 - Use charts with distinct colors and labels; do not rely on red/green distinctions alone.
 - Do not use pure black as the default text color.
 
-### Optional atmosphere
+### Surface hierarchy
 
-A very subtle peach, lilac, or mint tint may be used in a nonessential page background or empty state. Keep it low contrast and behind content. Never put gradients behind dense tables, forms, or critical status information. Avoid large animated background blobs on frequently used operational pages.
+Use the canvas for page-level context, white panels for active work, and a quiet slate tint for grouped or raised information. Do not nest cards without a clear hierarchy. Use elevation only for floating panels, dialogs, and sheets; dense content should remain crisp and border-led.
 
 ## 5. Typography
 
-Use **Hanken Grotesk** for interface and headings, with **IBM Plex Mono** for IDs, timestamps, and technical values.
+Use **Hanken Grotesk** for interface and headings, with **IBM Plex Mono** only for codes, IDs, timestamps, and technical values.
 
 | Role | Font | Size | Weight | Line height |
 |---|---|---:|---:|---:|
@@ -536,34 +536,33 @@ The following is the canonical starting token set for the project. Extend it onl
   --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  --background: #f3ebdd;
-  --foreground: #12382c;
-  --card: #fffdf8;
-  --card-foreground: #12382c;
-  --muted: #e6e0d4;
-  --muted-foreground: #52615a;
-  --primary: #185c45;
-  --primary-foreground: #fffdf8;
-  --secondary: #3d6b58;
-  --secondary-foreground: #fffdf8;
-  --accent: #ede5ff;
-  --accent-foreground: #5b21b6;
-  --electric: #7c3aed;
-  --border: rgba(18, 56, 44, 0.14);
-  --input: rgba(18, 56, 44, 0.28);
-  --ring: #7c3aed;
-  --destructive: #b42f3a;
-  --destructive-foreground: #ffffff;
-  --success: #1e7a4c;
-  --success-foreground: #ffffff;
-  --warning: #f0b94a;
-  --warning-foreground: #2d2105;
+  --background: 210 40% 98%;
+  --foreground: 222 47% 11%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 16% 39%;
+  --primary: 160 84% 24%;
+  --primary-foreground: 0 0% 100%;
+  --secondary: 215 25% 27%;
+  --secondary-foreground: 0 0% 100%;
+  --accent: 152 81% 94%;
+  --accent-foreground: 158 84% 20%;
+  --border: 214 32% 91%;
+  --input: 214 20% 80%;
+  --ring: 160 84% 24%;
+  --destructive: 0 72% 45%;
+  --destructive-foreground: 0 0% 100%;
+  --success: 152 82% 25%;
+  --success-foreground: 0 0% 100%;
+  --warning: 32 91% 35%;
+  --warning-foreground: 0 0% 100%;
 
-  --chart-1: #185c45;
-  --chart-2: #7c3aed;
-  --chart-3: #e0a23c;
-  --chart-4: #b7791f;
-  --chart-5: #c96f6f;
+  --chart-1: #047857;
+  --chart-2: #64748b;
+  --chart-3: #d97706;
+  --chart-4: #2563eb;
+  --chart-5: #b42318;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -578,15 +577,12 @@ The following is the canonical starting token set for the project. Extend it onl
 
   --radius-sm: 8px;
   --radius-md: 12px;
-  --radius-lg: 14px;
-  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
   --radius-full: 9999px;
 
-  --shadow-sm: 0 1px 2px rgba(19, 38, 44, 0.05);
-  --shadow-md: 0 6px 20px -8px rgba(11, 110, 106, 0.2),
-               0 1px 3px rgba(19, 38, 44, 0.06);
-  --shadow-lg: 0 28px 56px -20px rgba(19, 38, 44, 0.28),
-               0 0 0 1px rgba(19, 38, 44, 0.05);
+  --shadow-panel: 0 1px 3px rgb(15 23 42 / 0.06);
+  --shadow-floating: 0 18px 48px -20px rgb(15 23 42 / 0.24);
 
   --duration-instant: 100ms;
   --duration-fast: 160ms;
@@ -605,39 +601,33 @@ The following is the canonical starting token set for the project. Extend it onl
 .dark {
   color-scheme: dark;
 
-  --background: #185c45;
-  --foreground: #fffdf8;
-  --card: #2d7357;
-  --card-foreground: #fffdf8;
-  --muted: #3d6b58;
-  --muted-foreground: #e4dacc;
-  --primary: #f3ebdd;
-  --primary-foreground: #185c45;
-  --secondary: #e4dacc;
-  --secondary-foreground: #185c45;
-  --accent: #ede5ff;
-  --accent-foreground: #5b21b6;
-  --border: rgba(255, 253, 248, 0.20);
-  --input: rgba(255, 253, 248, 0.32);
-  --ring: #c4b5fd;
-  --destructive: #ffb3b8;
-  --destructive-foreground: #5c0b12;
-  --success: #9bd8b5;
-  --success-foreground: #185c45;
-  --warning: #fbe6a9;
-  --warning-foreground: #3d2a00;
+  --background: 222 47% 11%;
+  --foreground: 210 40% 96%;
+  --card: 217 33% 17%;
+  --card-foreground: 210 40% 96%;
+  --muted: 215 28% 17%;
+  --muted-foreground: 215 20% 68%;
+  --primary: 158 64% 52%;
+  --primary-foreground: 164 86% 10%;
+  --secondary: 215 20% 70%;
+  --secondary-foreground: 222 47% 11%;
+  --accent: 162 75% 19%;
+  --accent-foreground: 152 81% 86%;
+  --border: 215 28% 25%;
+  --input: 215 20% 35%;
+  --ring: 158 64% 52%;
+  --destructive: 0 78% 69%;
+  --destructive-foreground: 0 70% 12%;
+  --success: 152 64% 52%;
+  --success-foreground: 164 86% 10%;
+  --warning: 38 92% 65%;
+  --warning-foreground: 32 90% 10%;
 
-  --chart-1: #f3ebdd;
-  --chart-2: #c4b5fd;
-  --chart-3: #f0b94a;
-  --chart-4: #b3a3e6;
-  --chart-5: #ee8f8f;
-
-  --shadow-sm: 0 0 0 1px rgba(190, 230, 230, 0.08);
-  --shadow-md: 0 0 0 1px rgba(190, 230, 230, 0.1),
-               0 10px 28px -10px rgba(0, 0, 0, 0.55);
-  --shadow-lg: 0 0 0 1px rgba(190, 230, 230, 0.14),
-               0 32px 72px -20px rgba(0, 0, 0, 0.75);
+  --chart-1: #34d399;
+  --chart-2: #94a3b8;
+  --chart-3: #fbbf24;
+  --chart-4: #60a5fa;
+  --chart-5: #fb7185;
 }
 
 * {
@@ -651,8 +641,8 @@ html {
 
 body {
   margin: 0;
-  background: var(--background);
-  color: var(--foreground);
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.6;
@@ -673,7 +663,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid var(--ring);
+  outline: 3px solid hsl(var(--ring));
   outline-offset: 3px;
 }
 
@@ -713,7 +703,7 @@ a {
 
 Before creating or modifying any UI:
 
-1. Read this `design.md` completely.
+1. Read this `docs/design/design.md` completely.
 2. Follow its mobile-first responsive strategy. Build the phone experience first and then adapt upward.
 3. Use the semantic tokens and component rules defined here. Do not invent a new palette, typography system, radius scale, or spacing scale without a clear reason.
 4. Treat accessibility, touch ergonomics, loading/error/empty states, and mobile performance as requirements—not optional polish.
@@ -721,4 +711,4 @@ Before creating or modifying any UI:
 6. When a design decision is not specified, choose the simplest accessible solution consistent with this file and document the decision.
 7. If a proposed change conflicts with this file, explain the conflict and update this document deliberately rather than silently diverging.
 
-**Source references:** the visual direction now uses the approved Forest Green, Sand Beige, and Electric Purple palette. The earlier Clinic Pearl reference remains historical only; production components must follow the tokens above.
+**Source references:** the visual direction uses the approved Emerald and Slate palette with Pearl workspace surfaces. The earlier Clinic Pearl reference remains historical only; production components must follow the tokens above.

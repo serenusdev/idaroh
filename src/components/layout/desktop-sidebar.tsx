@@ -113,7 +113,7 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
   const roleLabels = getRoleLabels(user);
 
   return (
-    <aside className="hidden md:flex flex-col w-64 fixed left-0 top-0 bottom-0 bg-background z-40">
+    <aside className="hidden md:flex flex-col w-64 fixed left-0 top-0 bottom-0 bg-background border-r border-border/70 z-40">
       {/* Brand & Organization */}
       <div className="h-16 px-5 flex items-center gap-3 border-b border-border">
         <Image
@@ -153,7 +153,7 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
                   className={cn(
                     "flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md transition-colors",
                     active
-                      ? "bg-muted text-on-surface font-medium"
+                      ? "bg-primary/10 text-primary font-semibold"
                       : "text-on-surface-variant hover:bg-muted/70"
                   )}
                 >
@@ -182,7 +182,7 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
                   className={cn(
                     "flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md transition-colors",
                     active
-                      ? "bg-muted text-on-surface font-medium"
+                      ? "bg-primary/10 text-primary font-semibold"
                       : "text-on-surface-variant hover:bg-muted/70"
                   )}
                 >
@@ -212,7 +212,7 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
                     className={cn(
                       "flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md transition-colors",
                       active
-                        ? "bg-muted text-on-surface font-medium"
+                        ? "bg-primary/10 text-primary font-semibold"
                         : "text-on-surface-variant hover:bg-muted/70"
                     )}
                   >
