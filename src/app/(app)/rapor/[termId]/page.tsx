@@ -49,6 +49,7 @@ export default async function ReportCardPage({ params }: { params: Promise<{ ter
     const logs = (halaqahLogs ?? []).filter((log) => log.student_id === row.student_id);
     return {
       ...row,
+      updated_by: row.updated_by,
       students: Array.isArray(row.students) ? row.students[0] ?? null : row.students,
       tahfidz_data: { ...record(row.tahfidz_data), halaqah_logs: logs, halaqah_summary: { total_entries: logs.length } },
       diniyah_scores: Array.isArray(row.diniyah_scores) ? row.diniyah_scores : [],
@@ -76,7 +77,10 @@ export default async function ReportCardPage({ params }: { params: Promise<{ ter
       <ReportCardRoster termId={termId} students={rosterStudents} cards={(data ?? []).map((row) => ({ student_id: row.student_id, status: row.status }))} termLocked={term.is_locked} />
       <section className="space-y-3">
         <div><h2 className="text-lg font-semibold">Workspace nilai empat blok</h2><p className="text-sm text-muted-foreground">Edit draft untuk Tahfidz, Diniyah/Kitab, Adab, dan rekap kedisiplinan. Verifikasi dan publikasi dicatat terpisah.</p></div>
-        <ReportCardGrid termId={termId} initialRows={initialRows} rubric={rubric} canVerify={true} canPublish={canManageRubric} canEdit={!term.is_locked} />
+      <section className="app-surface grid gap-4 p-4 sm:grid-cols-3" aria-label="Alur status rapor">
+        {[{ label: "Draft", detail: "Nilai disusun dan dapat diperbaiki." }, { label: "Verifikasi", detail: "Pemeriksa lain memastikan isi rapor." }, { label: "Publish", detail: "Rapor tersedia untuk wali dan verifikasi publik." }].map((step, index) => <div key={step.label} className="flex gap-3"><span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${index === 0 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}>{index + 1}</span><div><p className="font-semibold">{step.label}</p><p className="text-xs text-muted-foreground">{step.detail}</p></div></div>)}
+      </section>
+      <ReportCardGrid termId={termId} initialRows={initialRows} rubric={rubric} canVerify={true} canPublish={canManageRubric} canEdit={!term.is_locked} actorId={user.id} />
       </section>
     </div>
   );

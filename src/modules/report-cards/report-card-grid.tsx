@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { createColumnHelper, flexRender, getCoreRowModel, useReactTable } from "@tanstack/react-table";
 import { publishReportCardAction, verifyReportCardAction } from "./actions";
 import { KeyedSerialQueue } from "./save-queue";
+import { canAdvanceReportCard, reportCardStatusLabel } from "./state";
 
 type Grade = "Mumtaz" | "Jayyid Jiddan" | "Jayyid" | "Maqbul" | "Perlu Pendampingan";
 export type ReportCardRubric = { tahfidz: Record<string, unknown>; diniyah: { subjects: string[] }; adab: { aspects: string[] } };
@@ -18,6 +19,7 @@ export type ReportCardGridRow = {
   adab_scores: Record<string, unknown>;
   attendance_summary: Record<string, unknown>;
   students: { nis: string; full_name: string } | null;
+  updated_by?: string | null;
 };
 const column = createColumnHelper<ReportCardGridRow>();
 
@@ -47,6 +49,7 @@ export default function ReportCardGrid({
   canVerify,
   canPublish,
   canEdit,
+  actorId,
 }: {
   termId: string;
   initialRows: ReportCardGridRow[];
@@ -54,6 +57,7 @@ export default function ReportCardGrid({
   canVerify: boolean;
   canPublish: boolean;
   canEdit: boolean;
+  actorId: string;
 }) {
   const router = useRouter();
   const [rows, setRows] = useState(initialRows);
@@ -176,9 +180,10 @@ export default function ReportCardGrid({
       const current = row.original;
       const saveState = saveStates[current.id];
       const savePending = Boolean(saveState && saveState !== "Tersimpan");
-      return <div className="min-w-36 space-y-2"><span className="inline-flex rounded-full bg-muted px-2 py-1 text-xs">{current.status === "draft" ? "Draft" : current.status === "verified" ? "Terverifikasi" : "Terpublikasi"}</span><p role="status" className="text-xs text-muted-foreground">{saveState ?? ""}</p>{current.status === "draft" && canVerify && <button type="button" onClick={() => void verify(current)} disabled={savePending} className="block rounded border border-border px-2 py-1 text-xs disabled:cursor-not-allowed disabled:opacity-50">Verifikasi</button>}{current.status === "verified" && canPublish && <button type="button" onClick={() => void publish(current)} className="block rounded border border-border px-2 py-1 text-xs">Publikasikan</button>}</div>;
+      const isOwnDraft = current.status === "draft" && current.updated_by === actorId;
+      return <div className="min-w-36 space-y-2"><span className="inline-flex rounded-full bg-muted px-2 py-1 text-xs">{reportCardStatusLabel(current.status)}</span><p role="status" className="text-xs text-muted-foreground">{saveState ?? ""}</p>{canAdvanceReportCard(current.status, "verify") && canVerify && !isOwnDraft && <button type="button" onClick={() => void verify(current)} disabled={savePending} className="block rounded border border-border px-2 py-1 text-xs disabled:cursor-not-allowed disabled:opacity-50">Verifikasi</button>}{isOwnDraft && <p className="text-xs text-warning">Pembuat draft tidak dapat memverifikasi sendiri.</p>}{canAdvanceReportCard(current.status, "publish") && canPublish && <button type="button" onClick={() => void publish(current)} className="block rounded border border-border px-2 py-1 text-xs">Publikasikan</button>}</div>;
     } }),
-  ], [rubric, update, saveStates, canVerify, canPublish, canEdit, verify, publish]);
+  ], [rubric, update, saveStates, canVerify, canPublish, canEdit, actorId, verify, publish]);
   const table = useReactTable({ data: visibleRows, columns, getCoreRowModel: getCoreRowModel() });
   return <div className="space-y-3">
     {notice && <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{notice}</p>}
