@@ -526,7 +526,7 @@ export default function ReviewPage() {
         {/* Right Column: Detailed Inspection View (col-span-7, Desktop Sticky) */}
         <div className="lg:col-span-7 space-y-4 lg:sticky lg:top-20">
           {selectedReport ? (
-            <div className="bg-card rounded-2xl p-5 sm:p-6 shadow-sm border border-border space-y-5">
+            <div className="bg-white rounded-xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200 space-y-5">
               {/* Report Header Profile */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
                 <div className="flex items-center gap-3">

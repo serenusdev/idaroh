@@ -198,7 +198,7 @@ export default function KehadiranPage() {
     <div className="flex flex-col w-full pb-10 max-w-7xl mx-auto space-y-4">
       {loadError && <div className="rounded-xl border border-error/30 bg-error-container/30 p-3 text-sm text-error" role="alert">{loadError}. Muat ulang halaman untuk mencoba lagi.</div>}
       {/* 1. Operational Time & Verified Server Sync Banner */}
-      <div className="w-full bg-card rounded-2xl p-4 sm:p-5 shadow-xs space-y-3 border border-border">
+      <div className="w-full bg-white rounded-xl p-4 sm:p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-3 border border-slate-200">
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <span className="inline-flex flex-shrink-0">
@@ -299,7 +299,7 @@ export default function KehadiranPage() {
         {/* COLUMN LEFT: Check-in CTA Card & Monthly Visual Strip */}
         <div className="space-y-4">
           {/* 2. Primary Check-in Interactive Tactile Card */}
-          <div className="w-full bg-card rounded-2xl p-4 sm:p-5 shadow-xs space-y-4 border border-border">
+          <div className="w-full bg-white rounded-xl p-4 sm:p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-4 border border-slate-200">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-primary text-[22px]">
@@ -421,7 +421,7 @@ export default function KehadiranPage() {
           </div>
 
           {/* 3. Monthly Attendance Calendar & Visual Strip (ATT-005) */}
-          <div className="w-full bg-card rounded-2xl p-4 sm:p-5 shadow-xs space-y-4 border border-border">
+          <div className="w-full bg-white rounded-xl p-4 sm:p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-4 border border-slate-200">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <span className="material-symbols-outlined text-primary text-[20px]">

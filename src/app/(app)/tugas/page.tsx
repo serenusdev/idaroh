@@ -510,7 +510,7 @@ export default function TugasPage() {
         {/* Left Column: Spotlight Project & Project Statistics (Desktop Sticky) */}
         <div className="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
           {/* Active Project Spotlight Card (TSK-007) */}
-          <div className="p-4 sm:p-5 rounded-xl bg-card shadow-sm border border-border flex flex-col space-y-4">
+          <div className="p-4 sm:p-5 rounded-xl bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200 flex flex-col space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <span className="w-9 h-9 rounded-lg bg-accent text-accent-foreground flex items-center justify-center shrink-0">

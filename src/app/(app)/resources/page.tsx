@@ -270,7 +270,7 @@ export default function ResourceLibraryPage() {
         {/* DESKTOP SIDEBAR: Taksonomi & Filter Cerdas (≥ 1024px) */}
         <div className="hidden lg:flex flex-col gap-5 col-span-1">
           {/* Categories Navigation Card */}
-          <div className="bg-card rounded-2xl p-4 border border-border shadow-xs space-y-3">
+          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-3">
             <h3 className="font-headline-sm text-[15px] font-semibold text-on-surface flex items-center gap-2">
               <span className="material-symbols-outlined text-primary text-[18px]">category</span>
               <span>Kategori Pustaka</span>
@@ -305,7 +305,7 @@ export default function ResourceLibraryPage() {
           </div>
 
           {/* Quick Filters Card */}
-          <div className="bg-card rounded-2xl p-4 border border-border shadow-xs space-y-3">
+          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-3">
             <h3 className="font-headline-sm text-[15px] font-semibold text-on-surface flex items-center gap-2">
               <span className="material-symbols-outlined text-primary text-[18px]">filter_list</span>
               <span>Filter Kualitas</span>
@@ -335,7 +335,7 @@ export default function ResourceLibraryPage() {
           </div>
 
           {/* Popular Tags Card */}
-          <div className="bg-card rounded-2xl p-4 border border-border shadow-xs space-y-3">
+          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="font-headline-sm text-[15px] font-semibold text-on-surface flex items-center gap-2">
                 <span className="material-symbols-outlined text-primary text-[18px]">tag</span>

@@ -354,7 +354,7 @@ export default function JadwalPage() {
         {/* Left Column: Weekly Agenda Strip & Pinned Notice (Desktop Sticky) */}
         <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
           {/* Horizontal Weekly Agenda Strip Widget */}
-          <div className="rounded-xl bg-card p-4 shadow-sm border border-border flex flex-col gap-3">
+          <div className="rounded-xl bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200 flex flex-col gap-3">
             <div className="flex items-center justify-between text-muted-foreground font-label-sm text-xs px-1">
               <span className="font-body-md text-on-surface text-xs font-semibold">
                 {selectedDate
