@@ -271,6 +271,48 @@
     box-shadow: var(--shadow-panel);
   }
 
+  .app-page {
+    width: 100%;
+    min-width: 0;
+    margin-inline: auto;
+  }
+
+  .app-page > header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .app-page > header h1 {
+    color: hsl(var(--on-surface));
+    font-size: clamp(1.5rem, 1.2rem + 0.55vw, 2rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .app-page > header p {
+    max-width: 68ch;
+    color: hsl(var(--muted-foreground));
+  }
+
+  .app-surface {
+    border: 1px solid hsl(var(--border) / 0.9);
+    border-radius: 1rem;
+    background: hsl(var(--card));
+  }
+
+  .app-filter-row {
+    display: flex;
+    max-width: 100%;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    scrollbar-width: thin;
+  }
+
   .app-shell-chrome {
     background: hsl(var(--background) / 0.96);
     border-color: hsl(var(--border) / 0.9);

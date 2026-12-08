@@ -17,5 +17,5 @@ export default async function HealthPage() {
     ...log,
     students: Array.isArray(log.students) ? log.students[0] ?? null : log.students,
   })) as unknown as HealthLogListItem[];
-  return <div className="mx-auto w-full max-w-5xl space-y-6 p-4 pb-20 sm:p-6"><header><h1 className="text-2xl font-semibold tracking-tight">Kesehatan Santri</h1><p className="mt-2 text-sm text-muted-foreground">Catat manual kapan saja; saran Gemini bersifat opsional dan bukan diagnosis.</p></header><HealthWorkspace students={students ?? []} logs={normalizedLogs} /></div>;
+  return <div className="app-page mx-auto w-full max-w-5xl space-y-6 p-4 pb-20 sm:p-6"><header><h1 className="text-2xl font-semibold tracking-tight">Kesehatan Santri</h1><p className="mt-2 text-sm text-muted-foreground">Catat manual kapan saja; saran Gemini bersifat opsional dan bukan diagnosis.</p></header><HealthWorkspace students={students ?? []} logs={normalizedLogs} /></div>;
 }

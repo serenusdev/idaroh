@@ -223,7 +223,7 @@ export default function AdminAuditPage() {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-5 pb-24">
+    <div className="app-page w-full max-w-7xl mx-auto space-y-5 pb-24">
       <section className="rounded-2xl border border-border bg-card p-5 space-y-4">
         <div><h2 className="text-lg font-bold">Audit &amp; Compliance Center</h2><p className="text-sm text-muted-foreground">Rekam jejak append-only dengan filter rentang waktu WIB, aktor, aksi, entitas, dan status kepatuhan.</p></div>
         <div className="grid gap-2 md:grid-cols-3 lg:grid-cols-6">

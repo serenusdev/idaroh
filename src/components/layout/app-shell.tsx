@@ -16,11 +16,12 @@ interface AppShellProps {
 }
 
 export function AppShell({ children, user }: AppShellProps) {
+  const identityCacheKey = `${user.id}:${[user.role, ...(user.roles ?? [])].filter(Boolean).sort().join(",")}`;
   return (
     <IdentityProvider initialUser={user}>
       {/* Same reset the headers already use, extended to the cache: a new session or a new active
           role means a new QueryClient, so no row fetched under the old identity survives (D3). */}
-      <QueryProvider key={`${user.id}:${user.role}`}>
+      <QueryProvider key={identityCacheKey}>
         <ToastProvider>
           <div className="min-h-dvh bg-background text-on-surface antialiased flex flex-col">
             {!hasAnyRole(user, ["wali_santri"]) && <PushNotificationsInit userId={user.id} />}

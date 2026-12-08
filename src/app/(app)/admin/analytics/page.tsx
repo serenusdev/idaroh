@@ -97,7 +97,7 @@ export default function AdminAnalyticsPage() {
   };
 
   return (
-    <div className="w-full max-w-6xl mx-auto space-y-5 pb-20">
+    <div className="app-page w-full max-w-6xl mx-auto space-y-5 pb-20">
       <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-on-surface">Analitik operasional</h1>

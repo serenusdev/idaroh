@@ -395,7 +395,7 @@ export default function TugasPage() {
   const thisWeekCount = tasks.filter((t) => t.isDueThisWeek).length;
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-5 pb-24">
+    <div className="app-page w-full max-w-7xl mx-auto space-y-5 pb-24">
       {/* Toast Alert Notice */}
       {toastMessage && (
         <div

@@ -25,8 +25,9 @@ const DEFAULT_OPTIONS = {
  *
  * The client is built inside `useState`, never at module scope: on a server runtime a shared
  * client would hand one session's rows to the next request. `AppShell` mounts this provider with
- * `key={user.id}:{user.role}`, so signing out or switching account unmounts the subtree and the
- * whole cache goes with it instead of waiting for gcTime.
+ * a key derived from the user id and the complete sorted `roles[]` set, so signing out or changing
+ * an active multi-role assignment unmounts the subtree and the whole cache goes with it instead of
+ * waiting for gcTime.
  */
 export function QueryProvider({ children }: { children: React.ReactNode }) {
   const [client] = React.useState(() => new QueryClient({ defaultOptions: DEFAULT_OPTIONS }));

@@ -53,12 +53,14 @@ describe("CACHE-01 Batch 1 — QueryClientProvider mounted inside the session sh
     expect(provider).toContain("client.clear()");
   });
 
-  it("wraps the shell and remounts on a new session or a new active role", () => {
+  it("wraps the shell and remounts on a new session or any active role set change", () => {
     expect(shell, "app shell is missing").not.toBe("");
     expect(shell).toContain('from "@/components/providers/query-provider"');
     // AppShell already uses key={user.id} for the headers; the cache needs the same reset, and
-    // a role change is a different RLS visibility, so both halves belong to the key.
-    expect(shell).toMatch(/key=\{`\$\{user\.id\}:\$\{user\.role\}`\}/);
+    // every active role is a different RLS visibility, so the complete role set belongs to the key.
+    expect(shell).toContain("[user.role, ...(user.roles ?? [])]");
+    expect(shell).toContain(".sort().join(\",\")");
+    expect(shell).toContain("key={identityCacheKey}");
     expect(shell).toContain("<IdentityProvider");
     expect(shell.indexOf("<QueryProvider")).toBeLessThan(shell.indexOf("<ToastProvider"));
   });

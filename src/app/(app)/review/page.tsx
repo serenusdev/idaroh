@@ -199,7 +199,7 @@ export default function ReviewPage() {
   };
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-5 pb-24">
+    <div className="app-page w-full max-w-7xl mx-auto space-y-5 pb-24">
       {/* Operational Context Header */}
       <section className="flex flex-col space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

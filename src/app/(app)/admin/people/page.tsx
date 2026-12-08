@@ -104,7 +104,7 @@ export default function AdminPeoplePage() {
   };
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-6 pb-20 lg:grid-cols-[minmax(0,1.25fr)_minmax(19rem,0.85fr)] lg:items-start">
+    <div className="app-page mx-auto grid w-full max-w-6xl gap-6 pb-20 lg:grid-cols-[minmax(0,1.25fr)_minmax(19rem,0.85fr)] lg:items-start">
       <header className="lg:col-span-2"><h1 className="text-2xl font-bold tracking-tight text-on-surface sm:text-3xl">Kelola anggota, tim, dan reviewer</h1><p className="mt-1 text-sm text-muted-foreground">Setiap perubahan keanggotaan ditutup secara historis, bukan menghapus catatan lama.</p></header>
       {notice && <div className="rounded-xl border border-primary/30 bg-accent/30 p-3 text-sm text-on-surface lg:col-span-2" aria-live="polite">{notice}</div>}
       {loadError && <div className="rounded-xl border border-error/30 bg-error-container/30 p-3 text-sm text-error lg:col-span-2" role="alert">{loadError} <button type="button" className="ml-2 underline" onClick={reload}>Coba lagi</button></div>}

@@ -31,7 +31,7 @@ export default async function ReportCardIndexPage() {
     : [[], []];
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-8 p-4 pb-20 sm:p-6">
+    <div className="app-page mx-auto w-full max-w-6xl space-y-8 p-4 pb-20 sm:p-6">
       <header>
         <h1 className="text-2xl font-semibold tracking-tight text-on-surface">Rapor Digital</h1>
         <p className="mt-2 text-sm text-muted-foreground">Pilih semester untuk melihat roster dan mengelola rapor dalam scope yang diizinkan.</p>

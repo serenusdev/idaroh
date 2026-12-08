@@ -254,7 +254,7 @@ export default function LaporanPage() {
   }, [report.submissionStatus, isSubmitting]);
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-6 pb-24">
+    <div className="app-page w-full max-w-7xl mx-auto space-y-6 pb-24">
       {/* Load Error — bedakan gagal muat vs formulir kosong (UX-08) */}
       {reportBundleQuery.error && (
         <div

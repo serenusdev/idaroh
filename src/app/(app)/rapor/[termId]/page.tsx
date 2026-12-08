@@ -67,7 +67,7 @@ export default async function ReportCardPage({ params }: { params: Promise<{ ter
   const rosterStudents = (students ?? []).map(({ id, nis, full_name, dorm_room, halaqah_group }) => ({ id, nis, full_name, dorm_room, halaqah_group }));
 
   return (
-    <div className="mx-auto w-full max-w-[1600px] space-y-6 p-4 pb-20 sm:p-6">
+    <div className="app-page mx-auto w-full max-w-[1600px] space-y-6 p-4 pb-20 sm:p-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div><Link href="/rapor" className="text-sm text-primary hover:underline">← Semua semester</Link><h1 className="mt-2 text-2xl font-semibold tracking-tight text-on-surface">{term.name}</h1><p className="mt-1 text-sm text-muted-foreground">{term.code} · {term.start_date} – {term.end_date} WIB</p></div>
         <span className="rounded-full bg-muted px-3 py-1.5 text-sm">{term.is_locked ? "Semester terkunci" : "Semester aktif"}</span>

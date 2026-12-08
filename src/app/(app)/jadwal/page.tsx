@@ -222,7 +222,7 @@ export default function JadwalPage() {
   const pinnedAnnouncement = announcements.find((a) => a.isPinned);
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-5 pb-24">
+    <div className="app-page w-full max-w-7xl mx-auto space-y-5 pb-24">
       {/* Load Error — bedakan gagal muat vs jadwal kosong (UX-08) */}
       {(eventsQuery.error || announcementsQuery.error) && (
         <div
