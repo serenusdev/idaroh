@@ -219,6 +219,15 @@
     caret-color: hsl(var(--primary));
   }
 
+  :where(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  :where(input, select, textarea)::placeholder {
+    color: hsl(var(--muted-foreground) / 0.82);
+  }
+
   ::selection {
     background-color: hsl(var(--primary));
     color: hsl(var(--primary-foreground));
@@ -255,6 +264,22 @@
   min-width: 0;
   accent-color: hsl(var(--primary));
 }
+
+  .app-canvas {
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border) / 0.9);
+    box-shadow: var(--shadow-panel);
+  }
+
+  .app-shell-chrome {
+    background: hsl(var(--background) / 0.96);
+    border-color: hsl(var(--border) / 0.9);
+  }
+
+  .tabular-nums,
+  [data-numeric="true"] {
+    font-variant-numeric: tabular-nums;
+  }
 
 .app-workspace :where([role="tablist"]) {
   max-width: 100%;

@@ -42,7 +42,7 @@ export function MobileHeader({ user, title }: MobileHeaderProps) {
   const pageTitle = title ?? getRouteTitle(pathname);
 
   return (
-    <header className="md:hidden fixed top-0 inset-x-0 z-50 bg-background pt-safe border-b border-border/50">
+    <header className="app-shell-chrome md:hidden fixed top-0 inset-x-0 z-50 pt-safe border-b">
       <div className="h-16 px-4 flex items-center justify-between">
         <Link href={isGuardian ? "/wali" : "/"} className="flex items-center gap-2.5 min-w-0">
           <Image

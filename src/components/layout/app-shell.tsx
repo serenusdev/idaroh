@@ -34,7 +34,7 @@ export function AppShell({ children, user }: AppShellProps) {
 
             {/* Main Content Area */}
             <main className="app-workspace min-w-0 flex-1 w-full pt-16 pb-24 transition-[padding] md:pl-64 md:pt-[72px] md:pb-2">
-              <div className="mx-auto min-h-[calc(100dvh-4rem)] w-full max-w-[1440px] min-w-0 bg-card px-4 py-4 sm:px-6 md:my-2 md:mr-2 md:min-h-[calc(100dvh-5.5rem)] md:rounded-xl md:border md:border-border/70 md:px-8 md:py-6 md:shadow-panel xl:px-10">
+              <div className="app-canvas mx-auto min-h-[calc(100dvh-4rem)] w-full max-w-[1440px] min-w-0 px-4 py-5 sm:px-6 md:my-2 md:mr-2 md:min-h-[calc(100dvh-5.5rem)] md:rounded-xl md:px-8 md:py-7 xl:px-10">
                 {children}
               </div>
             </main>

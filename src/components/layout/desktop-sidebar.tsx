@@ -113,9 +113,9 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
   const roleLabels = getRoleLabels(user);
 
   return (
-    <aside className="hidden md:flex flex-col w-64 fixed left-0 top-0 bottom-0 bg-background border-r border-border/70 z-40">
+    <aside className="app-shell-chrome hidden md:flex flex-col w-64 fixed left-0 top-0 bottom-0 border-r z-40">
       {/* Brand & Organization */}
-      <div className="h-16 px-5 flex items-center gap-3 border-b border-border">
+      <div className="h-16 px-5 flex items-center gap-3 border-b border-border/80">
         <Image
           src="/idaroh-icon.svg"
           alt="IDAROH"
@@ -151,11 +151,12 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md transition-colors",
+                    "flex items-center gap-3 min-h-10 px-3 rounded-lg font-label-md text-label-md transition-colors",
                     active
                       ? "bg-primary/10 text-primary font-semibold"
                       : "text-on-surface-variant hover:bg-muted/70"
                   )}
+                  aria-current={active ? "page" : undefined}
                 >
                   <span className="material-symbols-outlined text-[20px]">
                     {item.icon}
@@ -180,11 +181,12 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md transition-colors",
+                    "flex items-center gap-3 min-h-10 px-3 rounded-lg font-label-md text-label-md transition-colors",
                     active
                       ? "bg-primary/10 text-primary font-semibold"
                       : "text-on-surface-variant hover:bg-muted/70"
                   )}
+                  aria-current={active ? "page" : undefined}
                 >
                   <span className="material-symbols-outlined text-[20px]">
                     {item.icon}
@@ -210,11 +212,12 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "flex items-center gap-3 px-3 py-2 rounded-lg font-label-md text-label-md transition-colors",
+                      "flex items-center gap-3 min-h-10 px-3 rounded-lg font-label-md text-label-md transition-colors",
                       active
                         ? "bg-primary/10 text-primary font-semibold"
                         : "text-on-surface-variant hover:bg-muted/70"
                     )}
+                    aria-current={active ? "page" : undefined}
                   >
                     <span className="material-symbols-outlined text-[20px]">
                       {item.icon}

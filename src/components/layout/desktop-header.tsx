@@ -52,7 +52,7 @@ export function DesktopHeader({ user }: DesktopHeaderProps) {
   const roleLabels = getRoleLabels(user);
 
   return (
-    <header className="hidden md:flex h-16 fixed top-0 right-0 left-64 bg-background z-30 border-b border-border/70 px-6 items-center justify-between">
+    <header className="app-shell-chrome hidden md:flex h-16 fixed top-0 right-0 left-64 z-30 border-b px-6 items-center justify-between">
       <div className="min-w-0">
         <p className="truncate text-sm font-semibold text-on-surface">{getRouteTitle(pathname)}</p>
         <p className="truncate text-xs text-muted-foreground">{user.team_name || "Pondok Quran Abdurrahman bin Auf"}</p>
