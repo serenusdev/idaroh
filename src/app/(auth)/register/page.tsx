@@ -99,7 +99,7 @@ export default function RegisterPage() {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
   return (
-    <div className="min-h-screen bg-background flex flex-col justify-center items-center px-4 py-8">
+    <div className="min-h-screen bg-slate-50 flex flex-col justify-center items-center px-4 py-8">
       <div className="w-full flex flex-col lg:flex-row items-center justify-center gap-12 max-w-4xl">
         {/* Decorative side illustration — desktop only, hidden after success */}
         {!submitted && (
@@ -117,7 +117,7 @@ export default function RegisterPage() {
         )}
 
         {/* Registration card */}
-        <div className="w-full max-w-lg bg-card rounded-2xl border border-border p-6 sm:p-8 shadow-sm">
+        <div className="w-full max-w-lg bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           <div className="flex flex-col items-center text-center mb-6">
             <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center text-white font-bold text-xl shadow-sm mb-3">
               P

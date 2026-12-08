@@ -38,8 +38,8 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <main className="min-h-screen bg-background flex items-center justify-center px-4 py-8">
-      <div className="w-full max-w-md bg-card rounded-2xl border border-border p-6 sm:p-8 shadow-sm">
+    <main className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-8">
+      <div className="w-full max-w-md bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <Image src="/idaroh-logo.svg" alt="IDAROH" width={220} height={69} className="h-14 w-auto mx-auto object-contain" priority />
         <h1 className="text-xl font-bold text-on-surface text-center mt-5">Buat password baru</h1>
         {success ? <p className="mt-5 p-3 rounded-xl bg-success/15 text-success text-sm text-center">Password berhasil diperbarui. Mengarahkan ke login...</p> : (

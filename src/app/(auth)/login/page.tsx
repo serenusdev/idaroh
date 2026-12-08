@@ -68,9 +68,9 @@ export default function LoginPage() {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
   return (
-    <div className="min-h-dvh bg-background flex flex-col justify-center items-center px-4 py-8">
+    <div className="min-h-dvh bg-slate-50 flex flex-col justify-center items-center px-4 py-8">
       <div className="w-full max-w-6xl grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(420px,0.9fr)] lg:items-stretch">
-        <section className="hidden lg:flex min-h-[560px] flex-col justify-center gap-8 rounded-xl bg-surface-container p-10 text-on-surface">
+        <section className="hidden lg:flex min-h-[560px] flex-col justify-center gap-8 rounded-xl border border-slate-200 bg-white p-10 text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           <div className="flex items-center gap-3">
             <Image src="/idaroh-icon.svg" alt="" width={40} height={40} priority className="h-10 w-10 object-contain" />
             <span className="text-2xl font-bold tracking-tight">IDAROH</span>
@@ -78,8 +78,8 @@ export default function LoginPage() {
           <div className="grid grid-cols-[minmax(0,1fr)_220px] items-center gap-6">
             <div className="space-y-4">
               <h2 className="text-3xl font-semibold leading-tight">Satu ruang kerja pondok.</h2>
-              <p className="max-w-sm text-base leading-relaxed text-muted-foreground">Presensi, laporan, jadwal, dan layanan santri terhubung untuk kebutuhan harian.</p>
-              <p className="text-sm text-muted-foreground">Pondok Quran Abdurrahman bin Auf</p>
+              <p className="max-w-sm text-base leading-relaxed text-slate-600">Presensi, laporan, jadwal, dan layanan santri terhubung untuk kebutuhan harian.</p>
+              <p className="text-sm text-slate-600">Pondok Quran Abdurrahman bin Auf</p>
             </div>
             <Illustration src="/illustrations/undraw_private-data_934y.svg" alt="" width={220} height={205} />
           </div>

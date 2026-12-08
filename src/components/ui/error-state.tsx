@@ -42,7 +42,7 @@ export function ErrorState({
   return (
     <div
       className={cn(
-        "flex flex-col p-8 rounded-2xl bg-card border border-border shadow-sm",
+        "flex flex-col p-8 rounded-xl bg-white border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)]",
         isCenter ? "items-center justify-center text-center" : "items-start justify-start text-left",
         minHeight,
         className
@@ -57,14 +57,14 @@ export function ErrorState({
           className="mb-3"
         />
       ) : (
-        <div className="w-12 h-12 rounded-2xl bg-error-container text-on-error-container flex items-center justify-center mb-3">
+        <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center mb-3">
           <span className="material-symbols-outlined text-[28px]">error</span>
         </div>
       )}
-      <h4 className="font-headline-sm text-headline-sm font-semibold text-on-surface mb-1">
+      <h4 className="font-headline-sm text-base font-semibold text-slate-900 mb-1">
         {title}
       </h4>
-      <p className="font-body-sm text-body-sm text-muted-foreground max-w-md mb-4">
+      <p className="font-body-sm text-sm text-slate-600 max-w-md mb-4">
         {description}
       </p>
       {onRetry && (

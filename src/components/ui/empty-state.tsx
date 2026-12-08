@@ -58,7 +58,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col p-8 rounded-2xl bg-card border border-dashed border-border",
+        "flex flex-col p-8 rounded-xl bg-white border border-dashed border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)]",
         isCenter ? "items-center justify-center text-center" : "items-start justify-start text-left",
         minHeight,
         className
@@ -73,15 +73,15 @@ export function EmptyState({
           className="mb-3"
         />
       ) : (
-        <div className="w-12 h-12 rounded-2xl bg-surface-container flex items-center justify-center text-primary mb-3">
+        <div className="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-700 mb-3">
           <span className="material-symbols-outlined text-[28px]">{icon}</span>
         </div>
       )}
-      <h4 className="font-headline-sm text-headline-sm font-semibold text-on-surface mb-1">
+      <h4 className="font-headline-sm text-base font-semibold text-slate-900 mb-1">
         {title}
       </h4>
       {description && (
-        <p className="font-body-sm text-body-sm text-muted-foreground max-w-sm mb-4">
+        <p className="font-body-sm text-sm text-slate-600 max-w-sm mb-4">
           {description}
         </p>
       )}

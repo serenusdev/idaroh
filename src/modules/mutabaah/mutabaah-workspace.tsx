@@ -28,6 +28,7 @@ export default function MutabaahWorkspace({
   const [history, setHistory] = useState<{ mutabaahLogs: MutabaahHistory[]; halaqahLogs: HalaqahHistory[] } | null>(null);
   const [historyError, setHistoryError] = useState("");
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [isFormOpen, setIsFormOpen] = useState(false);
 
   const rooms = useMemo(() => [...new Set(students.map((student) => student.dorm_room).filter((value): value is string => Boolean(value)))].sort(), [students]);
   const halaqahs = useMemo(() => [...new Set(students.map((student) => student.halaqah_group).filter((value): value is string => Boolean(value)))].sort(), [students]);
@@ -73,13 +74,20 @@ export default function MutabaahWorkspace({
             <label className="text-sm">Filter kamar<select value={roomFilter} onChange={(event) => setRoomFilter(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3"><option value="">Semua kamar</option>{rooms.map((room) => <option key={room}>{room}</option>)}</select></label>
             <label className="text-sm sm:col-span-2 lg:col-span-1">Filter halaqah<select value={halaqahFilter} onChange={(event) => setHalaqahFilter(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3"><option value="">Semua halaqah</option>{halaqahs.map((halaqah) => <option key={halaqah}>{halaqah}</option>)}</select></label>
           </section>}
-          <label className="block text-sm text-muted-foreground">Pilih santri<select value={student?.id ?? ""} onChange={(event) => setStudentId(event.target.value)} className="mt-1 block h-11 w-full rounded-lg border border-input bg-card px-3 text-base text-on-surface">{visibleStudents.map((item) => <option key={item.id} value={item.id}>{item.full_name} — {item.nis}{operator ? ` · ${loggedStudentIds.includes(item.id) ? "Sudah dicatat hari ini" : "Belum dicatat hari ini"}` : ""}</option>)}</select></label>
+          <label className="block text-sm text-muted-foreground">Pilih santri<select value={student?.id ?? ""} onChange={(event) => setStudentId(event.target.value)} className="mt-1 block h-11 w-full rounded-lg border border-input bg-white px-3 text-base text-slate-900">{visibleStudents.map((item) => <option key={item.id} value={item.id}>{item.full_name} — {item.nis}{operator ? ` · ${loggedStudentIds.includes(item.id) ? "Sudah dicatat hari ini" : "Belum dicatat hari ini"}` : ""}</option>)}</select></label>
           {student && <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-3 text-sm">
             <span className="min-w-0">{student.full_name} · NIS <span className="font-mono">{student.nis}</span> · {student.dorm_room ?? "Kamar belum diisi"} · {student.halaqah_group ?? "Halaqah belum diisi"}</span>
             <span className={`rounded-full px-3 py-1 text-xs ${loggedStudentIds.includes(student.id) ? "bg-emerald-100 text-emerald-800" : "bg-muted text-muted-foreground"}`}>{loggedStudentIds.includes(student.id) ? "Sudah dicatat hari ini" : "Belum dicatat hari ini"}</span>
           </div>}
         </div>
-        {student && <MutabaahForm key={student.id} studentId={student.id} studentName={`${student.full_name} · NIS ${student.nis}`} today={today} operator={operator} onSaved={() => router.refresh()} />}
+        {student && <div className="space-y-3">
+          <button type="button" onClick={() => setIsFormOpen(true)} className="min-h-11 w-full rounded-lg bg-emerald-600 px-4 text-sm font-semibold text-white hover:bg-emerald-700">Catat mutaba&apos;ah atau setoran</button>
+          {isFormOpen && <div className="fixed inset-0 z-40 bg-slate-950/20" aria-hidden="true" onClick={() => setIsFormOpen(false)} />}
+          <div className={`${isFormOpen ? "fixed inset-y-0 right-0 z-50 block w-full max-w-xl overflow-y-auto bg-white p-5 shadow-2xl" : "hidden"}`} aria-label="Form mutaba'ah dan halaqah">
+            <div className="mb-4 flex items-start justify-between gap-3"><div><h2 className="text-lg font-semibold text-slate-900">Catatan santri</h2><p className="text-sm text-slate-600">{student.full_name} · NIS {student.nis}</p></div><button type="button" onClick={() => setIsFormOpen(false)} aria-label="Tutup form mutabaah" className="h-10 w-10 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"><span aria-hidden="true" className="material-symbols-outlined">close</span></button></div>
+            <MutabaahForm key={student.id} studentId={student.id} studentName={`${student.full_name} · NIS ${student.nis}`} today={today} operator={operator} onSaved={() => { setIsFormOpen(false); router.refresh(); }} />
+          </div>
+        </div>}
       </div>
       <section className="rounded-xl border border-border bg-card p-5">
         <div className="flex items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Riwayat pencatatan</h2><p className="text-sm text-muted-foreground">30 log terakhir untuk santri yang dipilih.</p></div>{historyLoading && <span className="text-xs text-muted-foreground">Memuat…</span>}</div>

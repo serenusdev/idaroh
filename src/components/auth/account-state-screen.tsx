@@ -109,7 +109,7 @@ export function AccountStateScreen(props: AccountStateScreenProps) {
   };
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center gap-5 bg-background px-4 text-center">
+    <main className="min-h-screen flex flex-col items-center justify-center gap-5 bg-slate-50 px-4 text-center">
       <Illustration src={illustration} alt="" width={160} height={110} />
       <div className="flex flex-col items-center gap-2 max-w-md">
         <h1 className="font-headline-sm text-[18px] font-semibold text-on-surface">{title}</h1>
@@ -122,7 +122,7 @@ export function AccountStateScreen(props: AccountStateScreenProps) {
         )}
       </div>
       {showContact && (
-        <div className="flex flex-col items-center gap-2 max-w-md rounded-xl border border-border bg-card px-4 py-3">
+        <div className="flex flex-col items-center gap-2 max-w-md rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           <p className="font-label-sm text-[12px] font-semibold text-on-surface">Butuh bantuan administrator?</p>
           {adminContact.whatsappUrl || adminContact.email ? (
             <div className="flex flex-wrap items-center justify-center gap-2">

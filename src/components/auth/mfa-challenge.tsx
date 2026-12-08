@@ -111,7 +111,7 @@ export function MfaChallenge({ mode, next, email }: MfaChallengeProps) {
   const showVerify = Boolean(setup) || (mode === "challenge" && Boolean(factorId));
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center gap-5 bg-background px-4 py-8 text-center">
+    <main className="min-h-screen flex flex-col items-center justify-center gap-5 bg-slate-50 px-4 py-8 text-center">
       <Illustration src="/illustrations/undraw_protection-enabled_pve7.svg" alt="" width={160} height={110} />
       <div className="flex flex-col items-center gap-2 max-w-md">
         <h1 className="font-headline-sm text-[18px] font-semibold text-on-surface">
@@ -143,7 +143,7 @@ export function MfaChallenge({ mode, next, email }: MfaChallengeProps) {
           Aktifkan MFA
         </Button>
       ) : showVerify ? (
-        <form onSubmit={handleVerify} className="w-full max-w-xs space-y-3 text-left">
+        <form onSubmit={handleVerify} className="w-full max-w-xs space-y-3 rounded-xl border border-slate-200 bg-white p-5 text-left shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           {setup?.qrCode && (
             // Supabase returns the QR as an inline SVG data URL; next/image cannot optimize it.
             // eslint-disable-next-line @next/next/no-img-element

@@ -2,8 +2,8 @@
 
 export default function OfflinePage() {
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6 text-center">
-      <div className="w-16 h-16 rounded-2xl bg-accent text-primary flex items-center justify-center mb-6 shadow-sm">
+    <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6 text-center">
+      <div className="w-16 h-16 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center mb-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <svg
           xmlns="http://www.w3.org/2000/svg"
           className="w-8 h-8"
@@ -20,17 +20,17 @@ export default function OfflinePage() {
         </svg>
       </div>
 
-      <h1 className="text-2xl font-bold text-on-surface mb-2">
+      <h1 className="text-2xl font-bold text-slate-900 mb-2">
         Koneksi Internet Terputus
       </h1>
 
-      <p className="text-sm text-muted-foreground max-w-sm mb-8 leading-relaxed">
+      <p className="text-sm text-slate-600 max-w-sm mb-8 leading-relaxed">
         IDAROH tidak dapat terhubung ke server. Periksa jaringan internet Anda atau coba muat ulang halaman ini.
       </p>
 
       <button
         onClick={() => window.location.reload()}
-        className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-container text-on-primary font-medium text-sm transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background"
+        className="px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2 focus:ring-offset-slate-50"
       >
         Coba Muat Ulang
       </button>

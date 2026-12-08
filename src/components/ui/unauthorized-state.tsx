@@ -20,7 +20,7 @@ export function UnauthorizedState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center text-center p-8 rounded-2xl bg-card border border-border min-h-[360px] shadow-sm max-w-lg mx-auto my-6",
+        "flex flex-col items-center justify-center text-center p-8 rounded-xl bg-white border border-slate-200 min-h-[360px] shadow-[0_1px_2px_rgba(15,23,42,0.04)] max-w-lg mx-auto my-6",
         className
       )}
     >
@@ -31,10 +31,10 @@ export function UnauthorizedState({
         height={105}
         className="mb-4"
       />
-      <h3 className="font-headline-sm text-headline-sm font-semibold text-on-surface mb-2">
+      <h3 className="font-headline-sm text-lg font-semibold text-slate-900 mb-2">
         {title}
       </h3>
-      <p className="font-body-sm text-body-sm text-muted-foreground mb-6 max-w-sm">
+      <p className="font-body-sm text-sm text-slate-600 mb-6 max-w-sm">
         {description ||
           `Halaman atau fitur ini membutuhkan kewenangan otorisasi khusus ${
             requiredRole ? `(peran: ${requiredRole})` : ""
