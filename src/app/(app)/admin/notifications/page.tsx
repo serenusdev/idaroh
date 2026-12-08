@@ -46,14 +46,14 @@ export default function AdminNotificationsPage() {
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-on-surface mt-1">Uji push notification</h1>
         <p className="text-sm text-muted-foreground mt-1">Pastikan aplikasi mobile sudah dibuka dan perangkat sudah memberi izin notifikasi.</p>
       </header>
-      <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
+      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-4">
         <h2 className="font-semibold">Kirim ke perangkat saya</h2>
         <p className="text-sm text-muted-foreground">Uji ini hanya dikirim ke perangkat akunmu. Penerimaan FCM bukan bukti notifikasi sudah tampil di perangkat.</p>
         <button type="button" onClick={send} disabled={sending} className="h-11 px-5 rounded-xl bg-primary text-on-primary text-sm font-semibold disabled:opacity-50">{sending ? "Memproses…" : "Kirim push uji"}</button>
         <div className="rounded-xl bg-surface-container-low p-3 text-sm" aria-live="polite">{notice}</div>
       </section>
       {hasAnyRole(user, ["super_admin"]) && (
-        <section className="rounded-2xl border border-border bg-card p-6 space-y-3">
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-3">
           <div className="flex items-center justify-between gap-3"><h2 className="font-semibold">Antrean pengiriman</h2><button type="button" onClick={() => void summaryQuery.refetch()} className="text-sm text-primary underline">Perbarui</button></div>
           {summaryError ? <p role="alert" className="text-sm text-destructive">Antrean belum dapat dimuat. Periksa migrasi dan koneksi database.</p> : summary ? (
             <dl className="grid grid-cols-3 gap-3 text-sm">
@@ -66,7 +66,7 @@ export default function AdminNotificationsPage() {
         </section>
       )}
       {hasAnyRole(user, ["super_admin"]) && (
-        <section className="rounded-2xl border border-border bg-card p-6 space-y-3">
+        <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-3">
           <div className="flex items-center justify-between gap-3"><h2 className="font-semibold">Antrean email</h2><button type="button" onClick={() => void emailQuery.refetch()} className="text-sm text-primary underline">Perbarui</button></div>
           {emailError ? <p role="alert" className="text-sm text-destructive">Antrean email belum dapat dimuat. Periksa migrasi dan koneksi database.</p> : emailSummary ? (
             <>

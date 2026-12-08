@@ -21,7 +21,7 @@ const EMPTY: LiveTelemetry = {
 };
 
 function Metric({ label, value, tone = "text-primary" }: { label: string; value: number; tone?: string }) {
-  return <div className="rounded-xl border border-border bg-card p-4"><p className="text-sm text-muted-foreground">{label}</p><p className={`mt-2 text-2xl font-semibold tabular-nums ${tone}`}>{value}</p></div>;
+  return <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"><p className="text-sm text-slate-600">{label}</p><p className={`mt-2 text-2xl font-semibold tabular-nums ${tone}`}>{value}</p></div>;
 }
 
 function TrendChart({ data }: { data: LiveTelemetry["attendanceTrend"] }) {

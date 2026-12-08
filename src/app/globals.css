@@ -260,6 +260,13 @@
   }
 }
 
+@layer utilities {
+  /* Keep legacy route markup on the same 12px workspace radius during migration. */
+  .rounded-2xl { border-radius: 0.75rem; }
+  .shadow-xs, .shadow-2xs { box-shadow: 0 1px 2px rgb(15 23 42 / 0.04); }
+  .tabular-nums { font-variant-numeric: tabular-nums; }
+}
+
 .app-workspace {
   min-width: 0;
   accent-color: hsl(var(--primary));

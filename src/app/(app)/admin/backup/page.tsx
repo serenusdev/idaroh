@@ -55,7 +55,7 @@ export default function AdminBackupPage() {
           <p className="text-xs text-muted-foreground mt-1">Catat jumlah record saja, tanpa membuat artefak backup.</p>
         </button>
       </section>
-      <section className="rounded-2xl border border-border bg-card overflow-hidden">
+      <section className="rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">
         <div className="p-5 border-b border-border"><h2 className="font-semibold">Riwayat manifest dan verifikasi</h2></div>
         <div className="divide-y divide-border">
           {runs.length === 0 ? <p className="p-5 text-sm text-muted-foreground">Belum ada catatan manifest.</p> : runs.map((item) => {
