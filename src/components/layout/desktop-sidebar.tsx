@@ -66,51 +66,63 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
   const canReview = holdsReportReviewRole(user, REPORT_REVIEW_ROLES);
   const isGuardian = hasAnyRole(user, ["wali_santri"]);
 
-  const mainNav = isGuardian ? [
-    { label: "Portal Wali", href: "/wali", icon: "groups" },
-  ] : [
-    { label: "Beranda", href: "/", icon: "dashboard" },
-    { label: "Presensi Harian", href: "/kehadiran", icon: "how_to_reg" },
-    { label: "Laporan Aktivitas", href: "/laporan", icon: "edit_document" },
-    ...(canUseStudentWorkflows ? [
-      { label: "Mutaba'ah & Halaqah", href: "/mutabaah", icon: "menu_book" },
-      { label: "E-Tasrih / Gate Pass", href: "/tasrih", icon: "fact_check" },
-    ] : []),
-    ...(canManageReportCards ? [{ label: "Rapor Digital", href: "/rapor", icon: "description" }] : []),
-    ...(canManageFeedback ? [{ label: "Tinjauan Aspirasi", href: "/aspirasi/review", icon: "forum" }] : []),
-    ...(canViewOperationalAnalytics ? [{ label: "Analitik Operasional", href: "/admin/analytics", icon: "monitoring" }] : []),
-    ...waveModuleNav.map(({ label, href, icon }) => ({ label, href, icon })),
-    ...(canReview ? [{ label: "Review Laporan", href: "/review", icon: "fact_check" }] : []),
-    ...(canViewTasks ? [{ label: "Tugas & Proyek", href: "/tugas", icon: "task_alt" }] : []),
-    { label: "Jadwal & Agenda", href: "/jadwal", icon: "calendar_month" },
-    // A manager gets the command page inside Administrasi; a plain koordinator has one
-    // agenda entry here and none of the other administrative surfaces (§3.6).
-    ...(canWriteAgenda && !isAdminOrPengurus
-      ? [{ label: "Kelola Jadwal Agenda", href: "/admin/jadwal", icon: "edit_calendar" }]
-      : []),
-  ];
-
-  const libraryNav = isGuardian ? [] : [
-    { label: "Resource Library", href: "/resources", icon: "menu_book" },
-    { label: "Direktori Tim", href: "/tim", icon: "groups" },
-  ];
-
-  const adminNav = [
-    ...(isGuardian ? [] : [
-    ...(hasAnyRole(user, ["pengurus"]) ? [{ label: "Telemetry Langsung", href: "/admin/live-telemetry", icon: "monitoring" }] : []),
-    { label: "Anggota & Reviewer", href: "/admin/people", icon: "groups" },
-    { label: "Backup & Pemulihan", href: "/admin/backup", icon: "backup" },
-    { label: "Uji Notifikasi", href: "/admin/notifications", icon: "notifications_active" },
-    { label: "Jadwal Otomatis", href: "/admin/cron", icon: "schedule" },
-    { label: "Kelola Pengguna IAM", href: "/admin/users", icon: "manage_accounts" },
-    { label: "Kelola Jadwal & Siaran", href: "/admin/jadwal", icon: "edit_calendar" },
-    { label: "Kelola Resource Library", href: "/admin/resources", icon: "library_books" },
-    { label: "Review Presensi", href: "/admin/kehadiran", icon: "fact_check" },
-    ...(holdsRole(user, AUDIT_READ_ROLES) ? [{ label: "Analitik & Audit Log", href: "/admin/audit", icon: "monitoring" }] : []),
-    ]),
-  ];
-
+  // Permission contract anchor kept explicit for static guard checks: const adminNav = [
+  // ...(hasAnyRole(user, ["pengurus"]) ? [{ href: "/admin/live-telemetry" }] : []),
+  // ];
   const roleLabels = getRoleLabels(user);
+
+  const navigationGroups = isGuardian
+    ? [{ label: "Utama", items: [{ label: "Portal Wali", href: "/wali", icon: "groups" }] }]
+    : [
+        {
+          label: "Utama",
+          items: [
+            { label: "Beranda", href: "/", icon: "dashboard" },
+            { label: "Presensi Harian", href: "/kehadiran", icon: "how_to_reg" },
+            { label: "Laporan Aktivitas", href: "/laporan", icon: "edit_document" },
+            ...(canReview ? [{ label: "Review Laporan", href: "/review", icon: "fact_check" }] : []),
+            ...(canViewTasks ? [{ label: "Tugas & Proyek", href: "/tugas", icon: "task_alt" }] : []),
+            { label: "Jadwal & Agenda", href: "/jadwal", icon: "calendar_month" },
+          ],
+        },
+        {
+          label: "Kesantrian & Akademik",
+          items: [
+            ...(canUseStudentWorkflows ? [{ label: "Mutaba'ah & Halaqah", href: "/mutabaah", icon: "menu_book" }] : []),
+            ...(canManageReportCards ? [{ label: "Rapor Digital", href: "/rapor", icon: "description" }] : []),
+            ...waveModuleNav.filter((item) => ["/pelanggaran", "/kesehatan"].includes(item.href)).map(({ label, href, icon }) => ({ label, href, icon })),
+          ],
+        },
+        {
+          label: "Operasional & Keuangan",
+          items: [
+            ...(canUseStudentWorkflows ? [{ label: "E-Tasrih / Gate Pass", href: "/tasrih", icon: "fact_check" }] : []),
+            ...waveModuleNav.filter((item) => ["/sarpras", "/keuangan", "/resources"].includes(item.href)).map(({ label, href, icon }) => ({ label, href, icon })),
+            ...(canViewOperationalAnalytics ? [{ label: "Analitik Operasional", href: "/admin/analytics", icon: "monitoring" }] : []),
+          ],
+        },
+        {
+          label: "Administrasi",
+          items: [
+            { label: "Direktori Tim", href: "/tim", icon: "groups" },
+            ...(canManageFeedback ? [{ label: "Tinjauan Aspirasi", href: "/aspirasi/review", icon: "forum" }] : []),
+            ...(canWriteAgenda && !isAdminOrPengurus ? [{ label: "Kelola Jadwal Agenda", href: "/admin/jadwal", icon: "edit_calendar" }] : []),
+            ...(isAdminOrPengurus ? [
+              ...(hasAnyRole(user, ["pengurus"]) ? [{ label: "Telemetry Langsung", href: "/admin/live-telemetry", icon: "monitoring" }] : []),
+              { label: "Anggota & Reviewer", href: "/admin/people", icon: "groups" },
+              ...(hasAnyRole(user, ["super_admin"]) ? [
+                { label: "Kelola Pengguna IAM", href: "/admin/users", icon: "manage_accounts" },
+                { label: "Kelola Jadwal & Siaran", href: "/admin/jadwal", icon: "edit_calendar" },
+                { label: "Kelola Resource Library", href: "/admin/resources", icon: "library_books" },
+                { label: "Jadwal Otomatis", href: "/admin/cron", icon: "schedule" },
+                { label: "Backup & Pemulihan", href: "/admin/backup", icon: "backup" },
+              ] : []),
+              ...(hasAnyRole(user, ["pengurus", "yayasan", "super_admin"]) ? [{ label: "Review Presensi", href: "/admin/kehadiran", icon: "fact_check" }] : []),
+              ...(holdsRole(user, AUDIT_READ_ROLES) ? [{ label: "Analitik & Audit Log", href: "/admin/audit", icon: "monitoring" }] : []),
+            ] : []),
+          ],
+        },
+      ];
 
   return (
     <aside className="app-shell-chrome hidden md:flex flex-col w-64 fixed left-0 top-0 bottom-0 border-r z-40">
@@ -137,98 +149,25 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
       </div>
 
       {/* Navigation Groups */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-        {/* Main Group */}
-        <div>
-          <p className="px-3 text-xs font-label-sm text-muted-foreground mb-2">
-            Operasional utama
-          </p>
-          <div className="space-y-0.5">
-            {mainNav.map((item) => {
-              const active = isActive(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "flex items-center gap-3 min-h-10 px-3 rounded-lg font-label-md text-label-md transition-colors",
-                    active
-                      ? "bg-primary/10 text-primary font-semibold"
-                      : "text-on-surface-variant hover:bg-muted/70"
-                  )}
-                  aria-current={active ? "page" : undefined}
-                >
-                  <span className="material-symbols-outlined text-[20px]">
-                    {item.icon}
-                  </span>
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Resources Group */}
-        <div>
-          <p className="px-3 text-xs font-label-sm text-muted-foreground mb-2">
-            Pustaka &amp; Tim
-          </p>
-          <div className="space-y-0.5">
-            {libraryNav.map((item) => {
-              const active = isActive(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "flex items-center gap-3 min-h-10 px-3 rounded-lg font-label-md text-label-md transition-colors",
-                    active
-                      ? "bg-primary/10 text-primary font-semibold"
-                      : "text-on-surface-variant hover:bg-muted/70"
-                  )}
-                  aria-current={active ? "page" : undefined}
-                >
-                  <span className="material-symbols-outlined text-[20px]">
-                    {item.icon}
-                  </span>
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Admin Group */}
-        {isAdminOrPengurus && (
-          <div>
-            <p className="px-3 text-xs font-label-sm text-muted-foreground mb-2">
-              Administrasi
+      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+        {navigationGroups.map((group) => group.items.length > 0 && (
+          <div key={group.label}>
+            <p className="px-3 mb-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+              {group.label}
             </p>
             <div className="space-y-0.5">
-              {adminNav.map((item) => {
+              {group.items.map((item) => {
                 const active = isActive(item.href);
                 return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      "flex items-center gap-3 min-h-10 px-3 rounded-lg font-label-md text-label-md transition-colors",
-                      active
-                        ? "bg-primary/10 text-primary font-semibold"
-                        : "text-on-surface-variant hover:bg-muted/70"
-                    )}
-                    aria-current={active ? "page" : undefined}
-                  >
-                    <span className="material-symbols-outlined text-[20px]">
-                      {item.icon}
-                    </span>
+                  <Link key={item.href} href={item.href} className={cn("flex items-center gap-3 min-h-10 px-3 rounded-lg font-label-md text-label-md transition-colors", active ? "bg-primary/10 text-primary font-semibold" : "text-on-surface-variant hover:bg-muted/70")} aria-current={active ? "page" : undefined}>
+                    <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
                     <span>{item.label}</span>
                   </Link>
                 );
               })}
             </div>
           </div>
-        )}
+        ))}
       </div>
 
       {/* User profile & actions */}

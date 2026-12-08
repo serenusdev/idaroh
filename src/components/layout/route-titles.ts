@@ -3,6 +3,9 @@
  * Gunakan getRouteTitle(pathname) untuk resolusi dengan aturan "prefix terpanjang menang".
  * Fallback: "IDAROH"
  */
+import type { UserProfile } from "@/lib/auth/types";
+import { hasAnyRole } from "@/lib/auth/role-utils";
+
 const ROUTE_TITLES: Record<string, string> = {
   '/admin/live-telemetry': 'Telemetry Langsung',
   '/admin/users': 'Manajemen Pengguna',
@@ -43,7 +46,7 @@ const ROUTE_TITLES: Record<string, string> = {
   '/jadwal': 'Jadwal & Pengumuman',
   '/resources': 'Resource Library',
   '/tim': 'Direktori Tim & Orang',
-  '/': 'Beranda Santri',
+  '/': 'Workspace Operasional',
 };
 
 /**
@@ -59,6 +62,20 @@ export function getRouteTitle(pathname: string): string {
     }
   }
   return 'IDAROH';
+}
+
+/**
+ * Beranda is a role-aware workspace, not a generic Santri page. Keep the
+ * role checks explicit and evaluate the complete roles[] set so mixed-role
+ * accounts never inherit the wrong title from a single fallback label.
+ */
+export function getWorkspaceTitle(pathname: string, user: Pick<UserProfile, "role" | "roles">): string {
+  if (pathname !== "/" && pathname !== "/beranda") return getRouteTitle(pathname);
+  if (hasAnyRole(user, ["wali_santri"])) return "Portal Wali Santri";
+  if (hasAnyRole(user, ["yayasan"])) return "Beranda Yayasan";
+  if (hasAnyRole(user, ["pengurus"])) return "Pusat Kendali Pengurus";
+  if (hasAnyRole(user, ["koordinator"])) return "Workspace Koordinator";
+  return "Beranda Santri";
 }
 
 export { ROUTE_TITLES };

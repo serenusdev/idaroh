@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { getRouteTitle } from '@/components/layout/route-titles';
+import { getRouteTitle, getWorkspaceTitle } from '@/components/layout/route-titles';
+
+const user = (role: 'santri' | 'koordinator' | 'pengurus' | 'yayasan' | 'wali_santri', roles = [role]) => ({
+  role,
+  roles,
+});
 
 describe('route title registry', () => {
   it('uses the longest matching prefix', () => {
@@ -24,5 +29,13 @@ describe('route title registry', () => {
 
   it('uses IDAROH as the fallback', () => {
     expect(getRouteTitle('/rute-tidak-dikenal')).toBe('IDAROH');
+  });
+
+  it('resolves the home workspace from the full multi-role identity', () => {
+    expect(getWorkspaceTitle('/', user('santri'))).toBe('Beranda Santri');
+    expect(getWorkspaceTitle('/', user('pengurus', ['santri', 'pengurus']))).toBe('Pusat Kendali Pengurus');
+    expect(getWorkspaceTitle('/', user('santri', ['santri', 'koordinator']))).toBe('Workspace Koordinator');
+    expect(getWorkspaceTitle('/', user('santri', ['santri', 'yayasan']))).toBe('Beranda Yayasan');
+    expect(getWorkspaceTitle('/', user('wali_santri'))).toBe('Portal Wali Santri');
   });
 });

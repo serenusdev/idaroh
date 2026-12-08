@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { formatOperationalDateTime } from "@/lib/utils";
-import { getRouteTitle } from "@/components/layout/route-titles";
+import { getWorkspaceTitle } from "@/components/layout/route-titles";
 import { UserProfile } from "@/lib/auth/types";
 import { Avatar } from "@/components/ui/avatar";
 import { DarkModeToggle } from "@/components/ui/dark-mode-toggle";
@@ -54,7 +54,7 @@ export function DesktopHeader({ user }: DesktopHeaderProps) {
   return (
     <header className="app-shell-chrome hidden md:flex h-16 fixed top-0 right-0 left-64 z-30 border-b px-6 items-center justify-between">
       <div className="min-w-0">
-        <p className="truncate text-sm font-semibold text-on-surface">{getRouteTitle(pathname)}</p>
+        <p className="truncate text-sm font-semibold text-on-surface">{getWorkspaceTitle(pathname, user)}</p>
         <p className="truncate text-xs text-muted-foreground">{user.team_name || "Pondok Quran Abdurrahman bin Auf"}</p>
       </div>
       <div className="flex items-center gap-4">

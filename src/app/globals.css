@@ -332,6 +332,15 @@
   box-shadow: none;
 }
 
+/* One calm radius system across legacy module markup. */
+.app-workspace :where(.rounded-2xl) {
+  border-radius: 0.75rem;
+}
+
+.app-workspace :where(.rounded-3xl) {
+  border-radius: 0.75rem;
+}
+
 /* Restrained scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

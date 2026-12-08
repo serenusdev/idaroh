@@ -17,6 +17,7 @@ import type { ScheduleEventItem, AnnouncementItem } from "@/modules/schedules/ty
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { LiveClock } from "@/components/ui/live-clock";
 import { Modal } from "@/components/ui/modal";
+import { getWorkspaceTitle } from "@/components/layout/route-titles";
 
 export default function BerandaPage() {
   const { user: currentUser } = useIdentity();
@@ -27,6 +28,9 @@ export default function BerandaPage() {
   // Live configs & data — stale-while-revalidate: kunjungan ulang langsung
   // menampilkan data terakhir sambil menyegarkan di latar belakang.
   const isOperationalSupervisor = holdsRole(currentUser, ["yayasan", "pengurus"]);
+  const isYayasan = holdsRole(currentUser, ["yayasan"]);
+  const isKoordinator = holdsRole(currentUser, ["koordinator"]);
+  const workspaceTitle = getWorkspaceTitle("/", currentUser);
   // §3.1: only super_admin may read the registration queue or decide on it, so the approval
   // shortcut stays out of the yayasan/pengurus dashboard instead of ending in "Unauthorized".
   const canDecideIam = holdsRole(currentUser, IAM_MUTATION_ROLES);
@@ -156,10 +160,12 @@ export default function BerandaPage() {
         <section className="grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
           <div className="space-y-2">
               <h1 className="font-headline-sm text-xl sm:text-2xl text-on-surface font-bold tracking-tight">
-                Pusat Kendali Operasional Pesantren
+                {isYayasan ? "Ringkasan Pengawasan Yayasan" : workspaceTitle}
               </h1>
               <p className="max-w-3xl font-body-sm text-xs sm:text-sm text-muted-foreground">
-                Pantau progres santri, kelola jam kebijakan, agenda jadwal, dan siaran pengumuman.
+                {isYayasan
+                  ? "Pantau kesehatan operasional secara agregat—tanpa membuka identitas santri di luar scope."
+                  : "Pantau antrean kerja, presensi, agenda, dan tugas yang membutuhkan tindakan hari ini."}
               </p>
           </div>
 
@@ -767,8 +773,11 @@ export default function BerandaPage() {
         </div>
         <div>
           <h1 className="font-headline-sm text-lg sm:text-xl font-bold text-on-surface tracking-tight">
-            Assalamu&apos;alaikum Warahmatullahi Wabarakatuh
+            {workspaceTitle}
           </h1>
+          <p className="text-sm text-muted-foreground">
+            Assalamu&apos;alaikum, {currentUser.full_name}. Berikut hal yang perlu Anda tangani hari ini.
+          </p>
           <div className="flex items-center gap-1.5 text-muted-foreground mt-0.5">
             <span className="material-symbols-outlined text-[16px]">schedule</span>
             <p className="font-body-sm text-xs sm:text-sm" id="live-server-clock">
@@ -777,6 +786,21 @@ export default function BerandaPage() {
           </div>
         </div>
       </section>
+
+      {isKoordinator && canReview && (
+        <section className="app-surface flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-3">
+            <span className="material-symbols-outlined rounded-lg bg-primary/10 p-2 text-primary" aria-hidden="true">fact_check</span>
+            <div>
+              <h2 className="font-semibold text-on-surface">Antrean review tim</h2>
+              <p className="text-sm text-muted-foreground">Tinjau laporan anggota yang ditugaskan kepada Anda. Laporan milik sendiri tidak muncul di antrean.</p>
+            </div>
+          </div>
+          <Link href="/review" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+            Buka antrean <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </Link>
+        </section>
+      )}
 
       {/* Pinned Announcement Banner */}
       {pinnedAnnouncement ? (

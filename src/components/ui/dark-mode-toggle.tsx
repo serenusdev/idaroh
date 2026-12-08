@@ -11,8 +11,8 @@ export function DarkModeToggle({ className }: { className?: string }) {
 
   React.useEffect(() => {
     const stored = localStorage.getItem("theme");
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const shouldBeDark = stored === "dark" || (!stored && prefersDark);
+    // Light is the deliberate product default. Dark mode is an explicit user choice.
+    const shouldBeDark = stored === "dark";
     if (shouldBeDark) {
       document.documentElement.classList.add("dark");
       setIsDark(true);

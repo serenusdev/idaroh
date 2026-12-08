@@ -9,7 +9,7 @@ import { DarkModeToggle } from "@/components/ui/dark-mode-toggle";
 import { UserProfile } from "@/lib/auth/types";
 import { getUnreadNotificationCountAction } from "@/modules/notifications/actions";
 import { useNotificationChanges } from "@/components/notifications/use-notification-changes";
-import { getRouteTitle } from "@/components/layout/route-titles";
+import { getWorkspaceTitle } from "@/components/layout/route-titles";
 import { hasAnyRole } from "@/lib/auth/role-utils";
 
 interface MobileHeaderProps {
@@ -39,7 +39,7 @@ export function MobileHeader({ user, title }: MobileHeaderProps) {
 
   useNotificationChanges(isGuardian ? undefined : user.id, refreshUnread);
 
-  const pageTitle = title ?? getRouteTitle(pathname);
+  const pageTitle = title ?? getWorkspaceTitle(pathname, user);
 
   return (
     <header className="app-shell-chrome md:hidden fixed top-0 inset-x-0 z-50 pt-safe border-b">
