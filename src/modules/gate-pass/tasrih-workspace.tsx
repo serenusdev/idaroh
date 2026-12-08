@@ -8,6 +8,7 @@ import type { UserProfile } from "@/lib/auth/types";
 import { GatePassScanner } from "./gate-pass-scanner";
 import { approveGatePassAction, cancelGatePassAction, getGatePassDashboardAction, requestGatePassAction } from "./actions";
 import { StudentCombobox, type StudentOption } from "./student-combobox";
+import { GATE_PASS_FLOW, gatePassFlowIndex } from "./state";
 
 type GatePassRow = {
   id: string;
@@ -27,6 +28,18 @@ type GatePassRow = {
 
 type Tab = "pending" | "approved" | "out" | "overdue" | "history";
 const STATUS_LABELS: Record<string, string> = { pending: "Menunggu", approved: "Disetujui", out: "Sedang keluar", overdue: "Terlambat", returned: "Sudah kembali", rejected: "Ditolak", cancelled: "Dibatalkan" };
+function GatePassFlow({ status }: { status: string }) {
+  const activeIndex = gatePassFlowIndex(status);
+  return (
+    <ol aria-label="Tahapan izin keluar" className="grid grid-cols-4 gap-1">
+      {GATE_PASS_FLOW.map((step, index) => {
+        const reached = index <= activeIndex;
+        const label = step === "pending" ? "Pending" : step === "approved" ? "Approved" : step === "out" ? "Out" : status === "overdue" ? "Overdue" : "Returned";
+        return <li key={step} className={`min-w-0 border-t-2 pt-1.5 text-[10px] ${reached ? "border-primary text-primary" : "border-border text-muted-foreground"}`}><span className="block truncate font-medium">{label}</span></li>;
+      })}
+    </ol>
+  );
+}
 
 function GatePassQr({ token }: { token: string }) {
   const [src, setSrc] = React.useState("");
@@ -50,6 +63,7 @@ export default function TasrihWorkspace({ user }: { user: UserProfile }) {
   const [message, setMessage] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [loading, setLoading] = React.useState(true);
+  const [isRequestOpen, setIsRequestOpen] = React.useState(false);
 
   const refresh = React.useCallback(async () => {
     setLoading(true);
@@ -87,6 +101,7 @@ export default function TasrihWorkspace({ user }: { user: UserProfile }) {
       setReason("");
       setDestination("");
       setDueBackAt("");
+      setIsRequestOpen(false);
       await refresh();
     }
   }
@@ -115,22 +130,28 @@ export default function TasrihWorkspace({ user }: { user: UserProfile }) {
   ];
 
   return (
-    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)] lg:items-start">
-      <section className="order-2 rounded-2xl border border-border bg-card p-5 lg:col-start-2 lg:row-start-1 lg:order-none">
-        <h2 className="text-lg font-semibold">Ajukan izin keluar</h2>
-        <form onSubmit={submitRequest} className="mt-4 grid gap-3 md:grid-cols-2">
+    <div className="relative flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)] lg:items-start">
+      <div className="order-1 flex flex-wrap items-center justify-between gap-3 lg:col-span-2">
+        <div><p className="text-sm font-semibold text-on-surface">Antrean izin keluar-masuk</p><p className="text-xs text-muted-foreground">Setiap perubahan waktu dan keterlambatan dicatat server dalam WIB.</p></div>
+        <button type="button" onClick={() => setIsRequestOpen(true)} className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"><span aria-hidden="true" className="material-symbols-outlined mr-1 align-middle text-[18px]">add</span>Ajukan izin</button>
+      </div>
+
+      {isRequestOpen && <div className="fixed inset-0 z-40 bg-slate-950/20" aria-hidden="true" onClick={() => setIsRequestOpen(false)} />}
+      <section className={`${isRequestOpen ? "fixed inset-y-0 right-0 z-50 block w-full max-w-xl overflow-y-auto shadow-2xl" : "hidden"} order-2 border-l border-border bg-card p-5 lg:col-start-2 lg:row-start-1 lg:order-none`} aria-label="Form pengajuan izin">
+        <div className="flex items-start justify-between gap-3"><div><h2 className="text-lg font-semibold">Ajukan izin keluar</h2><p className="mt-1 text-sm text-muted-foreground">Form akan membuat status Pending sampai disetujui petugas berwenang.</p></div><button type="button" onClick={() => setIsRequestOpen(false)} aria-label="Tutup form pengajuan" className="h-10 w-10 rounded-lg border border-border text-muted-foreground hover:bg-muted"><span aria-hidden="true" className="material-symbols-outlined">close</span></button></div>
+        <form onSubmit={submitRequest} className="mt-5 grid gap-3 md:grid-cols-2">
           {isOperator && <div className="md:col-span-2"><StudentCombobox students={students} value={studentId} onChange={setStudentId} /></div>}
           {!isOperator && <p className="text-sm text-muted-foreground md:col-span-2">Permohonan ini akan ditautkan ke santri yang terhubung dengan akun Anda.</p>}
           <label className="text-sm">Keperluan<input required minLength={3} maxLength={1000} value={reason} onChange={(event) => setReason(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
           <label className="text-sm">Tujuan<input required minLength={2} maxLength={200} value={destination} onChange={(event) => setDestination(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
           <label className="text-sm">Batas waktu kembali (WIB)<input required type="datetime-local" value={dueBackAt} onChange={(event) => setDueBackAt(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
-          <button type="submit" disabled={busy || (isOperator && !studentId)} className="self-end rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground disabled:opacity-50">Kirim pengajuan</button>
+          <button type="submit" disabled={busy || (isOperator && !studentId)} className="self-end rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground disabled:opacity-50">{busy ? "Mengirim…" : "Kirim pengajuan"}</button>
         </form>
       </section>
 
       {isOperator && <section className="order-3 rounded-2xl border border-border bg-card p-5 lg:col-start-2 lg:row-start-2 lg:order-none"><h2 className="text-lg font-semibold">Pemindai QR dua tahap</h2><p className="mb-4 text-sm text-muted-foreground">Identitas dan status ditampilkan untuk ditinjau sebelum tindakan keluar/kembali dicatat.</p><GatePassScanner onMessage={setMessage} /></section>}
 
-      <section className={`order-1 space-y-4 rounded-2xl border border-border bg-card p-5 lg:col-start-1 lg:row-start-1 lg:order-none ${isOperator ? "lg:row-span-2" : ""}`}>
+      <section className={`order-3 space-y-4 rounded-2xl border border-border bg-card p-5 lg:col-start-1 lg:row-start-1 lg:order-none ${isOperator ? "lg:row-span-2" : "lg:col-span-2"}`}>
         <div><h2 className="text-lg font-semibold">Status izin</h2><p className="text-sm text-muted-foreground">Status keterlambatan dan waktu scan dihitung oleh database berdasarkan WIB.</p></div>
         <div role="tablist" aria-label="Filter status izin" className="flex gap-2 overflow-x-auto pb-1">{tabs.map((item) => {
           const count = rows.filter((row) => {
@@ -147,6 +168,7 @@ export default function TasrihWorkspace({ user }: { user: UserProfile }) {
           return <article key={row.id} className="space-y-3 rounded-xl border border-border p-4">
             <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-semibold">{student?.full_name ?? "Santri"} <span className="tabular-nums text-sm text-muted-foreground">· {student?.nis ?? "—"}</span></p><p className="text-sm">{row.reason} · {row.destination}</p></div><span className="rounded-full bg-muted px-3 py-1 text-xs">{STATUS_LABELS[row.status] ?? row.status}</span></div>
             <p className="text-xs text-muted-foreground">Batas kembali: {dateWib(row.due_back_at)} WIB{row.actual_back_at ? ` · Kembali: ${dateWib(row.actual_back_at)} WIB` : ""}{row.returned_late ? ` · Terlambat ${row.late_minutes ?? 0} menit` : ""}</p>
+            <GatePassFlow status={row.status} />
             {showQr && <div className="flex flex-wrap items-center gap-3 rounded-lg bg-muted/30 p-3"><GatePassQr token={row.qr_token} /><div><p className="font-medium">Kartu izin digital</p><p className="text-xs text-muted-foreground">Hanya berlaku untuk status Disetujui/Sedang Keluar.</p><button type="button" onClick={() => window.print()} className="mt-2 rounded border border-border px-3 py-1.5 text-xs">Cetak kartu</button></div></div>}
             {isOperator && row.status === "pending" && <div className="flex gap-2"><button type="button" disabled={busy} onClick={() => void review(row.id, true)} className="rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">Setujui</button><button type="button" disabled={busy} onClick={() => void review(row.id, false)} className="rounded-lg border border-border px-3 py-2 text-sm">Tolak</button></div>}
             {canCancel && ["pending", "approved"].includes(row.status) && <button type="button" disabled={busy} onClick={() => void cancel(row.id)} className="rounded-lg border border-border px-3 py-2 text-sm">Batalkan izin</button>}
