@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { StudentCombobox, type StudentOption } from "@/modules/gate-pass/student-combobox";
 import { createStudentViolationAction, updateStudentViolationAction } from "./actions";
+import { canAdvanceViolation } from "@/modules/operations/state-machines";
 
 export type ViolationListItem = {
   id: string;
@@ -35,6 +36,7 @@ export default function ViolationsWorkspace({ students, violations }: { students
   const [followUps, setFollowUps] = React.useState<Record<string, string>>({});
   const [busy, setBusy] = React.useState(false);
   const [message, setMessage] = React.useState("");
+  const [isFormOpen, setIsFormOpen] = React.useState(false);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -47,6 +49,7 @@ export default function ViolationsWorkspace({ students, violations }: { students
       setViolationType("");
       setDescription("");
       setEvidence(null);
+      setIsFormOpen(false);
       router.refresh();
     }
   }
@@ -70,9 +73,11 @@ export default function ViolationsWorkspace({ students, violations }: { students
   ];
 
   return (
-    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)] lg:items-start">
-      <form onSubmit={submit} className="order-2 grid gap-4 rounded-2xl border border-border bg-card p-5 md:grid-cols-2 lg:col-start-2 lg:row-start-1 lg:order-none">
-        <div className="md:col-span-2"><h2 className="text-lg font-semibold">Catat pelanggaran & pembinaan</h2><p className="text-sm text-muted-foreground">Pencatatan dibatasi ke assignment tim aktif; bukti disimpan privat di Google Drive.</p></div>
+    <div className="relative flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)] lg:items-start">
+      <div className="order-1 flex flex-wrap items-center justify-between gap-3 lg:col-span-2"><div><p className="text-sm font-semibold">Antrean pembinaan</p><p className="text-xs text-muted-foreground">Pelapor dan penyetuju tindak lanjut tetap dipisahkan oleh server.</p></div><button type="button" onClick={() => setIsFormOpen(true)} className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"><span aria-hidden="true" className="material-symbols-outlined mr-1 align-middle text-[18px]">add</span>Catat pelanggaran</button></div>
+      {isFormOpen && <div className="fixed inset-0 z-40 bg-slate-950/20" aria-hidden="true" onClick={() => setIsFormOpen(false)} />}
+      <form onSubmit={submit} className={`${isFormOpen ? "fixed inset-y-0 right-0 z-50 block w-full max-w-xl overflow-y-auto shadow-2xl" : "hidden"} order-2 grid gap-4 border-l border-border bg-card p-5 md:grid-cols-2 lg:col-start-2 lg:row-start-1 lg:order-none`} aria-label="Form pencatatan pelanggaran">
+        <div className="flex items-start justify-between gap-3 md:col-span-2"><div><h2 className="text-lg font-semibold">Catat pelanggaran & pembinaan</h2><p className="mt-1 text-sm text-muted-foreground">Bukti disimpan privat dan status tindak lanjut diaudit.</p></div><button type="button" onClick={() => setIsFormOpen(false)} aria-label="Tutup form pelanggaran" className="h-10 w-10 rounded-lg border border-border hover:bg-muted"><span aria-hidden="true" className="material-symbols-outlined">close</span></button></div>
         <div className="md:col-span-2"><StudentCombobox students={students} value={studentId} onChange={setStudentId} /></div>
         <label className="text-sm">Jenis pelanggaran<input required minLength={2} maxLength={80} value={violationType} onChange={(event) => setViolationType(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
         <label className="text-sm">Tingkat<select value={severity} onChange={(event) => setSeverity(event.target.value as ViolationListItem["severity"])} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3"><option value="ringan">Ringan · 1 poin</option><option value="sedang">Sedang · 3 poin</option><option value="berat">Berat · 5 poin</option></select></label>
@@ -95,7 +100,7 @@ export default function ViolationsWorkspace({ students, violations }: { students
           <p className="whitespace-pre-wrap text-sm text-muted-foreground">{violation.description}</p>
           {violation.evidence_file_id && <a href={`/api/files/${violation.evidence_file_id}`} className="inline-flex rounded-lg border border-border px-3 py-2 text-sm">Lihat bukti privat</a>}
           {violation.follow_up && <p className="rounded-lg bg-muted/40 p-3 text-sm">Tindak lanjut: {violation.follow_up}</p>}
-          {!['resolved', 'dismissed'].includes(violation.status) && <div className="flex flex-wrap gap-2"><input value={followUps[violation.id] ?? ""} onChange={(event) => setFollowUps({ ...followUps, [violation.id]: event.target.value })} placeholder="Catatan pembinaan / tindak lanjut" className="min-h-10 min-w-48 flex-1 rounded-lg border border-input bg-background px-3 text-sm" />{violation.status === "reported" && <button type="button" disabled={busy} onClick={() => void update(violation, "under_review")} className="rounded-lg border border-border px-3 py-2 text-sm">Mulai pembinaan</button>}{violation.status === "under_review" && <><button type="button" disabled={busy} onClick={() => void update(violation, "resolved")} className="rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">Selesaikan</button><button type="button" disabled={busy} onClick={() => void update(violation, "dismissed")} className="rounded-lg border border-border px-3 py-2 text-sm">Tutup</button></>}</div>}
+          {!['resolved', 'dismissed'].includes(violation.status) && <div className="flex flex-wrap gap-2"><input value={followUps[violation.id] ?? ""} onChange={(event) => setFollowUps({ ...followUps, [violation.id]: event.target.value })} placeholder="Catatan pembinaan / tindak lanjut" className="min-h-10 min-w-48 flex-1 rounded-lg border border-input bg-background px-3 text-sm" />{canAdvanceViolation(violation.status, "under_review") && <button type="button" disabled={busy} onClick={() => void update(violation, "under_review")} className="rounded-lg border border-border px-3 py-2 text-sm">Mulai pembinaan</button>}{canAdvanceViolation(violation.status, "resolved") && <><button type="button" disabled={busy} onClick={() => void update(violation, "resolved")} className="rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">Selesaikan</button><button type="button" disabled={busy} onClick={() => void update(violation, "dismissed")} className="rounded-lg border border-border px-3 py-2 text-sm">Tutup</button></>}</div>}
         </article>) : <p className="rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">Tidak ada laporan pada status ini.</p>}
       </section>
     </div>

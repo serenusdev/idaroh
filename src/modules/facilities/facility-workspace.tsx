@@ -8,6 +8,7 @@ import {
   updateFacilityAssetAction,
   updateFacilityTicketAction,
 } from "./actions";
+import { canAdvanceFacilityTicket } from "@/modules/operations/state-machines";
 
 type Team = { id: string; name: string };
 type Asset = { id: string; asset_name: string; asset_category: string; location: string; team_id: string | null; quantity: number; condition: "baik" | "perlu_perbaikan" | "rusak"; status: "active" | "maintenance" | "retired" };
@@ -52,6 +53,7 @@ export default function FacilityWorkspace({
   const [resolution, setResolution] = React.useState<Record<string, string>>({});
   const [busy, setBusy] = React.useState(false);
   const [message, setMessage] = React.useState("");
+  const [isTicketOpen, setIsTicketOpen] = React.useState(false);
 
   async function createTicket(event: React.FormEvent) {
     event.preventDefault();
@@ -73,6 +75,7 @@ export default function FacilityWorkspace({
     if (result.success) {
       setForm({ title: "", description: "", location: "", urgency: "normal" });
       setEvidence(null);
+      setIsTicketOpen(false);
       router.refresh();
     }
   }
@@ -129,9 +132,11 @@ export default function FacilityWorkspace({
   ];
 
   return (
-    <div className="flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)] lg:items-start">
-      <form onSubmit={createTicket} className="order-2 grid gap-4 rounded-2xl border border-border bg-card p-5 md:grid-cols-2 lg:col-start-2 lg:row-start-1 lg:order-none">
-        <div className="md:col-span-2"><h2 className="text-lg font-semibold">Buat tiket sarpras</h2><p className="text-sm text-muted-foreground">Pilih jalur perbaikan atau pengadaan; foto bukti disimpan privat di Google Drive.</p></div>
+    <div className="relative flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)] lg:items-start">
+      <div className="order-1 flex flex-wrap items-center justify-between gap-3 lg:col-span-2"><div><p className="text-sm font-semibold">Antrean sarpras</p><p className="text-xs text-muted-foreground">Tiket bergerak dari Open ke In Progress lalu Resolved/Closed.</p></div><button type="button" onClick={() => setIsTicketOpen(true)} className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"><span aria-hidden="true" className="material-symbols-outlined mr-1 align-middle text-[18px]">add</span>Buat tiket</button></div>
+      {isTicketOpen && <div className="fixed inset-0 z-40 bg-slate-950/20" aria-hidden="true" onClick={() => setIsTicketOpen(false)} />}
+      <form onSubmit={createTicket} className={`${isTicketOpen ? "fixed inset-y-0 right-0 z-50 block w-full max-w-xl overflow-y-auto shadow-2xl" : "hidden"} order-2 grid gap-4 border-l border-border bg-card p-5 md:grid-cols-2 lg:col-start-2 lg:row-start-1 lg:order-none`} aria-label="Form tiket sarpras">
+        <div className="flex items-start justify-between gap-3 md:col-span-2"><div><h2 className="text-lg font-semibold">Buat tiket sarpras</h2><p className="mt-1 text-sm text-muted-foreground">Pilih jalur perbaikan atau pengadaan; foto bukti disimpan privat.</p></div><button type="button" onClick={() => setIsTicketOpen(false)} aria-label="Tutup form sarpras" className="h-10 w-10 rounded-lg border border-border hover:bg-muted"><span aria-hidden="true" className="material-symbols-outlined">close</span></button></div>
         <label className="text-sm">Judul<input required maxLength={160} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
         <label className="text-sm">Kategori tindak lanjut<select value={classification} onChange={(event) => setClassification(event.target.value as Ticket["classification"])} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3"><option value="repair">Perlu diperbaiki</option><option value="procurement">Perlu dibeli kembali / pengadaan</option></select></label>
         <label className="text-sm">Lokasi<input required maxLength={160} value={form.location} onChange={(event) => setForm({ ...form, location: event.target.value })} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
@@ -173,7 +178,7 @@ export default function FacilityWorkspace({
               <p className="whitespace-pre-wrap text-sm text-muted-foreground">{ticket.description}</p>
               {ticket.evidence_file_id && <a href={`/api/files/${ticket.evidence_file_id}`} className="inline-flex rounded-lg border border-border px-3 py-2 text-sm">Lihat bukti privat</a>}
               {ticket.resolution && <p className="rounded-lg bg-muted/40 p-3 text-sm">Tindak lanjut: {ticket.resolution}</p>}
-              {!['resolved', 'closed', 'rejected'].includes(ticket.status) && <div className="flex flex-wrap gap-2"><input value={resolution[ticket.id] ?? ""} onChange={(event) => setResolution({ ...resolution, [ticket.id]: event.target.value })} placeholder={ticket.status === "open" ? "Catatan proses" : "Catatan penyelesaian"} className="min-h-10 min-w-48 flex-1 rounded-lg border border-input bg-background px-3 text-sm" />{ticket.status === "open" && <button type="button" disabled={busy} onClick={() => void updateTicket(ticket, "in_progress")} className="rounded-lg border border-border px-3 py-2 text-sm">Mulai</button>}<button type="button" disabled={busy} onClick={() => void updateTicket(ticket, "resolved")} className="rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">Selesaikan</button>{canManageAssets && <button type="button" disabled={busy} onClick={() => void updateTicket(ticket, "rejected")} className="rounded-lg border border-border px-3 py-2 text-sm">Tolak</button>}</div>}
+              {(ticket.status === "open" || ticket.status === "in_progress") && <div className="flex flex-wrap gap-2"><input value={resolution[ticket.id] ?? ""} onChange={(event) => setResolution({ ...resolution, [ticket.id]: event.target.value })} placeholder={ticket.status === "open" ? "Catatan proses" : "Catatan penyelesaian"} className="min-h-10 min-w-48 flex-1 rounded-lg border border-input bg-background px-3 text-sm" />{canAdvanceFacilityTicket(ticket.status, "in_progress") && <button type="button" disabled={busy} onClick={() => void updateTicket(ticket, "in_progress")} className="rounded-lg border border-border px-3 py-2 text-sm">Mulai</button>}{canAdvanceFacilityTicket(ticket.status, "resolved") && <button type="button" disabled={busy} onClick={() => void updateTicket(ticket, "resolved")} className="rounded-lg bg-primary px-3 py-2 text-sm text-primary-foreground">Selesaikan</button>}{canManageAssets && canAdvanceFacilityTicket(ticket.status, "rejected") && <button type="button" disabled={busy} onClick={() => void updateTicket(ticket, "rejected")} className="rounded-lg border border-border px-3 py-2 text-sm">Tolak</button>}</div>}
             </article>) : <p className="rounded-xl bg-muted/40 p-4 text-sm text-muted-foreground">{hasQueueTickets ? "Tidak ada tiket dengan status ini." : "Belum ada antrean."}</p>}
           </div>;
         })}</div>
