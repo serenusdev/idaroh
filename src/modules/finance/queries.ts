@@ -33,6 +33,37 @@ export async function getFinanceDashboardAction(month: string): Promise<FinanceR
   }
 }
 
+export type FinanceAggregate = {
+  billing_month: string;
+  payment_count: number;
+  total_amount: number;
+  pending_count: number;
+  verified_count: number;
+  rejected_count: number;
+};
+
+/** Read-only, identity-free finance view for Yayasan and Pengurus oversight. */
+export async function getFinanceMonthSummaryAction(month: string): Promise<FinanceResult<FinanceAggregate>> {
+  try {
+    await requireRole(["pengurus", "yayasan"]);
+    if (!MONTH.test(month)) return { ok: false, code: "INVALID_MONTH", message: "Bulan tagihan tidak valid." };
+    const { data, error } = await (await createClient()).rpc("get_finance_month_summary", { p_billing_month: `${month}-01` });
+    if (error) return failure(error);
+    const row = Array.isArray(data) ? data[0] : data;
+    if (!row) return { ok: false, code: "FINANCE_UNAVAILABLE", message: "Ringkasan keuangan belum tersedia." };
+    return { ok: true, data: {
+      billing_month: String(row.billing_month ?? `${month}-01`),
+      payment_count: Number(row.payment_count ?? 0),
+      total_amount: Number(row.total_amount ?? 0),
+      pending_count: Number(row.pending_count ?? 0),
+      verified_count: Number(row.verified_count ?? 0),
+      rejected_count: Number(row.rejected_count ?? 0),
+    } };
+  } catch (error) {
+    return failure(error, "FORBIDDEN");
+  }
+}
+
 export async function getFinanceStudentLedgerAction(studentId: string): Promise<FinanceResult<{ balance: number; rows: unknown[] }>> {
   try {
     await requireRole(["pengurus"]);

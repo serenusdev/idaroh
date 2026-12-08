@@ -5,6 +5,7 @@ import { ArrowDownLeft, ArrowUpRight, CircleCheck, FileCheck2, WalletCards } fro
 import { StudentCombobox, type StudentOption } from "@/modules/gate-pass/student-combobox";
 import { recordPocketTransactionAction, verifyTuitionPaymentAction } from "../actions";
 import { getFinanceDashboardAction, getFinanceStudentLedgerAction } from "../queries";
+import type { FinanceAggregate } from "../queries";
 
 type Payment = {
   id: string;
@@ -23,6 +24,20 @@ type LedgerRow = { id: string; tx_type: string; amount: number; balance_after: n
 const STATUS_LABEL: Record<Payment["status"], string> = { pending: "Menunggu verifikasi", verified: "Terverifikasi", rejected: "Ditolak" };
 const MONEY = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
 const DATE = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
+
+export function FinanceAggregateWorkspace({ summary }: { summary: FinanceAggregate }) {
+  const monthLabel = new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "Asia/Jakarta" }).format(new Date(`${summary.billing_month}T12:00:00+07:00`));
+  const metrics = [
+    { label: "Total pembayaran", value: summary.payment_count, suffix: "transaksi" },
+    { label: "Nilai periode", value: MONEY.format(summary.total_amount), suffix: "akumulasi" },
+    { label: "Menunggu", value: summary.pending_count, suffix: "perlu tinjauan" },
+    { label: "Ditolak", value: summary.rejected_count, suffix: "perlu perbaikan" },
+  ];
+  return <section className="app-surface space-y-5 p-5" aria-label="Ringkasan keuangan agregat">
+    <div><h2 className="text-lg font-semibold">Pengawasan keuangan · {monthLabel}</h2><p className="mt-1 text-sm text-muted-foreground">Ringkasan tanpa nama, NIS, atau rincian santri. Detail transaksi tetap berada pada jalur bendahara.</p></div>
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{metrics.map((item) => <div key={item.label} className="rounded-xl border border-border p-4"><p className="text-xs text-muted-foreground">{item.label}</p><p className="mt-2 font-semibold tabular-nums text-on-surface">{item.value}</p><p className="mt-1 text-xs text-muted-foreground">{item.suffix}</p></div>)}</div>
+  </section>;
+}
 
 export function FinanceWorkspace({ students, initialPayments, initialMonth }: { students: StudentOption[]; initialPayments: Payment[]; initialMonth: string }) {
   const [tab, setTab] = useState<"pocket" | "tuition">("pocket");
