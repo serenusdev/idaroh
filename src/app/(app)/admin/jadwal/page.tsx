@@ -6,6 +6,7 @@ import { useIdentity } from "@/components/auth/identity-context";
 import { UnauthorizedState } from "@/components/ui/unauthorized-state";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Illustration } from "@/components/ui/illustration";
+import { RichTextEditor } from "@/components/ui/rich-text-editor";
 import { Modal } from "@/components/ui/modal";
 import {
   getEventsAction,
@@ -1038,20 +1039,8 @@ export default function AdminJadwalPage() {
                 <label htmlFor="ann-body" className="font-label-sm text-xs text-on-surface font-medium">
                   Isi Pesan Pengumuman <span className="text-error">*</span>
                 </label>
-                <textarea
-                  id="ann-body"
-                  required
-                  rows={4}
-                  value={announcementForm.bodyMarkdown}
-                  onChange={(e) =>
-                    setAnnouncementForm({
-                      ...announcementForm,
-                      bodyMarkdown: e.target.value,
-                    })
-                  }
-                  placeholder="Tuliskan isi pengumuman lengkap secara jelas..."
-                  className="w-full p-2.5 rounded-lg bg-surface-container-low text-on-surface text-sm border border-border focus:ring-2 focus:ring-primary focus:outline-none"
-                />
+                <RichTextEditor value={announcementForm.bodyMarkdown} onChange={(value) => setAnnouncementForm({ ...announcementForm, bodyMarkdown: value })} placeholder="Tuliskan isi pengumuman lengkap secara jelas..." />
+                <textarea id="ann-body" required value={announcementForm.bodyMarkdown} onChange={(e) => setAnnouncementForm({ ...announcementForm, bodyMarkdown: e.target.value })} className="sr-only" aria-hidden="true" tabIndex={-1} />
               </div>
 
               <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">

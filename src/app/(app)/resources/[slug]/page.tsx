@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { sanitizeHtml } from "@/lib/sanitize-html";
 import { getResourceBySlugAction } from "@/modules/library/actions";
 
 export default async function ResourceDetailPage({
@@ -37,7 +38,7 @@ export default async function ResourceDetailPage({
           {resource.tags.map((tag) => <span key={tag} className="rounded-full bg-surface-container px-2.5 py-1">#{tag}</span>)}
         </div>
         <h1 className="mt-4 text-3xl font-bold tracking-tight text-on-surface">{resource.name}</h1>
-        <p className="mt-2 text-base leading-relaxed text-muted-foreground">{resource.description}</p>
+        <div className="prose prose-slate mt-2 max-w-none text-muted-foreground" dangerouslySetInnerHTML={{ __html: sanitizeHtml(resource.description) }} />
         {resource.officialUrl && (
           <a href={resource.officialUrl} target="_blank" rel="noreferrer" className="mt-4 inline-flex text-sm font-semibold text-primary hover:underline">
             Buka sumber resmi
@@ -49,9 +50,7 @@ export default async function ResourceDetailPage({
         {sections.map(([title, content]) => (
           <article key={title} className="rounded-2xl border border-border bg-card p-5">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-primary">{title}</h2>
-            <p className={`mt-3 whitespace-pre-wrap text-sm leading-relaxed ${content ? "text-on-surface-variant" : "italic text-muted-foreground"}`}>
-              {content || "Belum didokumentasikan"}
-            </p>
+            {content ? <div className="prose prose-slate mt-3 max-w-none text-sm leading-relaxed" dangerouslySetInnerHTML={{ __html: sanitizeHtml(content) }} /> : <p className="mt-3 text-sm italic text-muted-foreground">Belum didokumentasikan</p>}
           </article>
         ))}
       </section>

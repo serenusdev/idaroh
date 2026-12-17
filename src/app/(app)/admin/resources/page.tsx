@@ -21,6 +21,7 @@ import {
 } from "@/modules/library/actions";
 import type { ResourceAdminInput, ResourceRevisionItem, ResourceRuleOptions } from "@/modules/library/types";
 import { hasAnyRole } from "@/lib/auth/role-utils";
+import { RichTextEditor } from "@/components/ui/rich-text-editor";
 
 const EMPTY_FORM: ResourceAdminInput = {
   name: "",
@@ -267,7 +268,7 @@ export default function AdminResourcesPage() {
           <form onSubmit={save} className="space-y-3">
             <input required value={form.name} onChange={(e) => updateField("name", e.target.value)} placeholder="Nama resource" className="w-full h-10 rounded-lg border border-border bg-surface-container-low px-3 text-sm" />
             <input required value={form.slug} onChange={(e) => updateField("slug", e.target.value)} placeholder="slug-resource" className="w-full h-10 rounded-lg border border-border bg-surface-container-low px-3 text-sm font-mono" />
-            <textarea required value={form.description} onChange={(e) => updateField("description", e.target.value)} placeholder="Deskripsi" rows={3} className="w-full rounded-lg border border-border bg-surface-container-low px-3 py-2 text-sm" />
+            <RichTextEditor value={form.description} onChange={(value) => updateField("description", value)} placeholder="Deskripsi resource" />
             <div className="grid grid-cols-2 gap-3"><select value={form.categoryId || ""} onChange={(e) => updateField("categoryId", e.target.value || null)} className="h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm"><option value="">Tanpa kategori</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select><input value={form.officialUrl || ""} onChange={(e) => updateField("officialUrl", e.target.value)} placeholder="URL resmi" className="h-10 rounded-lg border border-border bg-surface-container-low px-3 text-sm" /></div>
             <div className="grid grid-cols-2 gap-3"><select value={form.status} onChange={(e) => updateField("status", e.target.value as ResourceAdminInput["status"])} className="h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm"><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select><select value={form.visibility} onChange={(e) => updateField("visibility", e.target.value as ResourceAdminInput["visibility"])} className="h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm"><option value="internal">Internal</option><option value="restricted">Restricted</option></select></div>
             <input value={form.tags.join(", ")} onChange={(e) => updateField("tags", e.target.value.split(","))} placeholder="Tag, pisahkan dengan koma" className="w-full h-10 rounded-lg border border-border bg-surface-container-low px-3 text-sm" />
