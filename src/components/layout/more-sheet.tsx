@@ -17,6 +17,7 @@ import {
 } from "@/lib/schedule-policy";
 import { hasAnyRole } from "@/lib/auth/role-utils";
 import type { WaveModuleNavigationItem } from "./wave-module-navigation";
+import { ENABLE_TASRIH } from "@/lib/config/features";
 
 interface MoreSheetProps {
   isOpen: boolean;
@@ -220,10 +221,10 @@ export function MoreSheet({ isOpen, onClose, user, modules }: MoreSheetProps) {
               <span className="material-symbols-outlined text-primary text-[22px]">menu_book</span>
               <div className="flex-1"><span className="font-label-md text-label-md block">Mutaba&apos;ah &amp; Halaqah</span><span className="font-body-sm text-[11px] text-muted-foreground block">Catatan ibadah dan setoran Al-Qur&apos;an</span></div>
             </Link>
-            <Link href="/tasrih" onClick={onClose} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface hover:bg-accent/40 active:bg-accent transition-colors">
+            {ENABLE_TASRIH && <Link href="/tasrih" onClick={onClose} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface hover:bg-accent/40 active:bg-accent transition-colors">
               <span className="material-symbols-outlined text-primary text-[22px]">fact_check</span>
               <div className="flex-1"><span className="font-label-md text-label-md block">E-Tasrih / Gate Pass</span><span className="font-body-sm text-[11px] text-muted-foreground block">Pengajuan dan pemindaian izin keluar</span></div>
-            </Link>
+            </Link>}
           </>}
 
 

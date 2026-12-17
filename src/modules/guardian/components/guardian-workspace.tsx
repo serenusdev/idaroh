@@ -1,18 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDownToLine, HeartPulse, BookOpenCheck, DoorOpen, WalletCards } from "lucide-react";
+import { ArrowDownToLine, HeartPulse, BookOpenCheck, WalletCards } from "lucide-react";
 import { getGuardianDashboardAction, type GuardianDashboard } from "../queries";
 
 type LearningEntry = { log_date?: string; session_date?: string; checklist?: Record<string, unknown>; entry_type?: string; surah_name?: string; ayah_from?: number; ayah_to?: number; quality_grade?: string };
-type GatePass = { id: string; reason: string; destination: string; due_back_at: string; actual_back_at: string | null; status: string; created_at: string };
 type HealthEntry = { care_status: string; severity: string; created_at: string };
-type ReportCard = { id: string; term_name: string; published_at: string | null; pdf_file_id: string | null };
 type Tuition = { id: string; billing_month: string; amount: number; status: string; receipt_file_id: string | null; rejection_reason: string | null };
 
 const MONEY = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
 const DATE = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" });
-const PASS_STATUS: Record<string, string> = { pending: "Menunggu", approved: "Disetujui", out: "Sedang di luar", overdue: "Terlambat", returned: "Sudah kembali", rejected: "Ditolak", cancelled: "Dibatalkan" };
 const CARE_STATUS: Record<string, string> = { recorded: "Dicatat", under_treatment: "Dalam perawatan", referred: "Dirujuk", recovered: "Pulih" };
 const TUITION_STATUS: Record<string, string> = { pending: "Menunggu verifikasi", verified: "Terverifikasi", rejected: "Perlu perbaikan" };
 
@@ -28,9 +25,7 @@ export function GuardianWorkspace({ initial }: { initial: GuardianDashboard }) {
   const selected = data.selectedStudent;
   const mutabaah = entries<LearningEntry>(data.summary, "mutabaah");
   const halaqah = entries<LearningEntry>(data.summary, "halaqah");
-  const passes = entries<GatePass>(data.summary, "gate_passes");
   const health = entries<HealthEntry>(data.summary, "health");
-  const reports = entries<ReportCard>(data.summary, "report_cards");
   const tuition = data.tuition as Tuition[];
 
   async function chooseStudent(studentId: string) {
@@ -45,7 +40,6 @@ export function GuardianWorkspace({ initial }: { initial: GuardianDashboard }) {
 
   const latestHalaqah = halaqah[0];
   const latestMutabaah = mutabaah[0];
-  const latestPass = passes[0];
   const latestHealth = health[0];
 
   return <div className="mx-auto min-h-full w-full max-w-7xl space-y-6 bg-slate-50 p-4 pb-20 text-slate-900 sm:p-6">
@@ -70,12 +64,6 @@ export function GuardianWorkspace({ initial }: { initial: GuardianDashboard }) {
       </article>
 
       <article className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-        <h2 className="flex items-center gap-2 text-base font-semibold"><DoorOpen size={18} aria-hidden="true" /> E-Tasrih</h2>
-        {latestPass ? <><p className="mt-3 text-sm font-medium">{PASS_STATUS[latestPass.status] ?? latestPass.status}</p><p className="mt-1 text-sm text-muted-foreground">{latestPass.destination} · {latestPass.reason}</p><p className="mt-1 text-xs text-muted-foreground">Batas kembali {DATE.format(new Date(latestPass.due_back_at))}</p></> : <p className="mt-3 text-sm text-muted-foreground">Tidak ada riwayat izin keluar.</p>}
-        {passes.length > 1 && <ul className="mt-3 space-y-1 text-xs text-muted-foreground">{passes.slice(1, 4).map((pass) => <li key={pass.id}>{DATE.format(new Date(pass.created_at))} · {PASS_STATUS[pass.status] ?? pass.status} · {pass.destination}</li>)}</ul>}
-      </article>
-
-      <article className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
         <h2 className="flex items-center gap-2 text-base font-semibold"><HeartPulse size={18} aria-hidden="true" /> Kesehatan &amp; UKS</h2>
         {latestHealth ? <><p className="mt-3 text-sm font-medium">{CARE_STATUS[latestHealth.care_status] ?? latestHealth.care_status}</p><p className="mt-1 text-sm text-muted-foreground">Pembaruan {DATE.format(new Date(latestHealth.created_at))}</p><p className="mt-2 text-xs text-muted-foreground">Rincian klinis hanya tersedia bagi petugas yang berwenang.</p></> : <p className="mt-3 text-sm text-muted-foreground">Tidak ada pembaruan perawatan terbaru.</p>}
       </article>
@@ -88,10 +76,5 @@ export function GuardianWorkspace({ initial }: { initial: GuardianDashboard }) {
       </article>
     </section>
 
-    <section aria-labelledby="report-title" className="rounded-xl border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-      <div className="flex items-baseline justify-between gap-3"><h2 id="report-title" className="text-lg font-semibold">Rapor digital semester</h2><span className="text-sm text-muted-foreground">{reports.length} rapor terbit</span></div>
-      <div className="mt-2 divide-y divide-border">{reports.map((report) => <div key={report.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><p className="font-medium">{report.term_name}</p><p className="mt-1 text-xs text-muted-foreground">Terbit {report.published_at ? DATE.format(new Date(report.published_at)) : "—"}</p></div>{report.pdf_file_id ? <a href={`/api/files/${report.pdf_file_id}`} className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-border px-3 text-sm font-medium text-primary hover:bg-secondary-container"><ArrowDownToLine size={15} /> Unduh Rapor PDF</a> : <span className="text-sm text-muted-foreground">PDF belum tersedia</span>}</div>)}
-        {!reports.length && <p className="py-5 text-sm text-muted-foreground">Belum ada rapor yang dipublikasikan.</p>}</div>
-    </section>
   </div>;
 }

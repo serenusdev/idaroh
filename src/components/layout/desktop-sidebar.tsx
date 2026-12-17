@@ -20,6 +20,7 @@ import {
 } from "@/lib/schedule-policy";
 import { hasAnyRole, getRoleLabels } from "@/lib/auth/role-utils";
 import { getWaveModuleLinks } from "./wave-module-navigation";
+import { ENABLE_TASRIH } from "@/lib/config/features";
 
 interface DesktopSidebarProps {
   user: UserProfile;
@@ -94,7 +95,7 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
         {
           label: "Operasional & Keuangan",
           items: [
-            ...(canUseStudentWorkflows ? [{ label: "E-Tasrih / Gate Pass", href: "/tasrih", icon: "fact_check" }] : []),
+            ...(canUseStudentWorkflows && ENABLE_TASRIH ? [{ label: "E-Tasrih / Gate Pass", href: "/tasrih", icon: "fact_check" }] : []),
             ...waveModuleNav.filter((item) => ["/sarpras", "/keuangan", "/resources"].includes(item.href)).map(({ label, href, icon }) => ({ label, href, icon })),
             ...(canViewOperationalAnalytics ? [{ label: "Analitik Operasional", href: "/admin/analytics", icon: "monitoring" }] : []),
           ],
