@@ -7,6 +7,7 @@ import { UnauthorizedState } from "@/components/ui/unauthorized-state";
 import { cacheKeys } from "@/lib/cache-keys";
 import { useQuery } from "@tanstack/react-query";
 import { hasAnyRole } from "@/lib/auth/role-utils";
+import { AnalyticsChart } from "@/components/ui/analytics-chart";
 
 type MetricKey =
   | "attendance_on_time" | "attendance_grace" | "attendance_late" | "attendance_no_checkin"
@@ -134,6 +135,8 @@ export default function AdminAnalyticsPage() {
           <p className="mt-1 text-sm text-muted-foreground">Perlu diperiksa oleh tim</p>
         </section>
       </div>}
+
+      {!loading && !analyticsQuery.error && <AnalyticsChart title="Tren ringkasan periode" data={[{ label: "Presensi", value: data.attendance.checkedIn }, { label: "Laporan", value: data.reports.submitted }, { label: "Tugas selesai", value: data.tasks.completed }, { label: "Review backlog", value: data.reports.reviewBacklog }]} dataKey="value" />}
 
       {!canReadDrilldown && <p className="text-xs text-muted-foreground">Detail record tidak tersedia untuk peran ini.</p>}
 

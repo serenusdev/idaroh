@@ -18,6 +18,7 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { LiveClock } from "@/components/ui/live-clock";
 import { Modal } from "@/components/ui/modal";
 import { getWorkspaceTitle } from "@/components/layout/route-titles";
+import { AnalyticsChart } from "@/components/ui/analytics-chart";
 
 export default function BerandaPage() {
   const { user: currentUser } = useIdentity();
@@ -421,6 +422,8 @@ export default function BerandaPage() {
             )}
           </div>
         </section>
+
+        {isOperationalSupervisor && adminStats && <AnalyticsChart title="Ringkasan operasional" data={[{ label: "Tugas aktif", value: adminStats.activeTasks ?? 0 }, { label: "Outbox", value: adminStats.systemHealth?.pendingOutbox ?? 0 }, { label: "Cron gagal", value: adminStats.systemHealth?.failedCronRuns ?? 0 }]} dataKey="value" />}
 
         {/* Pusat Kontrol Admin (Direct Action Shortcuts) */}
         <section className="space-y-3">

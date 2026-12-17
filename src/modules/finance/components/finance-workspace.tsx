@@ -12,6 +12,7 @@ import { DataTable } from "@/components/ui/data-table";
 import type { ColumnDef } from "@tanstack/react-table";
 import { pocketTransactionSchema } from "@/lib/validations";
 import type { z } from "zod";
+import { AnalyticsChart } from "@/components/ui/analytics-chart";
 
 type Payment = {
   id: string;
@@ -42,6 +43,7 @@ export function FinanceAggregateWorkspace({ summary }: { summary: FinanceAggrega
   return <section className="app-surface space-y-5 p-5" aria-label="Ringkasan keuangan agregat">
     <div><h2 className="text-lg font-semibold">Pengawasan keuangan · {monthLabel}</h2><p className="mt-1 text-sm text-muted-foreground">Ringkasan tanpa nama, NIS, atau rincian santri. Detail transaksi tetap berada pada jalur bendahara.</p></div>
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{metrics.map((item) => <div key={item.label} className="rounded-xl border border-border p-4"><p className="text-xs text-muted-foreground">{item.label}</p><p className="mt-2 font-semibold tabular-nums text-on-surface">{item.value}</p><p className="mt-1 text-xs text-muted-foreground">{item.suffix}</p></div>)}</div>
+    <AnalyticsChart title="Komposisi pembayaran periode" data={[{ label: "Terverifikasi", value: summary.verified_count }, { label: "Menunggu", value: summary.pending_count }, { label: "Ditolak", value: summary.rejected_count }]} dataKey="value" />
   </section>;
 }
 
