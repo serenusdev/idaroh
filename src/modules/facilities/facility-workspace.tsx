@@ -11,6 +11,8 @@ import {
 import { canAdvanceFacilityTicket } from "@/modules/operations/state-machines";
 import { ResponsiveDrawer } from "@/components/ui/responsive-drawer";
 import { toast } from "sonner";
+import { DataTable } from "@/components/ui/data-table";
+import type { ColumnDef } from "@tanstack/react-table";
 
 type Team = { id: string; name: string };
 type Asset = { id: string; asset_name: string; asset_category: string; location: string; team_id: string | null; quantity: number; condition: "baik" | "perlu_perbaikan" | "rusak"; status: "active" | "maintenance" | "retired" };
@@ -132,6 +134,12 @@ export default function FacilityWorkspace({
     { value: "closed", label: TICKET_STATUS.closed },
     { value: "rejected", label: TICKET_STATUS.rejected },
   ];
+  const ticketColumns: ColumnDef<Ticket>[] = [
+    { accessorKey: "title", header: "Tiket" },
+    { accessorKey: "location", header: "Lokasi" },
+    { accessorKey: "classification", header: "Kategori" },
+    { accessorKey: "status", header: "Status", cell: ({ row }) => TICKET_STATUS[row.original.status] },
+  ];
 
   return (
     <div className="relative flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)] lg:items-start">
@@ -165,6 +173,7 @@ export default function FacilityWorkspace({
 
       <section className={`order-1 space-y-4 rounded-2xl border border-border bg-card p-5 lg:col-start-1 lg:row-start-1 lg:order-none ${canManageAssets ? "lg:row-span-2" : ""}`}>
         <div><h2 className="text-lg font-semibold">Tiket perbaikan & pengadaan</h2><p className="text-sm text-muted-foreground">Antrean perbaikan dan pengadaan ditampilkan terpisah.</p></div>
+        <DataTable columns={ticketColumns} data={visibleTickets} searchPlaceholder="Cari tiket sarpras..." emptyMessage="Belum ada tiket sarpras." getStatus={(row) => row.status} statusFilter={statusFilter} onStatusFilterChange={(value) => setStatusFilter(value as typeof statusFilter)} statusTabs={statusFilters} />
         <div role="tablist" aria-label="Filter status tiket sarpras" className="flex gap-2 overflow-x-auto pb-1">
           {statusFilters.map((filter) => {
             const count = filter.value === "all" ? tickets.length : tickets.filter((ticket) => ticket.status === filter.value).length;

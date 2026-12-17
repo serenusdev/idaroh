@@ -8,6 +8,11 @@ import { createStudentHealthLogAction, requestHealthTriageAction, updateStudentH
 import { canAdvanceHealthCare } from "@/modules/operations/state-machines";
 import { ResponsiveDrawer } from "@/components/ui/responsive-drawer";
 import { toast } from "sonner";
+import { DataTable } from "@/components/ui/data-table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { healthLogSchema } from "@/lib/validations/operational";
 
 export type HealthLogListItem = {
   id: string;
@@ -39,6 +44,7 @@ export default function HealthWorkspace({ students, logs }: { students: StudentO
   const [message, setMessage] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [isFormOpen, setIsFormOpen] = React.useState(false);
+  const { setValue, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(healthLogSchema), defaultValues: { studentId: "", symptoms: "", temperatureC: null, absenceDays: 1, severity: "routine" as const } });
 
   async function requestTriage() {
     setBusy(true);
@@ -54,8 +60,7 @@ export default function HealthWorkspace({ students, logs }: { students: StudentO
     toast.success("Saran awal AI berhasil disiapkan. Periksa dan gunakan pertimbangan tenaga kesehatan.");
   }
 
-  async function saveHealthLog(event: React.FormEvent) {
-    event.preventDefault();
+  async function saveHealthLog() {
     setBusy(true);
     setMessage("");
     const result = await createStudentHealthLogAction({
@@ -89,6 +94,12 @@ export default function HealthWorkspace({ students, logs }: { students: StudentO
 
   const selectedTriage = triage;
   const visibleLogs = careFilter === "all" ? logs : logs.filter((log) => log.care_status === careFilter);
+  const logColumns: ColumnDef<HealthLogListItem>[] = [
+    { accessorKey: "students.full_name", header: "Santri", cell: ({ row }) => `${row.original.students?.full_name ?? "Santri"} · ${row.original.students?.nis ?? "-"}` },
+    { accessorKey: "severity", header: "Urgensi" },
+    { accessorKey: "care_status", header: "Status", cell: ({ row }) => CARE_STATUS[row.original.care_status] },
+    { accessorKey: "created_at", header: "Tanggal", cell: ({ row }) => new Date(row.original.created_at).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" }) },
+  ];
   const careFilters: Array<{ value: typeof careFilter; label: string }> = [
     { value: "all", label: "Semua" },
     { value: "recorded", label: "Dicatat" },
@@ -100,13 +111,13 @@ export default function HealthWorkspace({ students, logs }: { students: StudentO
     <div className="relative flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)] lg:items-start">
       <div className="order-1 flex flex-wrap items-center justify-between gap-3 lg:col-span-2"><div><p className="text-sm font-semibold">Antrean UKS</p><p className="text-xs text-muted-foreground">Status perawatan dan saran triase ditampilkan di samping catatan.</p></div><button type="button" onClick={() => setIsFormOpen(true)} className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"><span aria-hidden="true" className="material-symbols-outlined mr-1 align-middle text-[18px]">add</span>Catat kunjungan</button></div>
       <ResponsiveDrawer open={isFormOpen} onOpenChange={setIsFormOpen} title="Catat kondisi kesehatan" description="Pencatatan manual tetap tersedia saat AI atau jaringan tidak tersedia.">
-      <form onSubmit={saveHealthLog} className="grid gap-4 md:grid-cols-2" aria-label="Form catatan kesehatan">
+      <form onSubmit={handleSubmit(() => void saveHealthLog())} className="grid gap-4 md:grid-cols-2" aria-label="Form catatan kesehatan">
         <div className="md:col-span-2"><h2 className="text-lg font-semibold">Form kesehatan</h2></div>
-        <div className="md:col-span-2"><StudentCombobox students={students} value={studentId} onChange={(value) => { setStudentId(value); setTriage(null); }} /></div>
-        <label className="text-sm md:col-span-2">Keluhan / gejala<textarea required minLength={5} maxLength={3000} rows={4} value={symptoms} onChange={(event) => { setSymptoms(event.target.value); setTriage(null); }} className="mt-1 w-full rounded-lg border border-input bg-background p-3" /></label>
-        <label className="text-sm">Suhu °C (opsional)<input type="number" min="30" max="45" step="0.1" value={temperature} onChange={(event) => { setTemperature(event.target.value); setTriage(null); }} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
-        <label className="text-sm">Perkiraan hari izin sakit<input type="number" min="0" max="30" value={absenceDays} onChange={(event) => setAbsenceDays(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /><span className="text-xs text-muted-foreground">Dihitung mulai hari ini menurut WIB.</span></label>
-        <label className="text-sm">Tingkat urgensi<select value={severity} onChange={(event) => setSeverity(event.target.value as HealthLogListItem["severity"])} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3"><option value="routine">Rutin</option><option value="urgent">Perlu segera diperiksa</option><option value="emergency">Darurat</option></select></label>
+        <div className="md:col-span-2"><StudentCombobox students={students} value={studentId} onChange={(value) => { setStudentId(value); setValue("studentId", value, { shouldValidate: true }); setTriage(null); }} />{errors.studentId?.message && <p className="mt-1 text-xs text-red-600">{String(errors.studentId.message)}</p>}</div>
+        <label className="text-sm md:col-span-2">Keluhan / gejala<textarea required minLength={5} maxLength={3000} rows={4} value={symptoms} onChange={(event) => { setSymptoms(event.target.value); setValue("symptoms", event.target.value, { shouldValidate: true }); setTriage(null); }} className="mt-1 w-full rounded-lg border border-input bg-background p-3" />{errors.symptoms?.message && <p className="mt-1 text-xs text-red-600">{String(errors.symptoms.message)}</p>}</label>
+        <label className="text-sm">Suhu °C (opsional)<input type="number" min="30" max="45" step="0.1" value={temperature} onChange={(event) => { setTemperature(event.target.value); setValue("temperatureC", event.target.value === "" ? null : Number(event.target.value), { shouldValidate: true }); setTriage(null); }} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" />{errors.temperatureC?.message && <p className="mt-1 text-xs text-red-600">{String(errors.temperatureC.message)}</p>}</label>
+        <label className="text-sm">Perkiraan hari izin sakit<input type="number" min="0" max="30" value={absenceDays} onChange={(event) => { setAbsenceDays(event.target.value); setValue("absenceDays", Number(event.target.value), { shouldValidate: true }); }} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /><span className="text-xs text-muted-foreground">Dihitung mulai hari ini menurut WIB.</span>{errors.absenceDays?.message && <p className="mt-1 text-xs text-red-600">{String(errors.absenceDays.message)}</p>}</label>
+        <label className="text-sm">Tingkat urgensi<select value={severity} onChange={(event) => { const value = event.target.value as HealthLogListItem["severity"]; setSeverity(value); setValue("severity", value, { shouldValidate: true }); }} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3"><option value="routine">Rutin</option><option value="urgent">Perlu segera diperiksa</option><option value="emergency">Darurat</option></select>{errors.severity?.message && <p className="mt-1 text-xs text-red-600">{String(errors.severity.message)}</p>}</label>
         <label className="text-sm">Bukti foto/PDF (opsional)<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(event) => setEvidence(event.target.files?.[0] ?? null)} className="mt-1 block w-full rounded-lg border border-border bg-background p-2" /></label>
         <div className="flex flex-wrap gap-2 md:col-span-2"><button type="button" disabled={busy || !studentId || symptoms.trim().length < 5} onClick={() => void requestTriage()} className="min-h-11 rounded-lg border border-border px-4 font-medium disabled:opacity-50">{busy ? "Memproses…" : "Minta saran awal Gemini (opsional)"}</button><button type="submit" disabled={busy || !studentId} className="min-h-11 rounded-lg bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">Simpan catatan manual</button></div>
         {message && <p role="status" aria-live="polite" className="text-sm text-muted-foreground md:col-span-2">{message}</p>}
@@ -122,6 +133,7 @@ export default function HealthWorkspace({ students, logs }: { students: StudentO
       </section>}
 
       <section className={`order-1 space-y-3 rounded-2xl border border-border bg-card p-5 lg:col-start-1 lg:row-start-1 lg:order-none ${selectedTriage ? "lg:row-span-2" : ""}`}><div><h2 className="text-lg font-semibold">Riwayat kesehatan</h2><p className="text-sm text-muted-foreground">Catatan klinis dan bukti hanya ditampilkan dalam scope operasional yang diizinkan.</p></div>
+        <DataTable columns={logColumns} data={visibleLogs} searchPlaceholder="Cari catatan kesehatan..." emptyMessage="Belum ada catatan kesehatan." getStatus={(row) => row.care_status} statusFilter={careFilter} onStatusFilterChange={(value) => setCareFilter(value as typeof careFilter)} statusTabs={careFilters} />
         <div role="tablist" aria-label="Filter status perawatan" className="flex gap-2 overflow-x-auto pb-1">
           {careFilters.map((filter) => {
             const count = filter.value === "all" ? logs.length : logs.filter((log) => log.care_status === filter.value).length;

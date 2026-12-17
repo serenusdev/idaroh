@@ -26,15 +26,19 @@ export const pocketTransactionSchema = z.object({
 export const healthLogSchema = z.object({
   studentId: requiredText("Santri"),
   symptoms: requiredText("Keluhan", 2000),
-  actionTaken: requiredText("Tindakan", 2000),
-  recordedAt: z.string().min(1, "Waktu pemeriksaan wajib diisi."),
+  temperatureC: z.coerce.number({ error: "Suhu harus berupa angka." }).min(30, "Suhu minimal 30°C.").max(45, "Suhu maksimal 45°C.").nullable().optional(),
+  absenceDays: z.coerce.number({ error: "Jumlah hari harus berupa angka." }).int("Jumlah hari harus bilangan bulat.").min(0, "Jumlah hari tidak boleh negatif.").max(30, "Jumlah hari maksimal 30."),
+  severity: z.enum(["routine", "urgent", "emergency"], { error: "Tingkat urgensi tidak valid." }),
+  actionTaken: z.string().trim().max(2000, "Tindakan terlalu panjang.").optional(),
+  recordedAt: z.string().optional(),
 });
 
 export const violationSchema = z.object({
   studentId: requiredText("Santri"),
-  category: requiredText("Kategori", 120),
+  category: requiredText("Jenis pelanggaran", 120),
   description: requiredText("Kronologi", 2000),
-  occurredAt: z.string().min(1, "Waktu kejadian wajib diisi."),
+  severity: z.enum(["ringan", "sedang", "berat"], { error: "Tingkat pelanggaran tidak valid." }),
+  occurredAt: z.string().optional(),
 });
 
 export const facilityTicketSchema = z.object({
@@ -67,6 +71,18 @@ export const reportCardSchema = z.object({
   subjectId: requiredText("Mata pelajaran"),
   score: z.coerce.number({ error: "Nilai harus berupa angka." }).min(0, "Nilai minimal 0.").max(100, "Nilai maksimal 100."),
   notes: z.string().trim().max(2000, "Catatan terlalu panjang.").optional(),
+});
+
+export const facilityAssetSchema = z.object({
+  name: requiredText("Nama aset", 160),
+  category: requiredText("Kategori", 120),
+  location: requiredText("Lokasi", 200),
+  quantity: z.coerce.number({ error: "Jumlah harus berupa angka." }).int("Jumlah harus bilangan bulat.").min(0, "Jumlah tidak boleh negatif."),
+});
+
+export const feedbackModerationSchema = z.object({
+  moderationNote: z.string().trim().max(1000, "Catatan moderasi maksimal 1.000 karakter."),
+  responseText: z.string().trim().max(3000, "Tanggapan maksimal 3.000 karakter."),
 });
 
 export type FinanceTransactionInput = z.infer<typeof financeTransactionSchema>;

@@ -3,6 +3,9 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { summarizeAnonymousFeedbackAction, updateAnonymousFeedbackAction } from "./actions";
+import { DataTable } from "@/components/ui/data-table";
+import { toast } from "sonner";
+import type { ColumnDef } from "@tanstack/react-table";
 
 type FeedbackRow = {
   id: string;
@@ -30,6 +33,7 @@ export default function FeedbackReviewWorkspace({ rows, canUseAi }: { rows: Feed
     setBusyId(row.id);
     const result = await updateAnonymousFeedbackAction({ id: row.id, status, moderationStatus, moderationNote: draft.note, responseText: draft.response });
     setBusyId("");
+    result.success ? toast.success("Moderasi dan tanggapan tersimpan.") : toast.error(result.message ?? "Perubahan gagal disimpan.");
     setNotice(result.success ? "Moderasi dan tanggapan tersimpan." : result.message ?? "Perubahan gagal disimpan.");
     if (result.success) router.refresh();
   }
@@ -38,6 +42,7 @@ export default function FeedbackReviewWorkspace({ rows, canUseAi }: { rows: Feed
     setNotice("");
     const result = await summarizeAnonymousFeedbackAction();
     if (!result.success) {
+      toast.error(result.message ?? "Ringkasan AI tidak tersedia; tinjau pesan secara manual.");
       setNotice(result.message ?? "Ringkasan AI tidak tersedia; tinjau pesan secara manual.");
       return;
     }
@@ -45,6 +50,12 @@ export default function FeedbackReviewWorkspace({ rows, canUseAi }: { rows: Feed
   }
 
   const visibleRows = statusFilter === "all" ? rows : rows.filter((row) => row.status === statusFilter);
+  const queueColumns: ColumnDef<FeedbackRow>[] = [
+    { accessorKey: "category", header: "Kategori" },
+    { accessorKey: "status", header: "Status" },
+    { accessorKey: "moderation_status", header: "Moderasi" },
+    { accessorKey: "created_at", header: "Diterima", cell: ({ row }) => new Date(row.original.created_at).toLocaleDateString("id-ID", { timeZone: "Asia/Jakarta" }) },
+  ];
   const statusFilters: Array<{ value: typeof statusFilter; label: string }> = [
     { value: "all", label: "Semua" },
     { value: "received", label: "Diterima" },
@@ -59,6 +70,7 @@ export default function FeedbackReviewWorkspace({ rows, canUseAi }: { rows: Feed
       {notice && <p role="status" aria-live="polite" className="text-sm text-muted-foreground">{notice}</p>}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)]">
       <section className="order-1 min-w-0 space-y-3">
+        <DataTable columns={queueColumns} data={visibleRows} searchPlaceholder="Cari antrean aspirasi..." emptyMessage="Antrean aspirasi kosong." />
         <div role="tablist" aria-label="Filter status aspirasi" className="flex gap-2 overflow-x-auto pb-1">
           {statusFilters.map((filter) => {
             const count = filter.value === "all" ? rows.length : rows.filter((row) => row.status === filter.value).length;

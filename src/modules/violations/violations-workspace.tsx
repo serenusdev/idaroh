@@ -7,6 +7,11 @@ import { createStudentViolationAction, updateStudentViolationAction } from "./ac
 import { canAdvanceViolation } from "@/modules/operations/state-machines";
 import { ResponsiveDrawer } from "@/components/ui/responsive-drawer";
 import { toast } from "sonner";
+import { DataTable } from "@/components/ui/data-table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { violationSchema } from "@/lib/validations/operational";
 
 export type ViolationListItem = {
   id: string;
@@ -39,9 +44,9 @@ export default function ViolationsWorkspace({ students, violations }: { students
   const [busy, setBusy] = React.useState(false);
   const [message, setMessage] = React.useState("");
   const [isFormOpen, setIsFormOpen] = React.useState(false);
+  const { setValue, handleSubmit, formState: { errors } } = useForm({ resolver: zodResolver(violationSchema), defaultValues: { studentId: "", category: "", severity: "ringan" as const, description: "" } });
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
+  async function submit() {
     setBusy(true);
     setMessage("");
     const result = await createStudentViolationAction({ studentId, violationType, severity, description, evidence });
@@ -66,6 +71,12 @@ export default function ViolationsWorkspace({ students, violations }: { students
   }
 
   const visibleViolations = statusFilter === "all" ? violations : violations.filter((item) => item.status === statusFilter);
+  const violationColumns: ColumnDef<ViolationListItem>[] = [
+    { accessorKey: "students.full_name", header: "Santri", cell: ({ row }) => `${row.original.students?.full_name ?? "Santri"} · ${row.original.students?.nis ?? "-"}` },
+    { accessorKey: "violation_type", header: "Jenis" },
+    { accessorKey: "severity_points", header: "Poin" },
+    { accessorKey: "status", header: "Status", cell: ({ row }) => displayStatus(row.original.status) },
+  ];
   const statusFilters: Array<{ value: typeof statusFilter; label: string }> = [
     { value: "all", label: "Semua" },
     { value: "reported", label: "Dilaporkan" },
@@ -78,12 +89,12 @@ export default function ViolationsWorkspace({ students, violations }: { students
     <div className="relative flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)] lg:items-start">
       <div className="order-1 flex flex-wrap items-center justify-between gap-3 lg:col-span-2"><div><p className="text-sm font-semibold">Antrean pembinaan</p><p className="text-xs text-muted-foreground">Pelapor dan penyetuju tindak lanjut tetap dipisahkan oleh server.</p></div><button type="button" onClick={() => setIsFormOpen(true)} className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"><span aria-hidden="true" className="material-symbols-outlined mr-1 align-middle text-[18px]">add</span>Catat pelanggaran</button></div>
       <ResponsiveDrawer open={isFormOpen} onOpenChange={setIsFormOpen} title="Catat pelanggaran & pembinaan" description="Bukti disimpan privat dan status tindak lanjut diaudit.">
-      <form onSubmit={submit} className="grid gap-4 md:grid-cols-2" aria-label="Form pencatatan pelanggaran">
+      <form onSubmit={handleSubmit(() => void submit())} className="grid gap-4 md:grid-cols-2" aria-label="Form pencatatan pelanggaran">
         <div className="md:col-span-2"><h2 className="text-lg font-semibold">Form pencatatan</h2></div>
-        <div className="md:col-span-2"><StudentCombobox students={students} value={studentId} onChange={setStudentId} /></div>
-        <label className="text-sm">Jenis pelanggaran<input required minLength={2} maxLength={80} value={violationType} onChange={(event) => setViolationType(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
-        <label className="text-sm">Tingkat<select value={severity} onChange={(event) => setSeverity(event.target.value as ViolationListItem["severity"])} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3"><option value="ringan">Ringan · 1 poin</option><option value="sedang">Sedang · 3 poin</option><option value="berat">Berat · 5 poin</option></select></label>
-        <label className="text-sm md:col-span-2">Kronologi<textarea required minLength={5} maxLength={4000} rows={4} value={description} onChange={(event) => setDescription(event.target.value)} className="mt-1 w-full rounded-lg border border-input bg-background p-3" /></label>
+        <div className="md:col-span-2"><StudentCombobox students={students} value={studentId} onChange={(value) => { setStudentId(value); setValue("studentId", value, { shouldValidate: true }); }} />{errors.studentId?.message && <p className="mt-1 text-xs text-red-600">{String(errors.studentId.message)}</p>}</div>
+        <label className="text-sm">Jenis pelanggaran<input required minLength={2} maxLength={80} value={violationType} onChange={(event) => { setViolationType(event.target.value); setValue("category", event.target.value, { shouldValidate: true }); }} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" />{errors.category?.message && <p className="mt-1 text-xs text-red-600">{String(errors.category.message)}</p>}</label>
+        <label className="text-sm">Tingkat<select value={severity} onChange={(event) => { const value = event.target.value as ViolationListItem["severity"]; setSeverity(value); setValue("severity", value, { shouldValidate: true }); }} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3"><option value="ringan">Ringan · 1 poin</option><option value="sedang">Sedang · 3 poin</option><option value="berat">Berat · 5 poin</option></select>{errors.severity?.message && <p className="mt-1 text-xs text-red-600">{String(errors.severity.message)}</p>}</label>
+        <label className="text-sm md:col-span-2">Kronologi<textarea required minLength={5} maxLength={4000} rows={4} value={description} onChange={(event) => { setDescription(event.target.value); setValue("description", event.target.value, { shouldValidate: true }); }} className="mt-1 w-full rounded-lg border border-input bg-background p-3" />{errors.description?.message && <p className="mt-1 text-xs text-red-600">{String(errors.description.message)}</p>}</label>
         <label className="text-sm md:col-span-2">Foto/PDF bukti (opsional, maks. 8 MB)<input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(event) => setEvidence(event.target.files?.[0] ?? null)} className="mt-1 block w-full rounded-lg border border-border bg-background p-2" /></label>
         <button type="submit" disabled={busy || !studentId} className="min-h-11 rounded-lg bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">{busy ? "Menyimpan…" : "Simpan catatan"}</button>
         {message && <p role="status" aria-live="polite" className="self-center text-sm text-muted-foreground">{message}</p>}
@@ -92,6 +103,7 @@ export default function ViolationsWorkspace({ students, violations }: { students
 
       <section className="order-1 space-y-3 rounded-2xl border border-border bg-card p-5 lg:col-start-1 lg:row-start-1 lg:order-none">
         <div><h2 className="text-lg font-semibold">Kronologi & tindak lanjut</h2><p className="text-sm text-muted-foreground">Penutupan laporan harus dilakukan oleh petugas yang berbeda dari pelapor.</p></div>
+        <DataTable columns={violationColumns} data={visibleViolations} searchPlaceholder="Cari pelanggaran..." emptyMessage="Belum ada pelanggaran." getStatus={(row) => row.status} statusFilter={statusFilter} onStatusFilterChange={(value) => setStatusFilter(value as typeof statusFilter)} statusTabs={statusFilters} />
         <div role="tablist" aria-label="Filter status pelanggaran" className="flex gap-2 overflow-x-auto pb-1">
           {statusFilters.map((filter) => {
             const count = filter.value === "all" ? violations.length : violations.filter((item) => item.status === filter.value).length;
