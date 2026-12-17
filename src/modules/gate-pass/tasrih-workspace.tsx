@@ -9,6 +9,11 @@ import { GatePassScanner } from "./gate-pass-scanner";
 import { approveGatePassAction, cancelGatePassAction, getGatePassDashboardAction, requestGatePassAction } from "./actions";
 import { StudentCombobox, type StudentOption } from "./student-combobox";
 import { GATE_PASS_FLOW, gatePassFlowIndex } from "./state";
+import { ResponsiveDrawer } from "@/components/ui/responsive-drawer";
+import { gatePassSchema } from "@/lib/validations";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
 
 type GatePassRow = {
   id: string;
@@ -55,10 +60,9 @@ export default function TasrihWorkspace({ user }: { user: UserProfile }) {
   const isOperator = hasAnyRole(user, ["pengurus", "koordinator"]);
   const [rows, setRows] = React.useState<GatePassRow[]>([]);
   const [students, setStudents] = React.useState<StudentOption[]>([]);
-  const [studentId, setStudentId] = React.useState("");
-  const [reason, setReason] = React.useState("");
-  const [destination, setDestination] = React.useState("");
-  const [dueBackAt, setDueBackAt] = React.useState("");
+  type GatePassInput = z.infer<typeof gatePassSchema>;
+  const form = useForm<GatePassInput>({ resolver: zodResolver(gatePassSchema), defaultValues: { studentId: "", reason: "", destination: "", dueBackAt: "" } });
+  const studentId = form.watch("studentId");
   const [tab, setTab] = React.useState<Tab>("pending");
   const [message, setMessage] = React.useState("");
   const [busy, setBusy] = React.useState(false);
@@ -80,8 +84,8 @@ export default function TasrihWorkspace({ user }: { user: UserProfile }) {
 
   React.useEffect(() => { void refresh(); }, [refresh]);
   React.useEffect(() => {
-    if (!isOperator && students[0] && !studentId) setStudentId(students[0].id);
-  }, [isOperator, students, studentId]);
+    if (!isOperator && students[0] && !studentId) form.setValue("studentId", students[0].id, { shouldValidate: true });
+  }, [form, isOperator, students, studentId]);
 
   const visibleRows = rows.filter((row) => {
     if (tab === "pending") return row.status === "pending";
@@ -91,16 +95,13 @@ export default function TasrihWorkspace({ user }: { user: UserProfile }) {
     return ["returned", "rejected", "cancelled"].includes(row.status);
   });
 
-  async function submitRequest(event: React.FormEvent) {
-    event.preventDefault();
+  async function submitRequest(values: GatePassInput) {
     setBusy(true);
-    const result = await requestGatePassAction(studentId, reason, destination, dueBackAt);
+    const result = await requestGatePassAction(values.studentId, values.reason, values.destination, values.dueBackAt);
     setBusy(false);
     setMessage(result.success ? "Pengajuan izin tersimpan dan menunggu persetujuan." : result.message ?? "Pengajuan gagal.");
     if (result.success) {
-      setReason("");
-      setDestination("");
-      setDueBackAt("");
+      form.reset({ studentId: isOperator ? "" : values.studentId, reason: "", destination: "", dueBackAt: "" });
       setIsRequestOpen(false);
       await refresh();
     }
@@ -136,18 +137,16 @@ export default function TasrihWorkspace({ user }: { user: UserProfile }) {
         <button type="button" onClick={() => setIsRequestOpen(true)} className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"><span aria-hidden="true" className="material-symbols-outlined mr-1 align-middle text-[18px]">add</span>Ajukan izin</button>
       </div>
 
-      {isRequestOpen && <div className="fixed inset-0 z-40 bg-slate-950/20" aria-hidden="true" onClick={() => setIsRequestOpen(false)} />}
-      <section className={`${isRequestOpen ? "fixed inset-y-0 right-0 z-50 block w-full max-w-xl overflow-y-auto shadow-2xl" : "hidden"} order-2 border-l border-border bg-card p-5 lg:col-start-2 lg:row-start-1 lg:order-none`} aria-label="Form pengajuan izin">
-        <div className="flex items-start justify-between gap-3"><div><h2 className="text-lg font-semibold">Ajukan izin keluar</h2><p className="mt-1 text-sm text-muted-foreground">Form akan membuat status Pending sampai disetujui petugas berwenang.</p></div><button type="button" onClick={() => setIsRequestOpen(false)} aria-label="Tutup form pengajuan" className="h-10 w-10 rounded-lg border border-border text-muted-foreground hover:bg-muted"><span aria-hidden="true" className="material-symbols-outlined">close</span></button></div>
-        <form onSubmit={submitRequest} className="mt-5 grid gap-3 md:grid-cols-2">
-          {isOperator && <div className="md:col-span-2"><StudentCombobox students={students} value={studentId} onChange={setStudentId} /></div>}
+      <ResponsiveDrawer open={isRequestOpen} onOpenChange={setIsRequestOpen} title="Ajukan izin keluar" description="Form akan membuat status Pending sampai disetujui petugas berwenang.">
+        <form onSubmit={form.handleSubmit(submitRequest)} className="grid gap-3 md:grid-cols-2">
+          {isOperator && <div className="md:col-span-2"><StudentCombobox students={students} value={studentId} onChange={(value) => form.setValue("studentId", value, { shouldValidate: true })} />{form.formState.errors.studentId && <p className="mt-1 text-xs text-red-600">{form.formState.errors.studentId.message}</p>}</div>}
           {!isOperator && <p className="text-sm text-muted-foreground md:col-span-2">Permohonan ini akan ditautkan ke santri yang terhubung dengan akun Anda.</p>}
-          <label className="text-sm">Keperluan<input required minLength={3} maxLength={1000} value={reason} onChange={(event) => setReason(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
-          <label className="text-sm">Tujuan<input required minLength={2} maxLength={200} value={destination} onChange={(event) => setDestination(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
-          <label className="text-sm">Batas waktu kembali (WIB)<input required type="datetime-local" value={dueBackAt} onChange={(event) => setDueBackAt(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
+          <label className="text-sm">Keperluan<input {...form.register("reason")} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" />{form.formState.errors.reason && <p className="mt-1 text-xs text-red-600">{form.formState.errors.reason.message}</p>}</label>
+          <label className="text-sm">Tujuan<input {...form.register("destination")} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" />{form.formState.errors.destination && <p className="mt-1 text-xs text-red-600">{form.formState.errors.destination.message}</p>}</label>
+          <label className="text-sm">Batas waktu kembali (WIB)<input type="datetime-local" {...form.register("dueBackAt")} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" />{form.formState.errors.dueBackAt && <p className="mt-1 text-xs text-red-600">{form.formState.errors.dueBackAt.message}</p>}</label>
           <button type="submit" disabled={busy || (isOperator && !studentId)} className="self-end rounded-lg bg-primary px-4 py-2.5 font-medium text-primary-foreground disabled:opacity-50">{busy ? "Mengirim…" : "Kirim pengajuan"}</button>
         </form>
-      </section>
+      </ResponsiveDrawer>
 
       {isOperator && <section className="order-3 rounded-2xl border border-border bg-card p-5 lg:col-start-2 lg:row-start-2 lg:order-none"><h2 className="text-lg font-semibold">Pemindai QR dua tahap</h2><p className="mb-4 text-sm text-muted-foreground">Identitas dan status ditampilkan untuk ditinjau sebelum tindakan keluar/kembali dicatat.</p><GatePassScanner onMessage={setMessage} /></section>}
 

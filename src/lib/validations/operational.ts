@@ -6,8 +6,8 @@ const requiredText = (label: string, max = 500) =>
 export const gatePassSchema = z.object({
   studentId: requiredText("Santri"),
   reason: requiredText("Alasan", 1000),
-  departureAt: z.string().min(1, "Waktu keluar wajib diisi."),
-  expectedReturnAt: z.string().min(1, "Perkiraan kembali wajib diisi."),
+  destination: requiredText("Tujuan", 200),
+  dueBackAt: z.string().min(1, "Batas waktu kembali wajib diisi."),
 });
 
 export const financeTransactionSchema = z.object({
@@ -16,6 +16,11 @@ export const financeTransactionSchema = z.object({
   amount: z.coerce.number({ error: "Nominal harus berupa angka." }).finite("Nominal tidak valid.").positive("Nominal harus lebih besar dari Rp0."),
   transactionDate: z.string().min(1, "Tanggal transaksi wajib diisi."),
   direction: z.enum(["income", "expense"], { error: "Jenis transaksi tidak valid." }),
+});
+
+export const pocketTransactionSchema = z.object({
+  amount: z.coerce.number({ error: "Jumlah harus berupa angka." }).finite("Jumlah tidak valid.").positive("Jumlah harus lebih besar dari Rp0."),
+  note: z.string().trim().max(500, "Catatan terlalu panjang.").optional(),
 });
 
 export const healthLogSchema = z.object({

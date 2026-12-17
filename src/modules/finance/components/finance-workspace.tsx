@@ -1,11 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowDownLeft, ArrowUpRight, CircleCheck, FileCheck2, WalletCards } from "lucide-react";
 import { StudentCombobox, type StudentOption } from "@/modules/gate-pass/student-combobox";
 import { recordPocketTransactionAction, verifyTuitionPaymentAction } from "../actions";
 import { getFinanceDashboardAction, getFinanceStudentLedgerAction } from "../queries";
 import type { FinanceAggregate } from "../queries";
+import { DataTable } from "@/components/ui/data-table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { pocketTransactionSchema } from "@/lib/validations";
+import type { z } from "zod";
 
 type Payment = {
   id: string;
@@ -48,11 +54,11 @@ export function FinanceWorkspace({ students, initialPayments, initialMonth }: { 
   const [month, setMonth] = useState(initialMonth);
   const [statusFilter, setStatusFilter] = useState("all");
   const [txType, setTxType] = useState<"deposit" | "withdrawal">("deposit");
-  const [amount, setAmount] = useState("");
-  const [note, setNote] = useState("");
   const [proof, setProof] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  type PocketTransactionInput = z.output<typeof pocketTransactionSchema>;
+  const transactionForm = useForm<z.input<typeof pocketTransactionSchema>, unknown, PocketTransactionInput>({ resolver: zodResolver(pocketTransactionSchema), defaultValues: { amount: undefined, note: "" } });
 
   async function refreshLedger(id: string) {
     const result = await getFinanceStudentLedgerAction(id);
@@ -71,16 +77,18 @@ export function FinanceWorkspace({ students, initialPayments, initialMonth }: { 
     if (studentId) void refreshLedger(studentId);
   }, [studentId]);
 
-  async function submitTransaction(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submitTransaction(values: PocketTransactionInput) {
     if (!studentId) return;
+    if (txType === "withdrawal" && values.amount > balance) {
+      transactionForm.setError("amount", { type: "validate", message: "Penarikan tidak boleh melebihi saldo tersedia." });
+      return;
+    }
     setBusy(true);
     setMessage("");
-    const result = await recordPocketTransactionAction({ studentId, txType, amount: Number(amount), note, proof });
+    const result = await recordPocketTransactionAction({ studentId, txType, amount: values.amount, note: values.note ?? "", proof });
     setBusy(false);
     if (!result.ok) { setMessage(result.message); return; }
-    setAmount(""); setNote(""); setProof(null);
-    event.currentTarget.reset();
+    transactionForm.reset({ amount: undefined, note: "" }); setProof(null);
     setMessage(txType === "deposit" ? "Titipan masuk berhasil dicatat." : "Penarikan tunai berhasil dicatat.");
     await refreshLedger(studentId);
   }
@@ -96,6 +104,14 @@ export function FinanceWorkspace({ students, initialPayments, initialMonth }: { 
   }
 
   const visiblePayments = payments.filter((payment) => statusFilter === "all" || payment.status === statusFilter);
+  const paymentColumns: ColumnDef<Payment, unknown>[] = [
+    { accessorKey: "student_id", header: "Santri", cell: ({ row }) => { const student = Array.isArray(row.original.students) ? row.original.students[0] : row.original.students; return <span><span className="font-mono text-xs">{student?.nis ?? "—"}</span><span className="ml-2">{student?.full_name ?? "Santri"}</span></span>; } },
+    { accessorKey: "billing_month", header: "Bulan", cell: ({ row }) => row.original.billing_month.slice(0, 7) },
+    { accessorKey: "amount", header: "Jumlah", cell: ({ row }) => MONEY.format(Number(row.original.amount)) },
+    { accessorKey: "status", header: "Status", cell: ({ row }) => <span className={row.original.status === "verified" ? "text-success" : row.original.status === "rejected" ? "text-error" : "text-tertiary"}>{STATUS_LABEL[row.original.status]}</span> },
+    { id: "documents", header: "Dokumen", cell: ({ row }) => <span className="space-y-1">{row.original.proof_file_id && <a className="block text-primary underline underline-offset-2" href={`/api/files/${row.original.proof_file_id}`}>Bukti transfer</a>}{row.original.receipt_file_id && <a className="block text-primary underline underline-offset-2" href={`/api/files/${row.original.receipt_file_id}`}>Kuitansi PDF</a>}</span> },
+    { id: "actions", header: "Tindakan", cell: ({ row }) => row.original.status !== "verified" ? <div className="flex justify-end gap-2"><button disabled={busy} onClick={() => void decide(row.original, "rejected")} className="min-h-9 rounded-lg border border-border px-3 text-xs hover:bg-muted disabled:opacity-50">Tolak</button><button disabled={busy} onClick={() => void decide(row.original, "verified")} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-medium text-on-primary hover:bg-primary-container disabled:opacity-50"><CircleCheck size={14} /> Verifikasi</button></div> : null },
+  ];
 
   return <div className="mx-auto min-h-full w-full max-w-7xl space-y-6 p-4 pb-20 text-on-surface sm:p-6">
     <header className="flex flex-wrap items-end justify-between gap-4">
@@ -117,16 +133,18 @@ export function FinanceWorkspace({ students, initialPayments, initialMonth }: { 
           <p className="text-sm text-muted-foreground">Saldo uang saku</p>
           <p className="mt-2 font-mono text-3xl font-semibold tabular-nums text-primary">{MONEY.format(balance)}</p>
         </div>
-        <form onSubmit={submitTransaction} className="space-y-4">
+        <form onSubmit={transactionForm.handleSubmit(submitTransaction)} className="space-y-4">
           <div className="flex border-b border-border" role="group" aria-label="Jenis mutasi">
             <button type="button" aria-pressed={txType === "deposit"} onClick={() => setTxType("deposit")} className={`flex min-h-10 flex-1 items-center justify-center gap-2 border-b-2 text-sm ${txType === "deposit" ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}><ArrowDownLeft size={16} /> Titipan masuk</button>
             <button type="button" aria-pressed={txType === "withdrawal"} onClick={() => setTxType("withdrawal")} className={`flex min-h-10 flex-1 items-center justify-center gap-2 border-b-2 text-sm ${txType === "withdrawal" ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}><ArrowUpRight size={16} /> Penarikan tunai</button>
           </div>
           <label className="block text-sm font-medium">Jumlah
-            <input required type="number" min="0.01" step="0.01" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} className="mt-1 h-10 w-full rounded-lg border border-input bg-card px-3 font-mono tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" />
+            <input type="number" min="0.01" step="0.01" inputMode="decimal" {...transactionForm.register("amount")} className="mt-1 h-10 w-full rounded-lg border border-input bg-card px-3 font-mono tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" />
+            {transactionForm.formState.errors.amount && <p className="mt-1 text-xs text-red-600">{transactionForm.formState.errors.amount.message}</p>}
           </label>
           <label className="block text-sm font-medium">Catatan
-            <input maxLength={500} value={note} onChange={(event) => setNote(event.target.value)} className="mt-1 h-10 w-full rounded-lg border border-input bg-card px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" />
+            <input maxLength={500} {...transactionForm.register("note")} className="mt-1 h-10 w-full rounded-lg border border-input bg-card px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" />
+            {transactionForm.formState.errors.note && <p className="mt-1 text-xs text-red-600">{transactionForm.formState.errors.note.message}</p>}
           </label>
           <label className="block text-sm font-medium">Bukti transfer <span className="font-normal text-muted-foreground">(opsional)</span>
             <input type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(event) => setProof(event.target.files?.[0] ?? null)} className="mt-1 block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-secondary-container file:px-3 file:py-2 file:text-on-secondary-container" />
@@ -156,16 +174,7 @@ export function FinanceWorkspace({ students, initialPayments, initialMonth }: { 
           <label className="text-sm">Status<select value={statusFilter} onChange={(event) => setStatusFilter(event.target.value)} className="ml-2 h-10 rounded-lg border border-input bg-card px-3"><option value="all">Semua</option><option value="pending">Menunggu verifikasi</option><option value="verified">Terverifikasi</option><option value="rejected">Ditolak</option></select></label>
         </div>
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[760px] border-collapse text-left text-sm">
-          <thead><tr className="border-b border-border text-xs text-muted-foreground"><th className="py-3 pr-3 font-medium">Santri</th><th className="py-3 pr-3 font-medium">Bulan</th><th className="py-3 pr-3 text-right font-medium">Jumlah</th><th className="py-3 pr-3 font-medium">Status</th><th className="py-3 pr-3 font-medium">Dokumen</th><th className="py-3 text-right font-medium">Tindakan</th></tr></thead>
-          <tbody>{visiblePayments.map((payment) => {
-            const student = Array.isArray(payment.students) ? payment.students[0] : payment.students;
-            return <tr key={payment.id} className="border-b border-border align-top"><td className="py-3 pr-3"><span className="font-mono text-xs">{student?.nis ?? "—"}</span><span className="ml-2">{student?.full_name ?? "Santri"}</span></td><td className="whitespace-nowrap py-3 pr-3">{payment.billing_month.slice(0, 7)}</td><td className="whitespace-nowrap py-3 pr-3 text-right font-mono tabular-nums">{MONEY.format(Number(payment.amount))}</td><td className="py-3 pr-3"><span className={payment.status === "verified" ? "text-success" : payment.status === "rejected" ? "text-error" : "text-tertiary"}>{STATUS_LABEL[payment.status]}</span>{payment.rejection_reason && <p className="mt-1 max-w-44 text-xs text-muted-foreground">{payment.rejection_reason}</p>}</td><td className="space-y-1 py-3 pr-3">{payment.proof_file_id && <a className="block text-primary underline underline-offset-2" href={`/api/files/${payment.proof_file_id}`}>Bukti transfer</a>}{payment.receipt_file_id && <a className="block text-primary underline underline-offset-2" href={`/api/files/${payment.receipt_file_id}`}>Kuitansi PDF</a>}</td><td className="py-3 text-right">{payment.status !== "verified" && <div className="flex justify-end gap-2"><button disabled={busy} onClick={() => void decide(payment, "rejected")} className="min-h-9 rounded-lg border border-border px-3 text-xs hover:bg-muted disabled:opacity-50">Tolak</button><button disabled={busy} onClick={() => void decide(payment, "verified")} className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-medium text-on-primary hover:bg-primary-container disabled:opacity-50"><CircleCheck size={14} /> Verifikasi</button></div>}</td></tr>;
-          })}
-          {!visiblePayments.length && <tr><td colSpan={6} className="py-10 text-center text-muted-foreground">Belum ada pembayaran untuk filter ini.</td></tr>}</tbody>
-        </table>
-      </div>
+      <DataTable columns={paymentColumns} data={visiblePayments} searchPlaceholder="Cari pembayaran..." statusFilter={statusFilter} onStatusFilterChange={setStatusFilter} statusTabs={[{ value: "all", label: "Semua" }, { value: "pending", label: "Menunggu" }, { value: "verified", label: "Terverifikasi" }, { value: "rejected", label: "Ditolak" }]} emptyMessage="Belum ada pembayaran untuk filter ini." />
       <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground"><FileCheck2 size={15} aria-hidden="true" /> Kuitansi dibuat sebagai PDF privat setelah pembayaran diverifikasi.</p>
     </section>}
   </div>;
