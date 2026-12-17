@@ -35,7 +35,7 @@ export default function KehadiranPage() {
   const serverCheckedIn = attendanceBundleQuery.data?.todayStatus?.checked_in === true;
   const serverLateWindow = attendanceBundleQuery.data?.todayStatus?.late_window === true;
   const isCheckedInToday = checkedIn || serverCheckedIn;
-  const historyItems: AttendanceRecordItem[] = attendanceBundleQuery.data?.history ?? [];
+  const historyItems = React.useMemo<AttendanceRecordItem[]>(() => attendanceBundleQuery.data?.history ?? [], [attendanceBundleQuery.data?.history]);
   const policy = attendanceBundleQuery.data?.policy ?? null;
   const loadError = attendanceBundleQuery.error?.message || null;
   // Filter/sort state for attendance history (UX-08)

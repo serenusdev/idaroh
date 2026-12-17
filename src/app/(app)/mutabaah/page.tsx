@@ -21,5 +21,5 @@ export default async function MutabaahPage() {
   if (studentsError) throw studentsError;
   if (dailyLogsError) throw dailyLogsError;
   const loggedStudentIds = [...new Set((dailyLogs ?? []).map((log) => log.student_id))];
-  return <div className="app-page w-full max-w-5xl mx-auto space-y-6 pb-20"><header><h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-on-surface">Mutaba&apos;ah &amp; halaqah</h1><p className="text-base text-muted-foreground mt-2">Catatan harian terikat NIS untuk santri berakun maupun santri reguler non-gawai.</p></header><MutabaahWorkspace students={students ?? []} today={today} operator={canRecordCollectively} loggedStudentIds={loggedStudentIds} /></div>;
+  return <div className="app-page w-full max-w-5xl mx-auto space-y-6 bg-slate-50 pb-20 text-slate-900"><header><h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-900">Mutaba&apos;ah &amp; halaqah</h1><p className="mt-2 text-base text-slate-600">Catatan harian terikat NIS untuk santri berakun maupun santri reguler non-gawai.</p></header><MutabaahWorkspace students={students ?? []} today={today} operator={canRecordCollectively} loggedStudentIds={loggedStudentIds} /></div>;
 }
