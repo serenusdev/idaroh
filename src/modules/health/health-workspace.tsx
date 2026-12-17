@@ -6,6 +6,8 @@ import { StudentCombobox, type StudentOption } from "@/modules/gate-pass/student
 import type { HealthTriage } from "@/lib/ai/gemini";
 import { createStudentHealthLogAction, requestHealthTriageAction, updateStudentHealthStatusAction } from "./actions";
 import { canAdvanceHealthCare } from "@/modules/operations/state-machines";
+import { ResponsiveDrawer } from "@/components/ui/responsive-drawer";
+import { toast } from "sonner";
 
 export type HealthLogListItem = {
   id: string;
@@ -44,12 +46,12 @@ export default function HealthWorkspace({ students, logs }: { students: StudentO
     setBusy(false);
     if (!result.success) {
       setTriage(null);
-      setMessage(result.message ?? "Saran AI tidak tersedia. Catatan manual tetap dapat disimpan.");
+      toast.error(result.message ?? "Saran AI tidak tersedia. Catatan manual tetap dapat disimpan.");
       return;
     }
     setTriage(result.suggestion);
     setSeverity(result.suggestion.urgency);
-    setMessage("Saran awal AI berhasil disiapkan. Periksa dan gunakan pertimbangan tenaga kesehatan.");
+    toast.success("Saran awal AI berhasil disiapkan. Periksa dan gunakan pertimbangan tenaga kesehatan.");
   }
 
   async function saveHealthLog(event: React.FormEvent) {
@@ -66,7 +68,7 @@ export default function HealthWorkspace({ students, logs }: { students: StudentO
       evidence,
     });
     setBusy(false);
-    setMessage(result.success ? "Catatan kesehatan tersimpan; izin sakit disinkronkan bila santri memiliki akun." : result.message ?? "Catatan gagal disimpan.");
+    result.success ? toast.success("Catatan kesehatan tersimpan; izin sakit disinkronkan bila santri memiliki akun.") : toast.error(result.message ?? "Catatan gagal disimpan.");
     if (result.success) {
       setSymptoms("");
       setTemperature("");
@@ -81,7 +83,7 @@ export default function HealthWorkspace({ students, logs }: { students: StudentO
 
   async function updateStatus(log: HealthLogListItem, careStatus: HealthLogListItem["care_status"]) {
     const result = await updateStudentHealthStatusAction(log.id, careStatus);
-    setMessage(result.success ? "Status perawatan diperbarui." : result.message ?? "Status gagal diperbarui.");
+    result.success ? toast.success("Status perawatan diperbarui.") : toast.error(result.message ?? "Status gagal diperbarui.");
     if (result.success) router.refresh();
   }
 
@@ -97,9 +99,9 @@ export default function HealthWorkspace({ students, logs }: { students: StudentO
   return (
     <div className="relative flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)] lg:items-start">
       <div className="order-1 flex flex-wrap items-center justify-between gap-3 lg:col-span-2"><div><p className="text-sm font-semibold">Antrean UKS</p><p className="text-xs text-muted-foreground">Status perawatan dan saran triase ditampilkan di samping catatan.</p></div><button type="button" onClick={() => setIsFormOpen(true)} className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"><span aria-hidden="true" className="material-symbols-outlined mr-1 align-middle text-[18px]">add</span>Catat kunjungan</button></div>
-      {isFormOpen && <div className="fixed inset-0 z-40 bg-slate-950/20" aria-hidden="true" onClick={() => setIsFormOpen(false)} />}
-      <form onSubmit={saveHealthLog} className={`${isFormOpen ? "fixed inset-y-0 right-0 z-50 block w-full max-w-xl overflow-y-auto shadow-2xl" : "hidden"} order-2 grid gap-4 border-l border-border bg-card p-5 md:grid-cols-2 lg:col-start-2 lg:row-start-1 lg:order-none`} aria-label="Form catatan kesehatan">
-        <div className="flex items-start justify-between gap-3 md:col-span-2"><div><h2 className="text-lg font-semibold">Catat kondisi kesehatan</h2><p className="mt-1 text-sm text-muted-foreground">Pencatatan manual tetap tersedia saat AI atau jaringan tidak tersedia.</p></div><button type="button" onClick={() => setIsFormOpen(false)} aria-label="Tutup form kesehatan" className="h-10 w-10 rounded-lg border border-border hover:bg-muted"><span aria-hidden="true" className="material-symbols-outlined">close</span></button></div>
+      <ResponsiveDrawer open={isFormOpen} onOpenChange={setIsFormOpen} title="Catat kondisi kesehatan" description="Pencatatan manual tetap tersedia saat AI atau jaringan tidak tersedia.">
+      <form onSubmit={saveHealthLog} className="grid gap-4 md:grid-cols-2" aria-label="Form catatan kesehatan">
+        <div className="md:col-span-2"><h2 className="text-lg font-semibold">Form kesehatan</h2></div>
         <div className="md:col-span-2"><StudentCombobox students={students} value={studentId} onChange={(value) => { setStudentId(value); setTriage(null); }} /></div>
         <label className="text-sm md:col-span-2">Keluhan / gejala<textarea required minLength={5} maxLength={3000} rows={4} value={symptoms} onChange={(event) => { setSymptoms(event.target.value); setTriage(null); }} className="mt-1 w-full rounded-lg border border-input bg-background p-3" /></label>
         <label className="text-sm">Suhu °C (opsional)<input type="number" min="30" max="45" step="0.1" value={temperature} onChange={(event) => { setTemperature(event.target.value); setTriage(null); }} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
@@ -109,6 +111,7 @@ export default function HealthWorkspace({ students, logs }: { students: StudentO
         <div className="flex flex-wrap gap-2 md:col-span-2"><button type="button" disabled={busy || !studentId || symptoms.trim().length < 5} onClick={() => void requestTriage()} className="min-h-11 rounded-lg border border-border px-4 font-medium disabled:opacity-50">{busy ? "Memproses…" : "Minta saran awal Gemini (opsional)"}</button><button type="submit" disabled={busy || !studentId} className="min-h-11 rounded-lg bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">Simpan catatan manual</button></div>
         {message && <p role="status" aria-live="polite" className="text-sm text-muted-foreground md:col-span-2">{message}</p>}
       </form>
+      </ResponsiveDrawer>
 
       {selectedTriage && <section className={`order-3 space-y-3 rounded-xl border p-4 lg:col-start-2 lg:row-start-2 lg:order-none ${selectedTriage.red_flags.length || selectedTriage.urgency === "emergency" ? "border-error/50 bg-error/5" : "border-border bg-card"}`}>
         <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="font-semibold">Saran awal (bukan diagnosis)</h2><span className="rounded-full bg-muted px-3 py-1 text-xs">Urgensi: {selectedTriage.urgency}</span></div>

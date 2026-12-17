@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { StudentCombobox, type StudentOption } from "@/modules/gate-pass/student-combobox";
 import { createStudentViolationAction, updateStudentViolationAction } from "./actions";
 import { canAdvanceViolation } from "@/modules/operations/state-machines";
+import { ResponsiveDrawer } from "@/components/ui/responsive-drawer";
+import { toast } from "sonner";
 
 export type ViolationListItem = {
   id: string;
@@ -44,7 +46,7 @@ export default function ViolationsWorkspace({ students, violations }: { students
     setMessage("");
     const result = await createStudentViolationAction({ studentId, violationType, severity, description, evidence });
     setBusy(false);
-    setMessage(result.success ? "Pelanggaran dicatat secara privat." : result.message ?? "Pencatatan gagal.");
+    result.success ? toast.success("Pelanggaran dicatat secara privat.") : toast.error(result.message ?? "Pencatatan gagal.");
     if (result.success) {
       setViolationType("");
       setDescription("");
@@ -59,7 +61,7 @@ export default function ViolationsWorkspace({ students, violations }: { students
     setMessage("");
     const result = await updateStudentViolationAction(violation.id, status, followUps[violation.id] ?? "");
     setBusy(false);
-    setMessage(result.success ? "Tindak lanjut pembinaan tersimpan." : result.message ?? "Tindak lanjut gagal.");
+    result.success ? toast.success("Tindak lanjut pembinaan tersimpan.") : toast.error(result.message ?? "Tindak lanjut gagal.");
     if (result.success) router.refresh();
   }
 
@@ -75,9 +77,9 @@ export default function ViolationsWorkspace({ students, violations }: { students
   return (
     <div className="relative flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)] lg:items-start">
       <div className="order-1 flex flex-wrap items-center justify-between gap-3 lg:col-span-2"><div><p className="text-sm font-semibold">Antrean pembinaan</p><p className="text-xs text-muted-foreground">Pelapor dan penyetuju tindak lanjut tetap dipisahkan oleh server.</p></div><button type="button" onClick={() => setIsFormOpen(true)} className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"><span aria-hidden="true" className="material-symbols-outlined mr-1 align-middle text-[18px]">add</span>Catat pelanggaran</button></div>
-      {isFormOpen && <div className="fixed inset-0 z-40 bg-slate-950/20" aria-hidden="true" onClick={() => setIsFormOpen(false)} />}
-      <form onSubmit={submit} className={`${isFormOpen ? "fixed inset-y-0 right-0 z-50 block w-full max-w-xl overflow-y-auto shadow-2xl" : "hidden"} order-2 grid gap-4 border-l border-border bg-card p-5 md:grid-cols-2 lg:col-start-2 lg:row-start-1 lg:order-none`} aria-label="Form pencatatan pelanggaran">
-        <div className="flex items-start justify-between gap-3 md:col-span-2"><div><h2 className="text-lg font-semibold">Catat pelanggaran & pembinaan</h2><p className="mt-1 text-sm text-muted-foreground">Bukti disimpan privat dan status tindak lanjut diaudit.</p></div><button type="button" onClick={() => setIsFormOpen(false)} aria-label="Tutup form pelanggaran" className="h-10 w-10 rounded-lg border border-border hover:bg-muted"><span aria-hidden="true" className="material-symbols-outlined">close</span></button></div>
+      <ResponsiveDrawer open={isFormOpen} onOpenChange={setIsFormOpen} title="Catat pelanggaran & pembinaan" description="Bukti disimpan privat dan status tindak lanjut diaudit.">
+      <form onSubmit={submit} className="grid gap-4 md:grid-cols-2" aria-label="Form pencatatan pelanggaran">
+        <div className="md:col-span-2"><h2 className="text-lg font-semibold">Form pencatatan</h2></div>
         <div className="md:col-span-2"><StudentCombobox students={students} value={studentId} onChange={setStudentId} /></div>
         <label className="text-sm">Jenis pelanggaran<input required minLength={2} maxLength={80} value={violationType} onChange={(event) => setViolationType(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
         <label className="text-sm">Tingkat<select value={severity} onChange={(event) => setSeverity(event.target.value as ViolationListItem["severity"])} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3"><option value="ringan">Ringan · 1 poin</option><option value="sedang">Sedang · 3 poin</option><option value="berat">Berat · 5 poin</option></select></label>
@@ -86,6 +88,7 @@ export default function ViolationsWorkspace({ students, violations }: { students
         <button type="submit" disabled={busy || !studentId} className="min-h-11 rounded-lg bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">{busy ? "Menyimpan…" : "Simpan catatan"}</button>
         {message && <p role="status" aria-live="polite" className="self-center text-sm text-muted-foreground">{message}</p>}
       </form>
+      </ResponsiveDrawer>
 
       <section className="order-1 space-y-3 rounded-2xl border border-border bg-card p-5 lg:col-start-1 lg:row-start-1 lg:order-none">
         <div><h2 className="text-lg font-semibold">Kronologi & tindak lanjut</h2><p className="text-sm text-muted-foreground">Penutupan laporan harus dilakukan oleh petugas yang berbeda dari pelapor.</p></div>

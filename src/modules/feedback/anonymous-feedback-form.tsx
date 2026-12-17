@@ -3,6 +3,11 @@
 import * as React from "react";
 import Link from "next/link";
 import { getAnonymousFeedbackStatusAction, submitAnonymousFeedbackAction } from "./actions";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { feedbackSchema } from "@/lib/validations";
+import { toast } from "sonner";
+import type { z } from "zod";
 
 const CATEGORIES = [
   ["akademik", "Akademik"],
@@ -17,31 +22,33 @@ function statusLabel(status: string) {
 }
 
 export default function AnonymousFeedbackForm() {
-  const [category, setCategory] = React.useState<string>("akademik");
-  const [message, setMessage] = React.useState("");
+  type FeedbackInput = z.infer<typeof feedbackSchema>;
+  const form = useForm<FeedbackInput>({ resolver: zodResolver(feedbackSchema), defaultValues: { category: "akademik", message: "" } });
+  const category = form.watch("category");
+  const message = form.watch("message");
   const [trackingCode, setTrackingCode] = React.useState("");
   const [lookupCode, setLookupCode] = React.useState("");
   const [trackingStatus, setTrackingStatus] = React.useState<{ status: string; responseText: string | null; respondedAt: string | null } | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [notice, setNotice] = React.useState("");
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
+  async function submit(values: FeedbackInput) {
     setBusy(true);
     setNotice("");
     try {
-      const result = await submitAnonymousFeedbackAction({ category, teamId: null, message });
+      const result = await submitAnonymousFeedbackAction({ category: values.category, teamId: null, message: values.message });
       if (!result.success) {
-        setNotice(result.message ?? "Aspirasi gagal dikirim.");
+        toast.error(result.message ?? "Aspirasi gagal dikirim.");
         return;
       }
       setTrackingCode(result.trackingCode);
       setLookupCode(result.trackingCode);
-      setMessage("");
+      form.reset({ category: values.category, message: "" });
       setTrackingStatus(null);
-      setNotice("Aspirasi berhasil dikirim secara anonim. Simpan kode pelacakan berikut.");
+      toast.success("Aspirasi berhasil dikirim secara anonim.");
+      setNotice("Simpan kode pelacakan berikut untuk memeriksa status aspirasi.");
     } catch {
-      setNotice("Aspirasi belum terkirim karena koneksi bermasalah. Periksa jaringan lalu coba lagi.");
+      toast.error("Aspirasi belum terkirim karena koneksi bermasalah. Periksa jaringan lalu coba lagi.");
     } finally {
       setBusy(false);
     }
@@ -86,9 +93,9 @@ export default function AnonymousFeedbackForm() {
       </header>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(20rem,0.85fr)]">
       <div className="min-w-0 space-y-4">
-      <form onSubmit={submit} className="grid gap-4 rounded-2xl border border-border bg-card p-5">
-        <label className="text-sm">Kategori<select value={category} onChange={(event) => setCategory(event.target.value)} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3">{CATEGORIES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-        <label className="text-sm">Saran, kritik, atau aspirasi<textarea required minLength={10} maxLength={5000} rows={7} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Ceritakan hal yang perlu diketahui pengurus, tanpa menyebut nama atau data pribadi." className="mt-1 w-full rounded-lg border border-input bg-background p-3" /></label>
+      <form onSubmit={form.handleSubmit(submit)} className="grid gap-4 rounded-2xl border border-border bg-card p-5">
+        <label className="text-sm">Kategori<select {...form.register("category")} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3">{CATEGORIES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>{form.formState.errors.category && <p className="mt-1 text-xs text-red-600">{form.formState.errors.category.message}</p>}</label>
+        <label className="text-sm">Saran, kritik, atau aspirasi<textarea {...form.register("message")} maxLength={5000} rows={7} placeholder="Ceritakan hal yang perlu diketahui pengurus, tanpa menyebut nama atau data pribadi." className="mt-1 w-full rounded-lg border border-input bg-background p-3" />{form.formState.errors.message && <p className="mt-1 text-xs text-red-600">{form.formState.errors.message.message}</p>}</label>
         <div className="flex flex-wrap items-center justify-between gap-3"><span className="text-xs text-muted-foreground">{message.length}/5000 karakter · batas pengiriman harian berlaku</span><button type="submit" disabled={busy || message.trim().length < 10} className="min-h-11 rounded-lg bg-primary px-5 font-medium text-primary-foreground transition-colors hover:bg-primary-container disabled:opacity-50">{busy ? "Mengirim…" : "Kirim anonim"}</button></div>
       </form>
       {trackingCode && <section className="space-y-3 rounded-xl border border-primary/30 bg-card p-5"><h2 className="font-semibold">Kode pelacakan pribadi</h2><p className="font-mono break-all text-lg">{trackingCode}</p><p className="text-sm text-muted-foreground">Kode ini tidak dapat dipulihkan jika hilang. Kode tidak memuat identitas pengirim.</p><button type="button" onClick={() => void copyCode()} className="rounded-lg border border-border px-3 py-2 text-sm">Salin kode</button></section>}

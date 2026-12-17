@@ -9,6 +9,8 @@ import {
   updateFacilityTicketAction,
 } from "./actions";
 import { canAdvanceFacilityTicket } from "@/modules/operations/state-machines";
+import { ResponsiveDrawer } from "@/components/ui/responsive-drawer";
+import { toast } from "sonner";
 
 type Team = { id: string; name: string };
 type Asset = { id: string; asset_name: string; asset_category: string; location: string; team_id: string | null; quantity: number; condition: "baik" | "perlu_perbaikan" | "rusak"; status: "active" | "maintenance" | "retired" };
@@ -71,7 +73,7 @@ export default function FacilityWorkspace({
       evidence,
     });
     setBusy(false);
-    setMessage(result.success ? "Tiket sarpras tersimpan." : result.message ?? "Tiket gagal disimpan.");
+    result.success ? toast.success("Tiket sarpras tersimpan.") : toast.error(result.message ?? "Tiket gagal disimpan.");
     if (result.success) {
       setForm({ title: "", description: "", location: "", urgency: "normal" });
       setEvidence(null);
@@ -91,7 +93,7 @@ export default function FacilityWorkspace({
       quantity: Number(assetForm.quantity),
     });
     setBusy(false);
-    setMessage(result.success ? "Aset inventaris tersimpan." : result.message ?? "Aset gagal disimpan.");
+    result.success ? toast.success("Aset inventaris tersimpan.") : toast.error(result.message ?? "Aset gagal disimpan.");
     if (result.success) {
       setAssetForm({ name: "", category: "", location: "", teamId: "", quantity: "1" });
       router.refresh();
@@ -103,7 +105,7 @@ export default function FacilityWorkspace({
     setBusy(true);
     const result = await updateFacilityTicketAction(ticket.id, status, note);
     setBusy(false);
-    setMessage(result.success ? "Status tiket diperbarui." : result.message ?? "Perubahan tiket gagal.");
+    result.success ? toast.success("Status tiket diperbarui.") : toast.error(result.message ?? "Perubahan tiket gagal.");
     if (result.success) router.refresh();
   }
 
@@ -113,7 +115,7 @@ export default function FacilityWorkspace({
     setBusy(true);
     const result = await updateFacilityAssetAction(asset.id, String(data.get("condition")) as Asset["condition"], String(data.get("status")) as Asset["status"], Number(data.get("quantity")));
     setBusy(false);
-    setMessage(result.success ? "Inventaris diperbarui." : result.message ?? "Perubahan inventaris gagal.");
+    result.success ? toast.success("Inventaris diperbarui.") : toast.error(result.message ?? "Perubahan inventaris gagal.");
     if (result.success) router.refresh();
   }
 
@@ -134,9 +136,8 @@ export default function FacilityWorkspace({
   return (
     <div className="relative flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)] lg:items-start">
       <div className="order-1 flex flex-wrap items-center justify-between gap-3 lg:col-span-2"><div><p className="text-sm font-semibold">Antrean sarpras</p><p className="text-xs text-muted-foreground">Tiket bergerak dari Open ke In Progress lalu Resolved/Closed.</p></div><button type="button" onClick={() => setIsTicketOpen(true)} className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"><span aria-hidden="true" className="material-symbols-outlined mr-1 align-middle text-[18px]">add</span>Buat tiket</button></div>
-      {isTicketOpen && <div className="fixed inset-0 z-40 bg-slate-950/20" aria-hidden="true" onClick={() => setIsTicketOpen(false)} />}
-      <form onSubmit={createTicket} className={`${isTicketOpen ? "fixed inset-y-0 right-0 z-50 block w-full max-w-xl overflow-y-auto shadow-2xl" : "hidden"} order-2 grid gap-4 border-l border-border bg-card p-5 md:grid-cols-2 lg:col-start-2 lg:row-start-1 lg:order-none`} aria-label="Form tiket sarpras">
-        <div className="flex items-start justify-between gap-3 md:col-span-2"><div><h2 className="text-lg font-semibold">Buat tiket sarpras</h2><p className="mt-1 text-sm text-muted-foreground">Pilih jalur perbaikan atau pengadaan; foto bukti disimpan privat.</p></div><button type="button" onClick={() => setIsTicketOpen(false)} aria-label="Tutup form sarpras" className="h-10 w-10 rounded-lg border border-border hover:bg-muted"><span aria-hidden="true" className="material-symbols-outlined">close</span></button></div>
+      <ResponsiveDrawer open={isTicketOpen} onOpenChange={setIsTicketOpen} title="Buat tiket sarpras" description="Pilih jalur perbaikan atau pengadaan; foto bukti disimpan privat.">
+      <form onSubmit={createTicket} className="grid gap-4 md:grid-cols-2" aria-label="Form tiket sarpras">
         <label className="text-sm">Judul<input required maxLength={160} value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
         <label className="text-sm">Kategori tindak lanjut<select value={classification} onChange={(event) => setClassification(event.target.value as Ticket["classification"])} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3"><option value="repair">Perlu diperbaiki</option><option value="procurement">Perlu dibeli kembali / pengadaan</option></select></label>
         <label className="text-sm">Lokasi<input required maxLength={160} value={form.location} onChange={(event) => setForm({ ...form, location: event.target.value })} className="mt-1 h-11 w-full rounded-lg border border-input bg-background px-3" /></label>
@@ -148,6 +149,7 @@ export default function FacilityWorkspace({
         <button type="submit" disabled={busy || (requireTeamScope && !teamId)} className="min-h-11 rounded-lg bg-primary px-4 font-medium text-primary-foreground disabled:opacity-50">{busy ? "Menyimpan…" : "Kirim tiket"}</button>
         {message && <p role="status" aria-live="polite" className="self-center text-sm text-muted-foreground">{message}</p>}
       </form>
+      </ResponsiveDrawer>
 
       {canManageAssets && <section className="order-3 space-y-4 rounded-2xl border border-border bg-card p-5 lg:col-start-2 lg:row-start-2 lg:order-none">
         <div><h2 className="text-lg font-semibold">Inventaris fasilitas</h2><p className="text-sm text-muted-foreground">Pengurus mengelola aset; koordinator hanya memperbarui tiket dalam tim aktif.</p></div>
