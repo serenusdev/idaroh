@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { PwaRegister } from "@/components/pwa-register";
+import { Toaster } from "sonner";
 
 export const metadata: Metadata = {
   title: "IDAROH — Platform Operasional Terpadu",
@@ -40,6 +41,7 @@ export default function RootLayout({
       </head>
       <body className="bg-background font-body-md text-on-surface antialiased min-h-screen flex flex-col">
         <PwaRegister />
+        <Toaster position="bottom-right" richColors closeButton theme="light" />
         {children}
       </body>
     </html>
