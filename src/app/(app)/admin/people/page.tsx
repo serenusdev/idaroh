@@ -21,8 +21,8 @@ export default function AdminPeoplePage() {
   // /tim reads under the same key.
   const peopleQuery = useQuery({ queryKey: cacheKeys.people(user), queryFn: getPeopleAction });
   const teamsQuery = useQuery({ queryKey: cacheKeys.teams(user), queryFn: getTeamsAction });
-  const people: PersonProfile[] = peopleQuery.data ?? [];
-  const teams: TeamStructureItem[] = teamsQuery.data ?? [];
+  const people = React.useMemo<PersonProfile[]>(() => peopleQuery.data ?? [], [peopleQuery.data]);
+  const teams = React.useMemo<TeamStructureItem[]>(() => teamsQuery.data ?? [], [teamsQuery.data]);
   const loading = peopleQuery.isLoading || teamsQuery.isLoading;
   const loadError = peopleQuery.error?.message || teamsQuery.error?.message || null;
   const [notice, setNotice] = React.useState<string | null>(null);
