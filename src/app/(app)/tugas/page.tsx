@@ -33,6 +33,7 @@ import { TaskDiscussion } from "@/components/tasks/task-discussion";
 import { useIdentity } from "@/components/auth/identity-context";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { cacheKeys, invalidateProjects, invalidateTasks } from "@/lib/cache-keys";
+import { toast } from "sonner";
 
 type ViewTab = "my_tasks" | "kanban" | "projects";
 
@@ -56,10 +57,6 @@ export default function TugasPage() {
     queryClient.setQueryData<TaskItem[]>(tasksKey, (prev) => (prev ? updater(prev) : prev));
   const patchProjects = (updater: (prev: ProjectItem[]) => ProjectItem[]) =>
     queryClient.setQueryData<ProjectItem[]>(projectsKey, (prev) => (prev ? updater(prev) : prev));
-  const [toastMessage, setToastMessage] = React.useState<{
-    type: "success" | "error" | "info";
-    text: string;
-  } | null>(null);
 
   // Confirm dialog state for destructive actions
   const [confirmDialog, setConfirmDialog] = React.useState<{
@@ -150,9 +147,9 @@ export default function TugasPage() {
         patchTasks((prev) =>
           prev.map((t) => (t.id === vars.task.id ? { ...t, status: res.newStatus } : t))
         );
-        setToastMessage({ type: "success", text: res.message });
+        toast.success(res.message);
       } else {
-        setToastMessage({ type: "error", text: res.message });
+        toast.error(res.message);
       }
     },
     onSettled: () => invalidateTasks(queryClient, user),
@@ -193,7 +190,7 @@ export default function TugasPage() {
       // Only a rejected write speaks up, exactly as before the migration.
       if (!res.success) {
         if (context?.previous) queryClient.setQueryData(tasksKey, context.previous);
-        setToastMessage({ type: "error", text: res.message });
+        toast.error(res.message);
       }
     },
     onSettled: () => invalidateTasks(queryClient, user),
@@ -209,7 +206,7 @@ export default function TugasPage() {
 
   const handleAddChecklist = async (taskId: string, text: string) => {
     const result = await addChecklistItemAction(taskId, text);
-    setToastMessage({ type: result.success ? "success" : "error", text: result.message });
+    if (result.success) toast.success(result.message); else toast.error(result.message);
     if (result.success && result.data) {
       const itemId = result.data.itemId;
       patchTasks((prev) => prev.map((task) => task.id === taskId ? { ...task, checklist: [...task.checklist, { id: itemId, text: text.trim(), done: false }] } : task));
@@ -220,7 +217,7 @@ export default function TugasPage() {
 
   const handleUpdateChecklist = async (taskId: string, checklistId: string, text: string) => {
     const result = await updateChecklistItemAction(taskId, checklistId, text);
-    setToastMessage({ type: result.success ? "success" : "error", text: result.message });
+    if (result.success) toast.success(result.message); else toast.error(result.message);
     if (result.success) {
       patchTasks((prev) => prev.map((task) => task.id === taskId ? { ...task, checklist: task.checklist.map((item) => item.id === checklistId ? { ...item, text: text.trim() } : item) } : task));
       await invalidateTasks(queryClient, user);
@@ -229,7 +226,7 @@ export default function TugasPage() {
 
   const handleDeleteChecklist = async (taskId: string, checklistId: string) => {
     const result = await deleteChecklistItemAction(taskId, checklistId);
-    setToastMessage({ type: result.success ? "success" : "error", text: result.message });
+    if (result.success) toast.success(result.message); else toast.error(result.message);
     if (result.success) {
       patchTasks((prev) => prev.map((task) => task.id === taskId ? { ...task, checklist: task.checklist.filter((item) => item.id !== checklistId) } : task));
       await invalidateTasks(queryClient, user);
@@ -241,7 +238,7 @@ export default function TugasPage() {
     e.preventDefault();
     if (!newTitle.trim()) return;
     if (!editingTaskId && newRequiresReview && !newReviewerId) {
-      setToastMessage({ type: "error", text: "Pilih reviewer terlebih dahulu untuk tugas yang wajib review." });
+      toast.error("Pilih reviewer terlebih dahulu untuk tugas yang wajib review.");
       return;
     }
 
@@ -267,7 +264,7 @@ export default function TugasPage() {
       if (res.success) {
         if (!editingTaskId && newRequiresReview && newReviewerId && res.taskId) {
           const reviewRes = await assignReviewerToTaskAction(res.taskId, newReviewerId);
-          if (!reviewRes.success) setToastMessage({ type: "error", text: reviewRes.message });
+          if (!reviewRes.success) toast.error(reviewRes.message);
         }
         const nextTask: TaskItem = {
           id: editingTaskId || res.taskId || `tsk-${Date.now()}`,
@@ -292,7 +289,7 @@ export default function TugasPage() {
         patchTasks((prev) => editingTaskId
           ? prev.map((task) => task.id === editingTaskId ? { ...task, ...nextTask, status: task.status, checklist: task.checklist, assignees: task.assignees } : task)
           : [nextTask, ...prev]);
-        setToastMessage({ type: "success", text: res.message });
+        toast.success(res.message);
         setIsDialogOpen(false);
         setNewTitle("");
         setNewDescription("");
@@ -301,13 +298,10 @@ export default function TugasPage() {
         setNewReviewerId("");
         setEditingTaskId(null);
       } else {
-        setToastMessage({ type: "error", text: res.message });
+        toast.error(res.message);
       }
     } catch {
-      setToastMessage({
-        type: "error",
-        text: "Terjadi gangguan saat membuat tugas.",
-      });
+      toast.error("Terjadi gangguan saat membuat tugas.");
     } finally {
       setIsCreating(false);
     }
@@ -320,7 +314,7 @@ export default function TugasPage() {
       async () => {
         closeConfirm();
         const result = await deleteTaskAction(task.id);
-        setToastMessage({ type: result.success ? "success" : "error", text: result.message });
+        if (result.success) toast.success(result.message); else toast.error(result.message);
         if (result.success) patchTasks((current) => current.filter((item) => item.id !== task.id));
       }
     );
@@ -356,7 +350,7 @@ export default function TugasPage() {
     const result = editingProjectId
       ? await updateProjectAction(editingProjectId, projectForm)
       : await createProjectAction(projectForm);
-    setToastMessage({ type: result.success ? "success" : "error", text: result.message });
+    if (result.success) toast.success(result.message); else toast.error(result.message);
     if (result.success) {
       await invalidateProjects(queryClient, user);
       setIsProjectDialogOpen(false);
@@ -371,7 +365,7 @@ export default function TugasPage() {
       async () => {
         closeConfirm();
         const result = await archiveProjectAction(project.id);
-        setToastMessage({ type: result.success ? "success" : "error", text: result.message });
+        if (result.success) toast.success(result.message); else toast.error(result.message);
         if (result.success) patchProjects((current) => current.filter((item) => item.id !== project.id));
       }
     );
@@ -396,38 +390,6 @@ export default function TugasPage() {
 
   return (
     <div className="app-page w-full max-w-7xl mx-auto space-y-5 pb-24">
-      {/* Toast Alert Notice */}
-      {toastMessage && (
-        <div
-          role="status"
-          aria-live="polite"
-          className={`p-4 rounded-xl flex items-center justify-between gap-3 text-sm font-medium shadow-xs transition-all ${
-            toastMessage.type === "success"
-              ? "bg-success/15 text-success border border-success/30"
-              : toastMessage.type === "error"
-              ? "bg-error/15 text-error border border-error/30"
-              : "bg-surface-container text-primary border border-border"
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[20px]">
-              {toastMessage.type === "success"
-                ? "check_circle"
-                : toastMessage.type === "error"
-                ? "error"
-                : "info"}
-            </span>
-            <span>{toastMessage.text}</span>
-          </div>
-          <button
-            onClick={() => setToastMessage(null)}
-            className="text-on-surface-variant hover:text-on-surface"
-          >
-            <span className="material-symbols-outlined text-[18px]">close</span>
-          </button>
-        </div>
-      )}
-
       {/* Load Error — bedakan gagal muat vs daftar kosong (UX-08) */}
       {(tasksQuery.error || projectsQuery.error) && (
         <div

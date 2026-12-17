@@ -8,6 +8,7 @@ import { useIdentity } from "@/components/auth/identity-context";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { cacheKeys, invalidateAudit, invalidatePolicy } from "@/lib/cache-keys";
 import { AUDIT_EXPORT_ROLES, EXPORT_ROLES } from "@/lib/export-policy";
+import { toast } from "sonner";
 import {
   exportAuditedDataAction,
   queryAuditLogsAction,
@@ -30,7 +31,6 @@ export default function AdminAuditPage() {
   const [scope, setScope] = React.useState("Semua Tim (Organisasi)");
   const [auditPage, setAuditPage] = React.useState(1);
   const [searchLogQuery, setSearchLogQuery] = React.useState("");
-  const [toastMessage, setToastMessage] = React.useState<string | null>(null);
 
   const policyQuery = useQuery({ queryKey: cacheKeys.policy(currentUser), queryFn: getActivePolicyAction });
   const chainQuery = useQuery({ queryKey: cacheKeys.auditChain(currentUser), queryFn: getAuditChainStatusAction });
@@ -111,7 +111,7 @@ export default function AdminAuditPage() {
 
   const loadError = policyQuery.error ?? chainQuery.error ?? logsQuery.error ?? statsQuery.error;
   React.useEffect(() => {
-    if (loadError) setToastMessage("Data audit atau kebijakan belum dapat dimuat. Silakan coba lagi.");
+    if (loadError) toast.error("Data audit atau kebijakan belum dapat dimuat. Silakan coba lagi.");
   }, [loadError]);
 
   // The reload button reset five reads at once, and a policy activation changes the active row and
@@ -153,17 +153,16 @@ export default function AdminAuditPage() {
         dateTo: exportDateTo || null,
       });
       if (res.success) {
-        setToastMessage(res.message);
+        toast.success(res.message);
         setIsExportDialogOpen(false);
         if (res.downloadUrl) window.location.assign(res.downloadUrl);
       } else {
-        setToastMessage(res.message);
+        toast.error(res.message);
       }
     } catch {
-      setToastMessage("Terjadi kesalahan saat memproses ekspor data.");
+      toast.error("Terjadi kesalahan saat memproses ekspor data.");
     } finally {
       setIsExporting(false);
-      setTimeout(() => setToastMessage(null), 4500);
     }
   };
 
@@ -172,12 +171,11 @@ export default function AdminAuditPage() {
     e.preventDefault();
     const res = await updatePolicySettingsAction(policyForm);
     if (res.success) {
-      setToastMessage(res.message);
+      toast.success(res.message);
       setIsPolicyModalOpen(false);
       reload();
-      setTimeout(() => setToastMessage(null), 4500);
     } else {
-      setToastMessage(res.message);
+      toast.error(res.message);
     }
   };
 
@@ -198,7 +196,7 @@ export default function AdminAuditPage() {
     setApproveError(null);
     try {
       const result = await approvePolicySettingsAction(approveTargetId, reason);
-      setToastMessage(result.message);
+      if (result.success) toast.success(result.message); else toast.error(result.message);
       if (result.success) {
         setApproveTargetId(null);
         reload();
@@ -209,13 +207,12 @@ export default function AdminAuditPage() {
       setApproveError("Terjadi kesalahan saat menyetujui usulan kebijakan. Silakan coba lagi.");
     } finally {
       setIsApproving(false);
-      setTimeout(() => setToastMessage(null), 4500);
     }
   };
 
   const handleActivatePolicy = async (id: string) => {
     const result = await activatePolicySettingsAction(id);
-    setToastMessage(result.message);
+    if (result.success) toast.success(result.message); else toast.error(result.message);
     if (result.success) {
       reload();
       void invalidatePolicy(queryClient, currentUser);
@@ -236,22 +233,6 @@ export default function AdminAuditPage() {
         </div>
         <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b"><th className="p-2">Waktu WIB</th><th className="p-2">Aktor</th><th className="p-2">Aksi</th><th className="p-2">Entitas</th><th className="p-2">Status</th></tr></thead><tbody>{(complianceQuery.data?.success ? complianceQuery.data.rows : []).map((row) => <tr key={row.id} className="border-b"><td className="p-2 whitespace-nowrap">{new Date(row.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}</td><td className="p-2">{row.actor_name || "Sistem"}</td><td className="p-2">{row.event_name}</td><td className="p-2">{row.target_label || "-"}</td><td className={`p-2 font-semibold ${row.compliance_status === "attention" ? "text-red-600" : "text-green-700"}`}>{row.compliance_status}</td></tr>)}</tbody></table></div>
       </section>
-      {/* Toast Alert Notice */}
-      {toastMessage && (
-        <div role="status" aria-live="polite" className="p-3.5 rounded-xl bg-surface-container text-primary border border-border flex items-center justify-between text-xs sm:text-sm">
-          <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[18px]">verified</span>
-            <span>{toastMessage}</span>
-          </div>
-          <button
-            onClick={() => setToastMessage(null)}
-            className="text-on-surface-variant hover:text-on-surface"
-          >
-            <span className="material-symbols-outlined text-[16px]">close</span>
-          </button>
-        </div>
-      )}
-
       {/* Sub-header & Meta Section */}
       <div className="flex flex-col gap-1 pt-1">
         <div className="flex items-center justify-between">

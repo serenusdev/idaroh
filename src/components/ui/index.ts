@@ -18,4 +18,5 @@ export * from './unauthorized-state';
 export * from './data-table';
 export * from './rich-text-editor';
 export * from './analytics-chart';
+export * from './responsive-drawer';
 

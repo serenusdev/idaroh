@@ -9,6 +9,7 @@ import { IdentityProvider } from "@/components/auth/identity-context";
 import { QueryProvider } from "@/components/providers/query-provider";
 import { ToastProvider } from "@/components/ui/toast";
 import { hasAnyRole } from "@/lib/auth/role-utils";
+import { CommandPalette } from "./command-palette";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -24,6 +25,7 @@ export function AppShell({ children, user }: AppShellProps) {
       <QueryProvider key={identityCacheKey}>
         <ToastProvider>
           <div className="min-h-dvh bg-background text-on-surface antialiased flex flex-col">
+            <CommandPalette user={user} />
             {!hasAnyRole(user, ["wali_santri"]) && <PushNotificationsInit userId={user.id} />}
             {/* Mobile Header & Bottom Navigation */}
             <MobileHeader key={user.id} user={user} />

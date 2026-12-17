@@ -12,6 +12,7 @@ import {
 import { useIdentity } from "@/components/auth/identity-context";
 import { cacheKeys } from "@/lib/cache-keys";
 import { useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 type ViewTab = "anggota" | "tim";
 
@@ -30,7 +31,6 @@ export default function TimPage() {
   const loadError = peopleQuery.error?.message || teamsQuery.error?.message || null;
   const [selectedPerson, setSelectedPerson] = React.useState<PersonProfile | null>(null);
   const [unmaskedPhones, setUnmaskedPhones] = React.useState<Record<string, string>>({});
-  const [toastNotice, setToastNotice] = React.useState<string | null>(null);
 
   // Dynamic member statistics
   const stats = React.useMemo(() => {
@@ -77,8 +77,7 @@ export default function TimPage() {
     if (res.success && res.phoneNumber) {
       setUnmaskedPhones((prev) => ({ ...prev, [person.id]: res.phoneNumber! }));
     } else {
-      setToastNotice(res.message);
-      setTimeout(() => setToastNotice(null), 3500);
+      toast.error(res.message);
     }
   };
 
@@ -90,21 +89,6 @@ export default function TimPage() {
           {loadError}. Muat ulang halaman untuk mencoba lagi.
         </div>
       )}
-      {toastNotice && (
-        <div className="p-3.5 rounded-xl bg-surface-container text-primary border border-border flex items-center justify-between text-xs sm:text-sm shadow-xs">
-          <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[18px]">info</span>
-            <span>{toastNotice}</span>
-          </div>
-          <button
-            onClick={() => setToastNotice(null)}
-            className="text-on-surface-variant hover:text-on-surface"
-          >
-            <span className="material-symbols-outlined text-[16px]">close</span>
-          </button>
-        </div>
-      )}
-
       {/* Header Sub-title & Quick Stat Capsule */}
       <section className="flex flex-col gap-2.5 pt-1">
         <div className="flex items-center justify-between">
