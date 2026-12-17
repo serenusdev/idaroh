@@ -13,6 +13,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { healthLogSchema } from "@/lib/validations/operational";
+import { parseAsString, useQueryState } from "nuqs";
 
 export type HealthLogListItem = {
   id: string;
@@ -33,7 +34,9 @@ const CARE_STATUS: Record<HealthLogListItem["care_status"], string> = {
 
 export default function HealthWorkspace({ students, logs }: { students: StudentOption[]; logs: HealthLogListItem[] }) {
   const router = useRouter();
-  const [careFilter, setCareFilter] = React.useState<HealthLogListItem["care_status"] | "all">("all");
+  const [careFilterRaw, setCareFilterRaw] = useQueryState("status", parseAsString.withDefault("all"));
+  const careFilter = careFilterRaw as HealthLogListItem["care_status"] | "all";
+  const setCareFilter = (value: HealthLogListItem["care_status"] | "all") => void setCareFilterRaw(value);
   const [studentId, setStudentId] = React.useState("");
   const [symptoms, setSymptoms] = React.useState("");
   const [temperature, setTemperature] = React.useState("");

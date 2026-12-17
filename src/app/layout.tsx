@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { PwaRegister } from "@/components/pwa-register";
 import { Toaster } from "sonner";
+import NextTopLoader from "nextjs-toploader";
+import { NuqsAdapter } from "nuqs/adapters/next/app";
 
 export const metadata: Metadata = {
   title: "IDAROH — Platform Operasional Terpadu",
@@ -41,8 +43,9 @@ export default function RootLayout({
       </head>
       <body className="bg-background font-body-md text-on-surface antialiased min-h-screen flex flex-col">
         <PwaRegister />
+        <NextTopLoader color="#059669" height={2} showSpinner={false} shadow={false} />
         <Toaster position="bottom-right" richColors closeButton theme="light" />
-        {children}
+        <NuqsAdapter>{children}</NuqsAdapter>
       </body>
     </html>
   );

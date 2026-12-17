@@ -13,6 +13,7 @@ import { ResponsiveDrawer } from "@/components/ui/responsive-drawer";
 import { toast } from "sonner";
 import { DataTable } from "@/components/ui/data-table";
 import type { ColumnDef } from "@tanstack/react-table";
+import { parseAsString, useQueryState } from "nuqs";
 
 type Team = { id: string; name: string };
 type Asset = { id: string; asset_name: string; asset_category: string; location: string; team_id: string | null; quantity: number; condition: "baik" | "perlu_perbaikan" | "rusak"; status: "active" | "maintenance" | "retired" };
@@ -47,7 +48,9 @@ export default function FacilityWorkspace({
   requireTeamScope: boolean;
 }) {
   const router = useRouter();
-  const [statusFilter, setStatusFilter] = React.useState<Ticket["status"] | "all">("all");
+  const [statusFilterRaw, setStatusFilterRaw] = useQueryState("status", parseAsString.withDefault("all"));
+  const statusFilter = statusFilterRaw as Ticket["status"] | "all";
+  const setStatusFilter = (value: Ticket["status"] | "all") => void setStatusFilterRaw(value);
   const [teamId, setTeamId] = React.useState(teams.length === 1 ? teams[0].id : "");
   const [assetId, setAssetId] = React.useState("");
   const [classification, setClassification] = React.useState<Ticket["classification"]>("repair");

@@ -11,6 +11,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { DataTable } from "@/components/ui/data-table";
 import { toast } from "sonner";
 import type { ColumnDef } from "@tanstack/react-table";
+import { parseAsString, useQueryState } from "nuqs";
 
 export default function AdminPeoplePage() {
   const { user } = useIdentity();
@@ -28,7 +29,7 @@ export default function AdminPeoplePage() {
   const [submitting, setSubmitting] = React.useState(false);
   const [memberForm, setMemberForm] = React.useState({ teamId: "", userId: "", teamRole: "member" as "member" | "coordinator" | "assistant" });
   const [reviewerForm, setReviewerForm] = React.useState({ revieweeId: "", reviewerId: "" });
-  const [peopleSearch, setPeopleSearch] = React.useState("");
+  const [peopleSearch, setPeopleSearch] = useQueryState("q", parseAsString.withDefault(""));
 
   React.useEffect(() => {
     if (peopleQuery.data && teamsQuery.data) {

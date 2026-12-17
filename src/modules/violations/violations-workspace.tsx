@@ -12,6 +12,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { violationSchema } from "@/lib/validations/operational";
+import { parseAsString, useQueryState } from "nuqs";
 
 export type ViolationListItem = {
   id: string;
@@ -34,7 +35,9 @@ function displayStatus(status: ViolationListItem["status"]) {
 
 export default function ViolationsWorkspace({ students, violations }: { students: StudentOption[]; violations: ViolationListItem[] }) {
   const router = useRouter();
-  const [statusFilter, setStatusFilter] = React.useState<ViolationListItem["status"] | "all">("all");
+  const [statusFilterRaw, setStatusFilterRaw] = useQueryState("status", parseAsString.withDefault("all"));
+  const statusFilter = statusFilterRaw as ViolationListItem["status"] | "all";
+  const setStatusFilter = (value: ViolationListItem["status"] | "all") => void setStatusFilterRaw(value);
   const [studentId, setStudentId] = React.useState("");
   const [violationType, setViolationType] = React.useState("");
   const [severity, setSeverity] = React.useState<ViolationListItem["severity"]>("ringan");

@@ -6,6 +6,7 @@ import { summarizeAnonymousFeedbackAction, updateAnonymousFeedbackAction } from 
 import { DataTable } from "@/components/ui/data-table";
 import { toast } from "sonner";
 import type { ColumnDef } from "@tanstack/react-table";
+import { parseAsString, useQueryState } from "nuqs";
 
 type FeedbackRow = {
   id: string;
@@ -22,7 +23,9 @@ type FeedbackRow = {
 
 export default function FeedbackReviewWorkspace({ rows, canUseAi }: { rows: FeedbackRow[]; canUseAi: boolean }) {
   const router = useRouter();
-  const [statusFilter, setStatusFilter] = React.useState<FeedbackRow["status"] | "all">("all");
+  const [statusFilterRaw, setStatusFilterRaw] = useQueryState("status", parseAsString.withDefault("all"));
+  const statusFilter = statusFilterRaw as FeedbackRow["status"] | "all";
+  const setStatusFilter = (value: FeedbackRow["status"] | "all") => void setStatusFilterRaw(value);
   const [drafts, setDrafts] = React.useState<Record<string, { response: string; note: string }>>({});
   const [summary, setSummary] = React.useState("");
   const [notice, setNotice] = React.useState("");

@@ -34,6 +34,7 @@ import { cacheKeys, invalidateIamQueue } from "@/lib/cache-keys";
 import { DataTable } from "@/components/ui/data-table";
 import type { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
+import { parseAsString, useQueryState } from "nuqs";
 
 const MFA_EVIDENCE_LABEL: Record<ActiveUserItem["mfaEvidence"], string> = {
   none: "MFA: belum enroll",
@@ -56,8 +57,8 @@ export default function AdminUsersPage() {
   const [activeTab, setActiveTab] = React.useState<"queue" | "active" | "archived">(
     canDecideIam ? "queue" : "active"
   );
-  const [selectedRoleFilter, setSelectedRoleFilter] = React.useState("Semua");
-  const [searchQuery, setSearchQuery] = React.useState("");
+  const [selectedRoleFilter, setSelectedRoleFilter] = useQueryState("role", parseAsString.withDefault("Semua"));
+  const [searchQuery, setSearchQuery] = useQueryState("q", parseAsString.withDefault(""));
   const [isManualModalOpen, setIsManualModalOpen] = React.useState(false);
   const [isRejectModalOpen, setIsRejectModalOpen] = React.useState(false);
   const [rejectionTargetId, setRejectionTargetId] = React.useState<string | null>(null);
