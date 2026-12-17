@@ -20,7 +20,6 @@ export const PUBLIC_PATHS = [
 
 export const PUBLIC_PREFIXES = [
   '/api/cron/',
-  '/verify/rapor/',
 ];
 
 export function isPublicRoute(pathname: string): boolean {

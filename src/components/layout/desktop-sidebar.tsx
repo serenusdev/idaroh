@@ -54,7 +54,6 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
   // admin.audit.read with yayasan/super_admin only. A link the database would
   // reject must not be offered here.
   const canViewTasks = holdsTaskRole(user, TASK_READ_ROLES);
-  const canManageReportCards = hasAnyRole(user, ["pengurus", "koordinator", "yayasan"]);
   const canUseStudentWorkflows = hasAnyRole(user, ["santri", "pengurus", "koordinator"]);
   const canManageFeedback = hasAnyRole(user, ["pengurus", "koordinator"]);
   const canViewOperationalAnalytics = hasAnyRole(user, ["pengurus", "yayasan", "koordinator"]);
@@ -89,7 +88,6 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
           label: "Kesantrian & Akademik",
           items: [
             ...(canUseStudentWorkflows ? [{ label: "Mutaba'ah & Halaqah", href: "/mutabaah", icon: "menu_book" }] : []),
-            ...(canManageReportCards ? [{ label: "Rapor Digital", href: "/rapor", icon: "description" }] : []),
             ...waveModuleNav.filter((item) => ["/pelanggaran", "/kesehatan"].includes(item.href)).map(({ label, href, icon }) => ({ label, href, icon })),
           ],
         },

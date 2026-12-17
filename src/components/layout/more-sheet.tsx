@@ -80,7 +80,6 @@ export function MoreSheet({ isOpen, onClose, user, modules }: MoreSheetProps) {
 
   // §3.5: every role except super_admin has a task read scope.
   const canViewTasks = holdsTaskRole(user, TASK_READ_ROLES);
-  const canManageReportCards = hasAnyRole(user, ["pengurus", "koordinator", "yayasan"]);
   const canManageFeedback = hasAnyRole(user, ["pengurus", "koordinator"]);
   const canUseStudentWorkflows = hasAnyRole(user, ["santri", "pengurus", "koordinator"]);
   const canViewOperationalAnalytics = hasAnyRole(user, ["pengurus", "yayasan", "koordinator"]);
@@ -227,10 +226,6 @@ export function MoreSheet({ isOpen, onClose, user, modules }: MoreSheetProps) {
             </Link>
           </>}
 
-          {canManageReportCards && <Link href="/rapor" onClick={onClose} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface hover:bg-accent/40 active:bg-accent transition-colors">
-            <span className="material-symbols-outlined text-primary text-[22px]">description</span>
-            <div className="flex-1"><span className="font-label-md text-label-md block">Rapor Digital</span><span className="font-body-sm text-[11px] text-muted-foreground block">Koreksi rapor dan ringkasan tahfidz</span></div>
-          </Link>}
 
           {canViewOperationalAnalytics && <Link href="/admin/analytics" onClick={onClose} className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-on-surface hover:bg-accent/40 active:bg-accent transition-colors">
             <span className="material-symbols-outlined text-primary text-[22px]">monitoring</span>

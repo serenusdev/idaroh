@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { canDispatchInngestEvents } from "@/lib/inngest/client";
 
@@ -39,13 +39,12 @@ describe("durable report batch contract", () => {
     expect(route).toContain("generateReportCardBatch");
   });
 
-  it("returns ingest previews before confirmation and routes all binary outputs through Drive", () => {
-    const ingest = readFileSync("src/app/api/report-cards/ingest/route.ts", "utf8");
-    const workspace = readFileSync("src/modules/report-cards/report-card-workspace-actions.tsx", "utf8");
+  it("removes the retired report-card ingest endpoint", () => {
+    expect(existsSync("src/app/api/report-cards/ingest/route.ts")).toBe(false);
+  });
+
+  it("keeps the dormant worker storage contract intact", () => {
     const worker = readFileSync("src/lib/inngest/report-card-batch-function.ts", "utf8");
-    expect(ingest).toContain("previewRows");
-    expect(ingest).not.toContain("upsert_wave5_report_card");
-    expect(workspace).toContain("confirmReportCardImportAction");
     expect(worker).toContain("storageAdapter.upload");
     expect(worker).toContain("storageAdapter.createArchive");
     expect(worker).not.toContain("supabase.storage");

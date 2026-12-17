@@ -22,11 +22,8 @@ describe("Wave 5.5 dual-track mutabaah and halaqah", () => {
     expect(actions).not.toContain("ustadz_id:");
   });
 
-  it("merges halaqah entries into tahfidz_data for report-card reads", () => {
-    const page = read("src/app/(app)/rapor/[termId]/page.tsx");
+  it("keeps the halaqah summary available to future consumers", () => {
     const summary = read("src/modules/mutabaah/tahfidz-summary.ts");
-    expect(page).toContain("halaqah_logs");
-    expect(page).toContain("tahfidz_data");
     expect(summary).toContain("halaqah_summary");
   });
 });
