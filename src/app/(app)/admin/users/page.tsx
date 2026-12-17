@@ -31,6 +31,9 @@ import type { TeamStructureItem } from "@/modules/people/types";
 import { exportAuditedDataAction } from "@/modules/analytics/actions";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { cacheKeys, invalidateIamQueue } from "@/lib/cache-keys";
+import { DataTable } from "@/components/ui/data-table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { toast } from "sonner";
 
 const MFA_EVIDENCE_LABEL: Record<ActiveUserItem["mfaEvidence"], string> = {
   none: "MFA: belum enroll",
@@ -195,9 +198,11 @@ export default function AdminUsersPage() {
     try {
       const res = await approveAccountApplicationAction(cardId, role, teamId || null);
       if (res.success) {
+        toast.success("Akun berhasil disetujui.");
         setApprovedCards((prev) => ({ ...prev, [cardId]: teamName ? `${roleLabel} • ${teamName}` : roleLabel }));
         reload();
       } else {
+        toast.error(res.message);
         setApproveErrors((prev) => ({ ...prev, [cardId]: res.message }));
       }
     } catch (err) {
@@ -227,10 +232,12 @@ export default function AdminUsersPage() {
     try {
       const res = await rejectAccountApplicationAction(rejectionTargetId, reason);
       if (res.success) {
+        toast.success("Permohonan ditolak.");
         setRejectedCards((prev) => ({ ...prev, [rejectionTargetId]: reason }));
         reload();
         setIsRejectModalOpen(false);
       } else {
+        toast.error(res.message || "Gagal menolak permohonan.");
         setRejectError(res.message || "Gagal menolak permohonan. Silakan coba lagi.");
       }
     } catch {
@@ -420,6 +427,13 @@ export default function AdminUsersPage() {
 
     return matchesSearch && matchesRoleFilter(u, selectedRoleFilter);
   });
+  const userColumns: ColumnDef<ActiveUserItem>[] = [
+    { accessorKey: "fullName", header: "Nama" },
+    { accessorKey: "email", header: "Email" },
+    { accessorKey: "role", header: "Peran" },
+    { accessorKey: "teamName", header: "Tim" },
+    { accessorKey: "mfaEvidence", header: "MFA", cell: ({ row }) => MFA_EVIDENCE_LABEL[row.original.mfaEvidence] },
+  ];
 
   return (
     <div className="flex w-full max-w-6xl flex-col pb-8 mx-auto">
@@ -788,6 +802,7 @@ export default function AdminUsersPage() {
           </div>
 
           {/* Active User List */}
+          <DataTable columns={userColumns} data={filteredActiveUsers} searchPlaceholder="Cari pengguna..." emptyMessage="Belum ada pengguna aktif." />
           <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {isLoading ? (
               <div className="col-span-full p-8 text-center bg-card rounded-xl border border-border text-muted-foreground">

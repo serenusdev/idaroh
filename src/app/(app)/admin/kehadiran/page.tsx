@@ -7,6 +7,9 @@ import { UnauthorizedState } from "@/components/ui/unauthorized-state";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { cacheKeys, invalidateAttendance } from "@/lib/cache-keys";
 import { hasAnyRole } from "@/lib/auth/role-utils";
+import { DataTable } from "@/components/ui/data-table";
+import { toast } from "sonner";
+import type { ColumnDef } from "@tanstack/react-table";
 
 export default function AdminAttendanceReviewPage() {
   const { user } = useIdentity();
@@ -41,6 +44,7 @@ export default function AdminAttendanceReviewPage() {
         ? await reviewAttendanceCorrectionAction(id, decision, note, effectiveClassification)
         : await reviewAttendanceExceptionAction(id, decision, note);
       setNotice(result.message);
+      result.success ? toast.success(result.message) : toast.error(result.message);
       if (result.success) {
         setApprovingCorrection(null);
         void queueQuery.refetch();
@@ -59,6 +63,18 @@ export default function AdminAttendanceReviewPage() {
     setApprovalClassification(allowed.includes(item.requestedClassification) ? item.requestedClassification : "on_time");
     setApprovalNote("");
   };
+  const correctionColumns: ColumnDef<(typeof queue.corrections)[number]>[] = [
+    { accessorKey: "userName", header: "Pengguna" },
+    { accessorKey: "attendanceDate", header: "Tanggal" },
+    { accessorKey: "requestedClassification", header: "Diminta" },
+    { accessorKey: "reason", header: "Alasan" },
+  ];
+  const exceptionColumns: ColumnDef<(typeof queue.exceptions)[number]>[] = [
+    { accessorKey: "userName", header: "Pengguna" },
+    { accessorKey: "dateFrom", header: "Mulai" },
+    { accessorKey: "dateTo", header: "Selesai" },
+    { accessorKey: "type", header: "Jenis" },
+  ];
 
   return (
     <div className="w-full max-w-6xl mx-auto space-y-5 pb-20">
@@ -71,6 +87,7 @@ export default function AdminAttendanceReviewPage() {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <section className="rounded-2xl border border-border bg-card overflow-hidden">
           <div className="p-5 border-b border-border"><h2 className="font-semibold">Koreksi presensi ({queue.corrections.length})</h2></div>
+          <div className="p-5"><DataTable columns={correctionColumns} data={queue.corrections} searchPlaceholder="Cari koreksi..." emptyMessage="Tidak ada koreksi menunggu." /></div>
           <div className="divide-y divide-border">
             {queue.corrections.length === 0 ? <p className="p-5 text-sm text-muted-foreground">Tidak ada koreksi yang menunggu.</p> : queue.corrections.map((item) => (
               <div key={item.id} className="p-4 space-y-2">
@@ -112,6 +129,7 @@ export default function AdminAttendanceReviewPage() {
         </section>
         <section className="rounded-2xl border border-border bg-card overflow-hidden">
           <div className="p-5 border-b border-border"><h2 className="font-semibold">Izin / sakit ({queue.exceptions.length})</h2></div>
+          <div className="p-5"><DataTable columns={exceptionColumns} data={queue.exceptions} searchPlaceholder="Cari izin atau sakit..." emptyMessage="Tidak ada pengajuan menunggu." /></div>
           <div className="divide-y divide-border">
             {queue.exceptions.length === 0 ? <p className="p-5 text-sm text-muted-foreground">Tidak ada pengajuan izin yang menunggu.</p> : queue.exceptions.map((item) => (
               <div key={item.id} className="p-4 space-y-2">

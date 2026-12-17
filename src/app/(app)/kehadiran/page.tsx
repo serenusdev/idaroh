@@ -14,6 +14,9 @@ import { cacheKeys, invalidateAttendance } from "@/lib/cache-keys";
 import { LiveClock } from "@/components/ui/live-clock";
 import { Illustration } from "@/components/ui/illustration";
 import { Modal } from "@/components/ui/modal";
+import { DataTable } from "@/components/ui/data-table";
+import type { ColumnDef } from "@tanstack/react-table";
+import { toast } from "sonner";
 
 export default function KehadiranPage() {
   const { user } = useIdentity();
@@ -52,6 +55,12 @@ export default function KehadiranPage() {
 
   const pagedHistory = filteredHistory.slice(0, attPage * ATT_PAGE_SIZE);
   const hasMore = filteredHistory.length > pagedHistory.length;
+  const attendanceColumns: ColumnDef<AttendanceRecordItem>[] = [
+    { accessorKey: "dateFormatted", header: "Tanggal" },
+    { accessorKey: "timeStr", header: "Waktu" },
+    { accessorKey: "classification", header: "Klasifikasi" },
+    { accessorKey: "sessionTitle", header: "Agenda", cell: ({ row }) => row.original.sessionTitle || "—" },
+  ];
 
   React.useEffect(() => {
     const now = new Date();
@@ -99,9 +108,11 @@ export default function KehadiranPage() {
     },
     onSuccess: (res) => {
       if (!res.success) {
+        toast.error(res.message || "Gagal mencatat presensi.");
         setCheckinError(res.message || "Gagal mencatat presensi. Silakan coba lagi.");
         return;
       }
+      toast.success("Presensi berhasil dicatat.");
       setCheckedIn(true);
       setCheckedInTime(res.timeStr);
       setCheckedInStatus(
@@ -563,6 +574,7 @@ export default function KehadiranPage() {
             </div>
 
             {/* History Records List */}
+            <DataTable columns={attendanceColumns} data={filteredHistory} searchPlaceholder="Cari riwayat presensi..." emptyMessage="Belum ada riwayat presensi." />
             <div className="space-y-2.5">
               {historyItems.length === 0 ? (
                 <div className="p-8 text-center bg-surface-container-low rounded-xl border border-dashed border-border text-muted-foreground space-y-1">

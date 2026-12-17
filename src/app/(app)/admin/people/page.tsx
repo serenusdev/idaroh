@@ -8,6 +8,9 @@ import { UnauthorizedState } from "@/components/ui/unauthorized-state";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { cacheKeys, invalidateDirectory } from "@/lib/cache-keys";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { DataTable } from "@/components/ui/data-table";
+import { toast } from "sonner";
+import type { ColumnDef } from "@tanstack/react-table";
 
 export default function AdminPeoplePage() {
   const { user } = useIdentity();
@@ -49,6 +52,12 @@ export default function AdminPeoplePage() {
       person.primaryReviewerName,
     ].some((value) => String(value ?? "").toLocaleLowerCase("id-ID").includes(query)));
   }, [people, peopleSearch]);
+  const peopleColumns: ColumnDef<PersonProfile>[] = [
+    { accessorKey: "name", header: "Nama" },
+    { accessorKey: "memberTypeLabel", header: "Kategori" },
+    { accessorKey: "teamName", header: "Tim", cell: ({ row }) => row.original.teamName || "Belum ditempatkan" },
+    { accessorKey: "primaryReviewerName", header: "Reviewer", cell: ({ row }) => row.original.primaryReviewerName || "Belum ditetapkan" },
+  ];
 
   if (loading) return <div className="min-h-[360px] grid place-items-center"><LoadingSpinner size="lg" /></div>;
   // PPL-01: §3.7 grants yayasan team.member.manage / team.coordinator.set /
@@ -68,6 +77,7 @@ export default function AdminPeoplePage() {
         ? await setTeamCoordinatorAction(memberForm.teamId, memberForm.userId, selectedPerson?.name || "Anggota")
         : await addTeamMemberAction(memberForm);
       setNotice(result.message);
+      result.success ? toast.success(result.message) : toast.error(result.message);
       if (result.success) reload();
     } catch {
       setNotice("Gagal menyimpan keanggotaan. Silakan coba lagi.");
@@ -81,6 +91,7 @@ export default function AdminPeoplePage() {
     try {
       const result = await removeTeamMemberAction(memberForm.teamId, memberForm.userId);
       setNotice(result.message);
+      result.success ? toast.success(result.message) : toast.error(result.message);
       if (result.success) reload();
     } catch {
       setNotice("Gagal mengakhiri keanggotaan. Silakan coba lagi.");
@@ -95,6 +106,7 @@ export default function AdminPeoplePage() {
     try {
       const result = await assignReviewerAction(reviewerForm);
       setNotice(result.message);
+      result.success ? toast.success(result.message) : toast.error(result.message);
       if (result.success) reload();
     } catch {
       setNotice("Gagal menetapkan reviewer. Silakan coba lagi.");
@@ -119,6 +131,7 @@ export default function AdminPeoplePage() {
             <input type="search" value={peopleSearch} onChange={(event) => setPeopleSearch(event.target.value)} placeholder="Nama, tim, atau reviewer" className="mt-1 h-10 w-full rounded-lg border border-border bg-surface-container-low px-3 text-sm text-on-surface placeholder:text-muted-foreground" />
           </label>
         </div>
+        <div className="p-5"><DataTable columns={peopleColumns} data={visiblePeople} searchPlaceholder="Cari anggota..." emptyMessage="Tidak ada anggota yang cocok." /></div>
         <div className="divide-y divide-border lg:max-h-[68vh] lg:overflow-y-auto">
           {visiblePeople.map((person) => <div key={person.id} className="flex flex-col gap-2 px-5 py-3 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><p className="text-sm font-medium text-on-surface">{person.name}</p><p className="text-xs text-muted-foreground">{person.memberTypeLabel} · {person.teamName || "Belum ditempatkan"} · Reviewer: {person.primaryReviewerName || "Belum ditetapkan"}</p></div><span className="shrink-0 rounded-full bg-surface-container px-2 py-1 text-[11px] text-muted-foreground">{person.dutyFlags.reportRequired ? "Wajib lapor" : "Tanpa laporan"}</span></div>)}
           {visiblePeople.length === 0 && <p className="px-5 py-8 text-center text-sm text-muted-foreground" role="status">Tidak ada anggota yang cocok dengan pencarian.</p>}
