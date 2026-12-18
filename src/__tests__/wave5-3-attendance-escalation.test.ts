@@ -28,7 +28,7 @@ describe("Wave 5.3 strict attendance window", () => {
     expect(actions).toContain('rpc("attendance_today_status")');
     expect(page).toContain("Sudah Presensi Hari Ini — Reset 00:00");
     expect(page).toContain("Presensi Terlambat (> 08:15)");
-    expect(page).toContain("bg-red-600");
+    expect(page).toContain("bg-error");
   });
 
   it("extracts the classification fields from the classifier object", () => {
