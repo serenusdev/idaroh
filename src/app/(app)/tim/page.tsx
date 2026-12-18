@@ -163,7 +163,7 @@ export default function TimPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari nama santri, ustadz, atau keahlian..."
+              placeholder="Cari anggota tim"
               className="w-full h-11 pl-11 pr-10 bg-card rounded-xl text-on-surface font-body-md text-xs sm:text-sm placeholder:text-muted-foreground shadow-xs border border-border focus:outline-none focus:ring-2 focus:ring-primary transition-all"
             />
             {searchQuery && (
@@ -436,7 +436,7 @@ export default function TimPage() {
                         </div>
                       </div>
 
-                      {/* Flags Kewajiban (BR-PPL-02 & PPL-008) */}
+                      {/* Penanda kewajiban operasional */}
                       <div className="mt-3 flex items-center justify-between flex-wrap gap-1.5 pt-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           {person.dutyFlags.attendanceRequired && (

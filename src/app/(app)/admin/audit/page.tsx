@@ -226,9 +226,9 @@ export default function AdminAuditPage() {
         <div className="grid gap-2 md:grid-cols-3 lg:grid-cols-6">
           <input type="date" value={complianceFilters.dateFrom} onChange={(e) => setComplianceFilters((v) => ({ ...v, dateFrom: e.target.value }))} className="rounded border p-2 text-sm" aria-label="Tanggal awal WIB" />
           <input type="date" value={complianceFilters.dateTo} onChange={(e) => setComplianceFilters((v) => ({ ...v, dateTo: e.target.value }))} className="rounded border p-2 text-sm" aria-label="Tanggal akhir WIB" />
-          <input placeholder="Aktor" value={complianceFilters.actor} onChange={(e) => setComplianceFilters((v) => ({ ...v, actor: e.target.value }))} className="rounded border p-2 text-sm" />
-          <input placeholder="Tipe aksi" value={complianceFilters.actionType} onChange={(e) => setComplianceFilters((v) => ({ ...v, actionType: e.target.value }))} className="rounded border p-2 text-sm" />
-          <input placeholder="Entitas: gate_pass, mutabaah..." value={complianceFilters.entityType} onChange={(e) => setComplianceFilters((v) => ({ ...v, entityType: e.target.value }))} className="rounded border p-2 text-sm" />
+          <input placeholder="Nama aktor" value={complianceFilters.actor} onChange={(e) => setComplianceFilters((v) => ({ ...v, actor: e.target.value }))} className="rounded-[14px] border border-border bg-surface-container-low p-2 text-sm" />
+          <input placeholder="Jenis aksi" value={complianceFilters.actionType} onChange={(e) => setComplianceFilters((v) => ({ ...v, actionType: e.target.value }))} className="rounded-[14px] border border-border bg-surface-container-low p-2 text-sm" />
+          <input placeholder="Jenis entitas" value={complianceFilters.entityType} onChange={(e) => setComplianceFilters((v) => ({ ...v, entityType: e.target.value }))} className="rounded-[14px] border border-border bg-surface-container-low p-2 text-sm" />
           <select value={complianceFilters.complianceStatus} onChange={(e) => setComplianceFilters((v) => ({ ...v, complianceStatus: e.target.value as "all" | "compliant" | "attention" }))} className="rounded border p-2 text-sm"><option value="all">Semua status</option><option value="compliant">Compliant</option><option value="attention">Perlu perhatian</option></select>
         </div>
         <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b"><th className="p-2">Waktu WIB</th><th className="p-2">Aktor</th><th className="p-2">Aksi</th><th className="p-2">Entitas</th><th className="p-2">Status</th></tr></thead><tbody>{(complianceQuery.data?.success ? complianceQuery.data.rows : []).map((row) => <tr key={row.id} className="border-b"><td className="p-2 whitespace-nowrap">{new Date(row.created_at).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })}</td><td className="p-2">{row.actor_name || "Sistem"}</td><td className="p-2">{row.event_name}</td><td className="p-2">{row.target_label || "-"}</td><td className={`p-2 font-semibold ${row.compliance_status === "attention" ? "text-red-600" : "text-green-700"}`}>{row.compliance_status}</td></tr>)}</tbody></table></div>
@@ -541,7 +541,7 @@ export default function AdminAuditPage() {
                 type="text"
                 value={searchLogQuery}
                 onChange={(e) => handleSearchLogs(e.target.value)}
-                placeholder="Cari event atau target log..."
+                placeholder="Cari event atau target log"
                 className="w-full h-8 pl-8 pr-2.5 rounded-lg bg-surface-container-low border border-border text-xs focus:outline-none focus:ring-1 focus:ring-primary"
               />
             </div>
@@ -621,7 +621,7 @@ export default function AdminAuditPage() {
               <button
                 type="button"
                 onClick={() => setIsExportDialogOpen(true)}
-                className="w-full h-11 bg-primary hover:bg-primary-container text-on-primary rounded-xl font-label-md text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+                className="w-full h-11 rounded-full bg-primary text-primary-foreground font-label-md text-xs font-semibold flex items-center justify-center gap-2 transition-colors hover:bg-primary/90"
               >
                 <span className="material-symbols-outlined text-[18px]">download</span>
                 <span>Ekspor Rekap Beraudit (CSV / PDF)</span>
@@ -681,7 +681,7 @@ export default function AdminAuditPage() {
                   required
                   value={policyForm.name}
                   onChange={(e) => setPolicyForm({ ...policyForm, name: e.target.value })}
-                  placeholder="Contoh: Shift Reguler Santri 2026/2027"
+                  placeholder="Nama kebijakan presensi"
                   className="w-full h-10 px-3 rounded-lg bg-surface-container-low border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
@@ -747,7 +747,7 @@ export default function AdminAuditPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div><label htmlFor="policy-effective-from" className="text-xs font-semibold text-on-surface block mb-1">Mulai berlaku</label><input id="policy-effective-from" type="date" required value={policyForm.effectiveFrom} onChange={(e) => setPolicyForm({ ...policyForm, effectiveFrom: e.target.value })} className="w-full h-10 px-3 rounded-lg bg-surface-container-low border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary" /></div>
-                <div><label htmlFor="policy-change-reason" className="text-xs font-semibold text-on-surface block mb-1">Alasan perubahan</label><input id="policy-change-reason" type="text" required value={policyForm.changeReason} onChange={(e) => setPolicyForm({ ...policyForm, changeReason: e.target.value })} placeholder="Contoh: Perubahan jadwal semester" className="w-full h-10 px-3 rounded-lg bg-surface-container-low border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary" /></div>
+                <div><label htmlFor="policy-change-reason" className="text-xs font-semibold text-on-surface block mb-1">Alasan perubahan</label><input id="policy-change-reason" type="text" required value={policyForm.changeReason} onChange={(e) => setPolicyForm({ ...policyForm, changeReason: e.target.value })} placeholder="Jelaskan alasan perubahan" className="w-full h-10 rounded-[14px] bg-surface-container-low px-3 border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary" /></div>
               </div>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
@@ -760,7 +760,7 @@ export default function AdminAuditPage() {
                 </button>
                 <button
                   type="submit"
-                  className="h-10 px-5 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container transition-colors"
+                  className="h-10 rounded-full bg-primary px-5 text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors"
                 >
                   Ajukan untuk Persetujuan Yayasan
                 </button>
@@ -774,13 +774,13 @@ export default function AdminAuditPage() {
         <Modal
           isOpen
           onClose={() => setIsDrilldownOpen(false)}
-          title="Rincian Presensi Hari Ini (Drill-down BR-ADM-01)"
+          title="Rincian Presensi Hari Ini"
           backdropClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40"
           className="bg-card rounded-2xl w-full max-w-lg p-5 border border-border space-y-4"
         >
             <div className="flex items-center justify-between pb-2 border-b border-border">
               <h3 className="font-headline-sm text-base text-on-surface font-semibold">
-                Rincian Presensi Hari Ini (Drill-down BR-ADM-01)
+                Rincian Presensi Hari Ini
               </h3>
               <button
                 type="button"
@@ -909,7 +909,7 @@ export default function AdminAuditPage() {
               </div>
 
               <p className="text-[11px] text-muted-foreground leading-relaxed bg-surface-container-low p-2.5 rounded-lg border border-border/40">
-                Sesuai <strong>BR-ADM-08</strong>, setiap aksi ekspor data pribadi tercatat secara otomatis di dalam audit log sistem.
+                Setiap aksi ekspor data pribadi tercatat secara otomatis di dalam audit log sistem.
               </p>
 
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
@@ -967,7 +967,7 @@ export default function AdminAuditPage() {
                 value={approveReason}
                 onChange={(e) => { setApproveReason(e.target.value); if (approveError) setApproveError(null); }}
                 rows={3}
-                placeholder="Contoh: Jadwal shift baru sesuai keputusan rapat yayasan 14 Nov 2026."
+                placeholder="Jelaskan alasan perubahan kebijakan"
                 className="w-full px-3 py-2 rounded-lg bg-surface-container-low border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               />
             </div>
@@ -989,7 +989,7 @@ export default function AdminAuditPage() {
                 type="button"
                 onClick={handleConfirmApprove}
                 disabled={isApproving || !approveReason.trim()}
-                className="h-10 px-5 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-container disabled:opacity-50 inline-flex items-center gap-1.5 transition-colors"
+                className="h-10 rounded-full bg-primary px-5 text-primary-foreground text-xs font-semibold hover:bg-primary/90 disabled:opacity-50 inline-flex items-center gap-1.5 transition-colors"
               >
                 {isApproving && <span className="material-symbols-outlined text-[16px] animate-spin">progress_activity</span>}
                 {isApproving ? "Memproses..." : "Konfirmasi Setujui"}

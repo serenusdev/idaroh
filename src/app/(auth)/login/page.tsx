@@ -68,9 +68,9 @@ export default function LoginPage() {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
   return (
-    <div className="min-h-dvh bg-slate-50 flex flex-col justify-center items-center px-4 py-8">
+    <div className="min-h-dvh bg-background text-foreground flex flex-col justify-center items-center px-4 py-8">
       <div className="w-full max-w-6xl grid gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(420px,0.9fr)] lg:items-stretch">
-        <section className="hidden lg:flex min-h-[560px] flex-col justify-center gap-8 rounded-xl border border-slate-200 bg-white p-10 text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <section className="hidden lg:flex min-h-[560px] flex-col justify-center gap-8 rounded-[14px] border border-border bg-card p-10 text-foreground shadow-panel">
           <div className="flex items-center gap-3">
             <Image src="/idaroh-icon.svg" alt="" width={40} height={40} priority className="h-10 w-10 object-contain" />
             <span className="text-2xl font-bold tracking-tight">IDAROH</span>
@@ -78,15 +78,15 @@ export default function LoginPage() {
           <div className="grid grid-cols-[minmax(0,1fr)_220px] items-center gap-6">
             <div className="space-y-4">
               <h2 className="text-3xl font-semibold leading-tight">Satu ruang kerja pondok.</h2>
-              <p className="max-w-sm text-base leading-relaxed text-slate-600">Presensi, laporan, jadwal, dan layanan santri terhubung untuk kebutuhan harian.</p>
-              <p className="text-sm text-slate-600">Pondok Quran Abdurrahman bin Auf</p>
+              <p className="max-w-sm text-base leading-relaxed text-muted-foreground">Presensi, laporan, jadwal, dan layanan santri terhubung untuk kebutuhan harian.</p>
+              <p className="text-sm text-muted-foreground">Pondok Quran Abdurrahman bin Auf</p>
             </div>
             <Illustration src="/illustrations/undraw_private-data_934y.svg" alt="" width={220} height={205} />
           </div>
         </section>
 
         {/* Login card */}
-      <div className="w-full max-w-lg bg-card rounded-xl border border-border p-6 shadow-panel sm:p-8 lg:my-auto">
+      <div className="w-full max-w-lg rounded-[14px] bg-card border border-border p-6 shadow-panel sm:p-8 lg:my-auto">
         {/* Brand header */}
         <div className="flex flex-col items-center text-center mb-6">
           <Image
@@ -95,16 +95,16 @@ export default function LoginPage() {
             width={220}
             height={69}
             priority
-            className="h-14 w-auto max-w-[220px] object-contain dark:brightness-0 dark:invert"
+            className="h-14 w-auto max-w-[220px] object-contain"
           />
           <h1 className="mt-3 text-xl font-semibold text-on-surface">Masuk ke IDAROH</h1>
           <p className="font-body-sm text-[13px] text-muted-foreground mt-1">
-            Platform Operasional Santri &amp; Pengurus
+            Ruang kerja operasional pondok
           </p>
         </div>
 
         {errorMessage && (
-          <div className="mb-4 p-3 rounded-xl bg-error/15 border border-error/30 text-error text-[13px] flex items-center gap-2">
+          <div className="mb-4 rounded-[14px] bg-error/15 border border-error/30 p-3 text-error text-[13px] flex items-center gap-2">
             <span className="material-symbols-outlined text-[18px]">error</span>
             <span>{errorMessage}</span>
           </div>
@@ -137,7 +137,6 @@ export default function LoginPage() {
             />
           </div>
 
-          {/* Turnstile bot-protection widget (SEC-11 + TRC-01) */}
           {siteKey && (
             <div className="flex justify-center py-1">
               <TurnstileWidget

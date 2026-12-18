@@ -333,7 +333,7 @@ export default function LaporanPage() {
               </p>
             </div>
 
-            {/* Dual Status Badges (BR-REP-05) */}
+            {/* Status laporan */}
             <div className="flex flex-wrap gap-2 pt-1">
               {report.submissionStatus === "draft" ? (
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-warning/15 text-tertiary rounded-full font-label-sm text-label-sm">
@@ -410,8 +410,7 @@ export default function LaporanPage() {
               </div>
             )}
 
-            {/* Deadline & SLA Banner (BR-REP-03, BR-REP-04) */}
-            <div className="bg-surface-container-low rounded-lg p-3.5 flex gap-2.5 items-start">
+            <div className="bg-surface-container-low rounded-[14px] p-3.5 flex gap-2.5 items-start">
               <span className="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">
                 schedule
               </span>
@@ -477,7 +476,7 @@ export default function LaporanPage() {
           </div>
         </div>
 
-        {/* Right Column: Multi-Item Activity Form Container (BR-REP-08 / OD-017) */}
+        {/* Form aktivitas harian */}
         <div className="lg:col-span-8 space-y-4">
           <form onSubmit={handleSubmitReport} data-laporan-form className="space-y-4">
             {report.items.map((item, index) => {
@@ -586,7 +585,7 @@ export default function LaporanPage() {
                           e.target.removeAttribute("aria-invalid");
                         }
                       }}
-                      placeholder="Contoh: Mengikuti kajian kitab kuning atau implementasi modul"
+                  placeholder="Judul aktivitas"
                       className="w-full h-12 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-card focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition-all border border-transparent focus:border-primary aria-[invalid=true]:border-error aria-[invalid=true]:ring-error/30"
                       required
                       aria-required="true"
@@ -624,7 +623,7 @@ export default function LaporanPage() {
                         }
                       }}
                       rows={3}
-                      placeholder="Jelaskan alur, materi, atau proses kegiatan yang Anda laksanakan..."
+                      placeholder="Uraikan proses kegiatan"
                       className="w-full p-3 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-card focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition-all border border-transparent focus:border-primary aria-[invalid=true]:border-error aria-[invalid=true]:ring-error/30"
                       required
                       aria-required="true"
@@ -652,7 +651,7 @@ export default function LaporanPage() {
                         handleUpdateItem(item.id, "resultProgress", e.target.value)
                       }
                       rows={2}
-                      placeholder="Uraikan output konkrit, capaian hafalan, atau perubahan status..."
+                      placeholder="Tulis capaian atau hasil"
                       className="w-full p-3 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-card focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition-all border border-transparent focus:border-primary"
                     />
                   </div>
@@ -670,7 +669,7 @@ export default function LaporanPage() {
                         onChange={(e) =>
                           handleUpdateItem(item.id, "obstacles", e.target.value)
                         }
-                        placeholder="Contoh: Gangguan jaringan internet atau storage penuh"
+                        placeholder="Jelaskan kendala yang dihadapi"
                         className="w-full h-11 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-card focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition-all border border-transparent"
                       />
                     </div>

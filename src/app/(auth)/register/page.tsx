@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Illustration } from "@/components/ui/illustration";
@@ -33,7 +34,7 @@ export default function RegisterPage() {
     phone: "",
     claimedMemberType: "santri",
     privacyConsent: false,
-    teamName: "Sentra Santri",
+    teamName: "",
     notes: "",
     password: "",
     confirmPassword: "",
@@ -99,7 +100,7 @@ export default function RegisterPage() {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center items-center px-4 py-8">
+    <div className="min-h-screen bg-background text-foreground flex flex-col justify-center items-center px-4 py-8">
       <div className="w-full flex flex-col lg:flex-row items-center justify-center gap-12 max-w-4xl">
         {/* Decorative side illustration — desktop only, hidden after success */}
         {!submitted && (
@@ -117,11 +118,9 @@ export default function RegisterPage() {
         )}
 
         {/* Registration card */}
-        <div className="w-full max-w-lg bg-white rounded-xl border border-slate-200 p-6 sm:p-8 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="w-full max-w-lg rounded-[14px] bg-card border border-border p-6 shadow-panel sm:p-8">
           <div className="flex flex-col items-center text-center mb-6">
-            <div className="w-12 h-12 rounded-2xl bg-primary flex items-center justify-center text-white font-bold text-xl shadow-sm mb-3">
-              P
-            </div>
+            <Image src="/idaroh-icon.svg" alt="IDAROH" width={48} height={48} priority className="mb-3 h-12 w-12 object-contain" />
             <h2 className="font-headline-sm text-[22px] text-on-surface font-bold">
               Pengajuan Akun IDAROH
             </h2>
@@ -131,7 +130,7 @@ export default function RegisterPage() {
           </div>
 
           {errorMessage && (
-            <div role="alert" className="mb-4 p-3 rounded-xl bg-error/15 border border-error/30 text-error text-[13px] flex items-center gap-2">
+            <div role="alert" className="mb-4 rounded-[14px] bg-error/15 border border-error/30 p-3 text-error text-[13px] flex items-center gap-2">
               <span className="material-symbols-outlined text-[18px]">error</span>
               <span>{errorMessage}</span>
             </div>
@@ -182,7 +181,7 @@ export default function RegisterPage() {
               <Input
                 label="Nama Lengkap"
                 type="text"
-                placeholder="Contoh: Ahmad Zaki"
+                placeholder="Nama lengkap sesuai identitas"
                 value={formData.fullName}
                 onChange={(e) =>
                   setFormData({ ...formData, fullName: e.target.value })
@@ -193,7 +192,7 @@ export default function RegisterPage() {
               <Input
                 label="Alamat Email"
                 type="email"
-                placeholder="nama@email.com"
+                placeholder="Alamat email aktif"
                 value={formData.email}
                 onChange={(e) =>
                   setFormData({ ...formData, email: e.target.value })
@@ -204,7 +203,7 @@ export default function RegisterPage() {
               <Input
                 label="Nomor WhatsApp"
                 type="tel"
-                placeholder="08123456789"
+                placeholder="Nomor WhatsApp aktif"
                 value={formData.phone}
                 onChange={(e) =>
                   setFormData({ ...formData, phone: e.target.value })
@@ -289,7 +288,7 @@ export default function RegisterPage() {
                     }
                     aria-describedby="membership-claim-help"
                     required
-                    className="w-full h-11 px-3 rounded-xl bg-surface-container text-on-surface font-body-md text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full h-11 rounded-[14px] bg-surface-container px-3 text-on-surface font-body-md text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary"
                   >
                     {MEMBER_CATEGORIES.map((category) => (
                       <option key={category.value} value={category.value}>{category.label}</option>
@@ -305,12 +304,12 @@ export default function RegisterPage() {
                   <input
                     id="requested-team"
                     type="text"
-                    placeholder="Contoh: Tim Media / IT"
+                    placeholder="Tim atau sentra (opsional)"
                     value={formData.teamName}
                     onChange={(e) =>
                       setFormData({ ...formData, teamName: e.target.value })
                     }
-                    className="w-full h-11 px-3 rounded-xl bg-surface-container text-on-surface font-body-md text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full h-11 rounded-[14px] bg-surface-container px-3 text-on-surface font-body-md text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary"
                   />
                 </div>
               </div>
@@ -323,16 +322,16 @@ export default function RegisterPage() {
                   id="application-notes"
                   maxLength={500}
                   rows={2}
-                  placeholder="Alasan pendaftaran atau rekomendasi ustadz..."
+                  placeholder="Catatan tambahan (opsional)"
                   value={formData.notes}
                   onChange={(e) =>
                     setFormData({ ...formData, notes: e.target.value })
                   }
-                  className="w-full p-3 rounded-xl bg-surface-container text-on-surface font-body-md text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full rounded-[14px] bg-surface-container p-3 text-on-surface font-body-md text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
-              <section aria-label="Persetujuan privasi" className="rounded-xl border border-border p-3 space-y-3">
+              <section aria-label="Persetujuan privasi" className="rounded-[14px] border border-border p-3 space-y-3">
                 <details>
                   <summary className="cursor-pointer text-sm font-semibold text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
                     Kebijakan privasi pendaftaran
@@ -355,7 +354,6 @@ export default function RegisterPage() {
                 </label>
               </section>
 
-              {/* Turnstile bot-protection widget (SEC-11 + TRC-01) */}
               {siteKey && (
                 <div className="flex justify-center py-1">
                   <TurnstileWidget

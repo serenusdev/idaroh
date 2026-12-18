@@ -472,7 +472,7 @@ export default function TugasPage() {
         {/* Left Column: Spotlight Project & Project Statistics (Desktop Sticky) */}
         <div className="lg:col-span-4 space-y-4 lg:sticky lg:top-20">
           {/* Active Project Spotlight Card (TSK-007) */}
-          <div className="p-4 sm:p-5 rounded-xl bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200 flex flex-col space-y-4">
+          <div className="rounded-[14px] bg-card p-4 sm:p-5 shadow-panel border border-border flex flex-col space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <span className="w-9 h-9 rounded-lg bg-accent text-accent-foreground flex items-center justify-center shrink-0">
@@ -1004,7 +1004,7 @@ export default function TugasPage() {
                   required
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  placeholder="Contoh: Implementasi endpoint API presensi"
+                  placeholder="Judul tugas"
                   className="w-full h-10 px-3 rounded-lg bg-surface-container-low border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
@@ -1068,7 +1068,7 @@ export default function TugasPage() {
                   value={newDescription}
                   onChange={(e) => setNewDescription(e.target.value)}
                   rows={2}
-                  placeholder="Uraikan detail atau instruksi tugas..."
+                  placeholder="Tulis deskripsi atau instruksi tugas"
                   className="w-full p-2.5 rounded-lg bg-surface-container-low border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
@@ -1100,7 +1100,7 @@ export default function TugasPage() {
                   htmlFor="req-review-cb"
                   className="text-xs text-on-surface cursor-pointer select-none"
                 >
-                  Wajib Review oleh Ustadz/Pembina sebelum status Done (BR-TSK-06)
+                  Wajib direview Ustadz/Pembina sebelum status selesai
                 </label>
               </div>
 
@@ -1189,7 +1189,7 @@ export default function TugasPage() {
               </div>
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-on-surface block">Tim / Sentra</label>
-                <input value={projectForm.teamName} onChange={(event) => setProjectForm({ ...projectForm, teamName: event.target.value })} placeholder="Contoh: Sentra Digital" className="w-full h-10 px-3 rounded-lg bg-surface-container-low border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
+                <input value={projectForm.teamName} onChange={(event) => setProjectForm({ ...projectForm, teamName: event.target.value })} placeholder="Nama tim atau sentra" className="w-full h-10 rounded-[14px] bg-surface-container-low px-3 border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
               </div>
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-on-surface block">Deskripsi</label>
@@ -1332,13 +1332,13 @@ function TaskCard({
             </label>
           ))}
           <form onSubmit={async (event) => { event.preventDefault(); if (!newChecklistText.trim()) return; const added = await onAddChecklist(task.id, newChecklistText); if (added) setNewChecklistText(""); }} className="flex gap-1.5 pt-1">
-            <input value={newChecklistText} onChange={(event) => setNewChecklistText(event.target.value)} placeholder="Tambah item checklist" className="min-w-0 flex-1 h-7 rounded-md border border-border bg-card px-2 text-[11px] focus:outline-none focus:ring-1 focus:ring-primary" />
+            <input value={newChecklistText} onChange={(event) => setNewChecklistText(event.target.value)} placeholder="Tambah item" className="min-w-0 flex-1 h-7 rounded-[14px] border border-border bg-card px-2 text-[11px] focus:outline-none focus:ring-1 focus:ring-primary" />
             <button type="submit" className="h-7 px-2 rounded-md bg-primary text-on-primary text-[11px] font-semibold">Tambah</button>
           </form>
         </div>
       )}
 
-      {task.checklist.length === 0 && <form onSubmit={async (event) => { event.preventDefault(); if (!newChecklistText.trim()) return; const added = await onAddChecklist(task.id, newChecklistText); if (added) setNewChecklistText(""); }} className="flex gap-1.5"><input value={newChecklistText} onChange={(event) => setNewChecklistText(event.target.value)} placeholder="Tambah item checklist" className="min-w-0 flex-1 h-8 rounded-md border border-border bg-surface-container-low px-2 text-[11px] focus:outline-none focus:ring-1 focus:ring-primary" /><button type="submit" className="h-8 px-2 rounded-md border border-primary text-primary text-[11px] font-semibold">Tambah</button></form>}
+      {task.checklist.length === 0 && <form onSubmit={async (event) => { event.preventDefault(); if (!newChecklistText.trim()) return; const added = await onAddChecklist(task.id, newChecklistText); if (added) setNewChecklistText(""); }} className="flex gap-1.5"><input value={newChecklistText} onChange={(event) => setNewChecklistText(event.target.value)} placeholder="Tambah item" className="min-w-0 flex-1 h-8 rounded-[14px] border border-border bg-surface-container-low px-2 text-[11px] focus:outline-none focus:ring-1 focus:ring-primary" /><button type="submit" className="h-8 rounded-full border border-primary px-2 text-primary text-[11px] font-semibold">Tambah</button></form>}
 
       {/* Reviewer Note Warning (if In Review) */}
       {isInReview && (

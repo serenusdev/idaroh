@@ -100,7 +100,7 @@ export default function ReviewPage() {
     reports.find((r) => r.id === selectedReportId) || filteredReports[0] || reports[0];
 
   // CACHE-01 Batch 2: the mutation is declared above the role gate (a hook below an early return is
-  // a conditional hook) and reviewReportAction stays the only writer. The SEC-04/TASK-01 idempotency
+  // reviewReportAction stays the only writer. The idempotency
   // bookkeeping is deliberately kept in the click handler rather than inside mutationFn: a retrying
   // or optimistic mutation would replay a decision, which is exactly what that machinery prevents.
   const reviewDecisionMutation = useMutation({
@@ -219,8 +219,7 @@ export default function ReviewPage() {
           </div>
         </div>
 
-        {/* Operational Philosophy Banner (BR-REP-06) */}
-        <div className="bg-surface-container-low p-3.5 sm:p-4 rounded-xl flex items-start gap-3 shadow-xs border border-border/40">
+        <div className="bg-surface-container-low p-3.5 sm:p-4 rounded-[14px] flex items-start gap-3 shadow-xs border border-border/40">
           <div className="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center shrink-0 text-primary mt-0.5">
             <span className="material-symbols-outlined text-[20px]">spa</span>
           </div>
@@ -229,9 +228,8 @@ export default function ReviewPage() {
               Tarbiyah Nyaman &amp; Bermakna
             </p>
             <p className="font-body-sm text-body-sm text-muted-foreground leading-relaxed mt-0.5 text-xs sm:text-sm">
-              Review santun mengikuti kesiapan asatidz—tidak dipaksakan deadline
-              buru-buru (BR-REP-06). Berikan masukan yang membangun untuk progres
-              santri. Barakallahu fiikum.
+              Berikan masukan yang membangun dan tenang untuk progres santri.
+              Barakallahu fiikum.
             </p>
           </div>
         </div>
@@ -377,7 +375,7 @@ export default function ReviewPage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Cari santri atau aktivitas..."
+            placeholder="Cari santri atau aktivitas"
             className="w-full h-10 pl-9 pr-3 rounded-full bg-card border border-border text-xs sm:text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary shadow-2xs"
           />
         </div>
@@ -526,7 +524,7 @@ export default function ReviewPage() {
         {/* Right Column: Detailed Inspection View (col-span-7, Desktop Sticky) */}
         <div className="lg:col-span-7 space-y-4 lg:sticky lg:top-20">
           {selectedReport ? (
-            <div className="bg-white rounded-xl p-5 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200 space-y-5">
+            <div className="rounded-[14px] bg-card p-5 sm:p-6 shadow-panel border border-border space-y-5">
               {/* Report Header Profile */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-border">
                 <div className="flex items-center gap-3">
@@ -697,7 +695,7 @@ export default function ReviewPage() {
                       value={feedbackNotes}
                       onChange={(e) => setFeedbackNotes(e.target.value)}
                       rows={2}
-                      placeholder="Tuliskan masukan santun, apresiasi capaian, atau poin revisi yang diperlukan..."
+                      placeholder="Tulis masukan atau poin revisi"
                       className="w-full p-3 rounded-xl bg-surface-container-low text-on-surface text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary border border-border focus:bg-card transition-all"
                     />
 
