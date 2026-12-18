@@ -154,7 +154,7 @@ function PersonalBioSettings({ userId }: { userId: string }) {
           Bio Singkat
         </h2>
         <p className="text-[13px] text-muted-foreground mt-1">
-          Bio non-struktural yang tampil di direktori anggota (BR-PPL-10). Maksimal 500 karakter.
+            Bio non-struktural yang tampil di direktori anggota. Maksimal 500 karakter.
         </p>
       </div>
       {isLoading ? (
@@ -167,7 +167,7 @@ function PersonalBioSettings({ userId }: { userId: string }) {
             maxLength={500}
             rows={3}
             aria-label="Bio singkat"
-            placeholder="Contoh: Santri backend developer & penggiat open-source."
+            placeholder="Tulis bio singkat"
             className="w-full p-3 rounded-xl bg-surface-container text-on-surface text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary"
           />
           <div className="flex items-center justify-between gap-3">
@@ -414,7 +414,7 @@ export default function ProfileSettingsPage() {
               type="tel"
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(e.target.value)}
-              placeholder="08xxxxxxxxxx"
+              placeholder="Nomor telepon aktif"
               className="w-full h-11 px-3 rounded-xl bg-surface-container text-on-surface text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
@@ -494,7 +494,7 @@ export default function ProfileSettingsPage() {
               type="password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              placeholder="Masukkan kata sandi saat ini"
+              placeholder="Kata sandi saat ini"
               autoComplete="current-password"
               required
               className="w-full h-11 px-3 rounded-xl bg-surface-container text-on-surface text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary"
@@ -508,7 +508,7 @@ export default function ProfileSettingsPage() {
               type="password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="Minimal 8 karakter"
+              placeholder="Kata sandi baru"
               required
               className="w-full h-11 px-3 rounded-xl bg-surface-container text-on-surface text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary"
             />
@@ -521,7 +521,7 @@ export default function ProfileSettingsPage() {
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Ulangi kata sandi baru"
+              placeholder="Konfirmasi kata sandi baru"
               required
               className="w-full h-11 px-3 rounded-xl bg-surface-container text-on-surface text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary"
             />
@@ -586,10 +586,10 @@ export default function ProfileSettingsPage() {
             {mfaSetup.qrCode && (
               // Supabase returns the QR as an inline SVG data URL; next/image cannot optimize it.
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={mfaSetup.qrCode} alt="QR code MFA" className="w-44 h-44 mx-auto bg-white p-2 rounded-lg" />
+            <img src={mfaSetup.qrCode} alt="QR code MFA" className="mx-auto h-44 w-44 rounded-[14px] bg-card p-2" />
             )}
             <p className="text-xs text-muted-foreground">Secret manual: <code className="font-mono text-on-surface">{mfaSetup.secret}</code></p>
-            <input value={mfaCode} onChange={(event) => setMfaCode(event.target.value)} inputMode="numeric" maxLength={6} placeholder="Kode 6 angka" className="w-full h-10 px-3 rounded-lg bg-card border border-border text-sm" />
+            <input value={mfaCode} onChange={(event) => setMfaCode(event.target.value)} inputMode="numeric" maxLength={6} placeholder="Masukkan kode MFA" className="w-full h-10 rounded-[14px] bg-card px-3 border border-border text-sm" />
             <button type="button" onClick={handleVerifyMfa} className="h-10 px-4 rounded-xl bg-primary text-on-primary text-sm font-semibold">Verifikasi MFA</button>
           </div>
         )}

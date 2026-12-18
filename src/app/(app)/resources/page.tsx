@@ -200,14 +200,14 @@ export default function ResourceLibraryPage() {
         </span>
       </div>
 
-      {/* 3. Search-First Bar (LIB-002) */}
+      {/* Pencarian sumber daya */}
       <div className="relative flex items-center">
         <span className="material-symbols-outlined absolute left-3.5 text-muted-foreground text-[20px] pointer-events-none">
           search
         </span>
         <input
           className="w-full h-12 pl-11 pr-28 rounded-xl bg-card text-on-surface font-body-md text-body-md placeholder:text-muted-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface-bright transition-all border border-border"
-          placeholder="Cari alat, framework, SOP, dokumentasi..."
+          placeholder="Cari sumber daya"
           type="search"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
@@ -270,7 +270,7 @@ export default function ResourceLibraryPage() {
         {/* DESKTOP SIDEBAR: Taksonomi & Filter Cerdas (≥ 1024px) */}
         <div className="hidden lg:flex flex-col gap-5 col-span-1">
           {/* Categories Navigation Card */}
-          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-3">
+          <div className="rounded-[14px] bg-card p-4 border border-border shadow-panel space-y-3">
             <h3 className="font-headline-sm text-[15px] font-semibold text-on-surface flex items-center gap-2">
               <span className="material-symbols-outlined text-primary text-[18px]">category</span>
               <span>Kategori Pustaka</span>
@@ -305,7 +305,7 @@ export default function ResourceLibraryPage() {
           </div>
 
           {/* Quick Filters Card */}
-          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-3">
+          <div className="rounded-[14px] bg-card p-4 border border-border shadow-panel space-y-3">
             <h3 className="font-headline-sm text-[15px] font-semibold text-on-surface flex items-center gap-2">
               <span className="material-symbols-outlined text-primary text-[18px]">filter_list</span>
               <span>Filter Kualitas</span>
@@ -335,7 +335,7 @@ export default function ResourceLibraryPage() {
           </div>
 
           {/* Popular Tags Card */}
-          <div className="bg-white rounded-xl p-4 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-3">
+          <div className="rounded-[14px] bg-card p-4 border border-border shadow-panel space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="font-headline-sm text-[15px] font-semibold text-on-surface flex items-center gap-2">
                 <span className="material-symbols-outlined text-primary text-[18px]">tag</span>
@@ -537,14 +537,14 @@ export default function ResourceLibraryPage() {
                     </a>
                   )}
 
-                  {/* 6 Mandatory Fields Accordion (BR-LIB-01) */}
+                  {/* Enam bidang dokumentasi wajib */}
                   <div className="flex flex-col gap-2 pt-1">
                     <div className="flex items-center justify-between">
                       <span className="font-label-sm text-[12px] text-on-surface uppercase tracking-wide font-semibold flex items-center gap-1.5">
                         <span className="material-symbols-outlined text-primary text-[16px]">
                           fact_check
                         </span>
-                        6 Bidang Dokumentasi Wajib (BR-LIB-01)
+                        6 Bidang Dokumentasi Wajib
                       </span>
                       <button
                         className="font-label-sm text-[12px] text-primary hover:underline flex items-center gap-0.5"
@@ -668,7 +668,7 @@ export default function ResourceLibraryPage() {
           <div className="p-3.5 rounded-xl bg-surface-container-low flex items-center justify-center gap-2 text-center text-muted-foreground font-body-sm text-[12px] border border-border/40">
             <span className="material-symbols-outlined text-[16px]">lock_reset</span>
             <span>
-              Akses edit dokumentasi dibatasi untuk role Pengurus &amp; Tim IT (BR-LIB-07 &amp; BR-LIB-08)
+              Akses edit dokumentasi dibatasi untuk Pengurus dan Tim IT.
             </span>
           </div>
         </div>
