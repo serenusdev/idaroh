@@ -354,7 +354,7 @@ export default function JadwalPage() {
         {/* Left Column: Weekly Agenda Strip & Pinned Notice (Desktop Sticky) */}
         <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
           {/* Horizontal Weekly Agenda Strip Widget */}
-          <div className="rounded-xl bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] border border-slate-200 flex flex-col gap-3">
+          <div className="rounded-[14px] bg-card p-4 shadow-panel border border-border flex flex-col gap-3">
             <div className="flex items-center justify-between text-muted-foreground font-label-sm text-xs px-1">
               <span className="font-body-md text-on-surface text-xs font-semibold">
                 {selectedDate
@@ -407,7 +407,7 @@ export default function JadwalPage() {
             </div>
           </div>
 
-          {/* Pinned / Important Announcement Banner (BR-SCH-07) */}
+          {/* Pengumuman penting yang disematkan */}
           {pinnedAnnouncement && !isPinnedDismissed && (
             <div className="relative overflow-hidden rounded-xl bg-surface-container-high p-4 shadow-xs border border-border/50 flex flex-col gap-2.5">
               <div className="flex items-start justify-between gap-2">
@@ -670,7 +670,7 @@ export default function JadwalPage() {
                   <button
                     type="button"
                     onClick={handleOpenAnnComposer}
-                    className="h-8 px-3 rounded-lg bg-primary text-on-primary font-label-sm text-xs flex items-center gap-1 hover:bg-primary-container transition-all"
+                  className="h-8 rounded-full bg-primary px-3 text-primary-foreground font-label-sm text-xs flex items-center gap-1 hover:bg-primary/90 transition-all"
                   >
                     <span className="material-symbols-outlined text-[16px]">add</span>
                     <span>Buat Pengumuman</span>
@@ -885,8 +885,8 @@ export default function JadwalPage() {
                   required
                   value={newAnnTitle}
                   onChange={(e) => setNewAnnTitle(e.target.value)}
-                  placeholder="Contoh: Pembaruan Jadwal Kajian Akbar Bulanan"
-                  className="w-full h-10 px-3 rounded-lg bg-surface-container-low border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  placeholder="Judul pengumuman"
+                  className="w-full h-10 rounded-[14px] bg-surface-container-low px-3 border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
@@ -900,7 +900,7 @@ export default function JadwalPage() {
                     onChange={(e) =>
                       setNewAnnPriority(e.target.value as "normal" | "important")
                     }
-                    className="w-full h-10 px-2.5 rounded-lg bg-surface-container-low border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full h-10 rounded-[14px] bg-surface-container-low px-2.5 border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                   >
                     <option value="normal">Normal</option>
                     <option value="important">Penting &amp; Pinned</option>
@@ -914,7 +914,7 @@ export default function JadwalPage() {
                   <select
                     value={newAnnAudience}
                     onChange={(e) => setNewAnnAudience(e.target.value)}
-                    className="w-full h-10 px-2.5 rounded-lg bg-surface-container-low border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full h-10 rounded-[14px] bg-surface-container-low px-2.5 border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                   >
                     {audienceOptions.map((option) => (
                       <option key={option.value} value={option.value}>
@@ -940,8 +940,8 @@ export default function JadwalPage() {
                   value={newAnnBody}
                   onChange={(e) => setNewAnnBody(e.target.value)}
                   rows={4}
-                  placeholder="Tuliskan pengumuman resmi..."
-                  className="w-full p-2.5 rounded-lg bg-surface-container-low border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                  placeholder="Tulis isi pengumuman"
+                  className="w-full rounded-[14px] bg-surface-container-low p-2.5 border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
 
@@ -956,7 +956,7 @@ export default function JadwalPage() {
                 <button
                   type="submit"
                   disabled={!newAnnAudience}
-                  className="h-10 px-5 rounded-xl bg-primary text-on-primary text-xs font-semibold shadow-xs hover:bg-primary-container disabled:opacity-50"
+                  className="h-10 rounded-full bg-primary px-5 text-primary-foreground text-xs font-semibold shadow-xs hover:bg-primary/90 disabled:opacity-50"
                 >
                   Terbitkan Pengumuman
                 </button>

@@ -456,7 +456,7 @@ export default function AdminUsersPage() {
           <div className="flex flex-col min-w-0 flex-1">
             <div className="flex items-center gap-1.5">
               <span className="font-label-sm text-label-sm text-primary uppercase tracking-wide font-semibold">
-                BR-IAM-01 &amp; BR-IAM-04
+                Persetujuan dan pengelolaan akun
               </span>
               <span className="text-[12px] text-muted-foreground">• Guard Aktif</span>
             </div>
@@ -481,7 +481,7 @@ export default function AdminUsersPage() {
           >
             <span>Antrean</span>
             {pendingRequests.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full bg-error text-white tabular-nums text-[11px] leading-tight font-bold">
+              <span className="px-1.5 py-0.2 rounded-full bg-error text-error-foreground tabular-nums text-[11px] leading-tight font-bold">
                 {pendingRequests.length}
               </span>
             )}
@@ -973,7 +973,7 @@ export default function AdminUsersPage() {
         {/* §3.1: minting an account and granting its first role is super_admin only. */}
         {canDecideIam && (
           <button
-            className="w-full h-12 rounded-xl bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-2 active:scale-98 transition-colors hover:bg-primary-container"
+            className="w-full h-12 rounded-full bg-primary text-primary-foreground font-label-md text-label-md flex items-center justify-center gap-2 active:scale-98 transition-colors hover:bg-primary/90"
             type="button"
             onClick={() => setIsManualModalOpen(true)}
           >
@@ -1026,7 +1026,7 @@ export default function AdminUsersPage() {
             </div>
             <form onSubmit={handleImportMembers} className="space-y-3">
               <input type="file" accept=".csv,text/csv" aria-label="Berkas CSV anggota" onChange={(e) => { const file = e.target.files?.[0]; if (!file) return; setImportFileName(file.name); const reader = new FileReader(); reader.onload = () => setImportCsv(String(reader.result || "")); reader.readAsText(file); }} className="w-full text-xs text-muted-foreground" />
-              <textarea value={importCsv} aria-label="Isi CSV anggota" onChange={(e) => setImportCsv(e.target.value)} rows={8} placeholder={'full_name,email,phone_number,member_type,team_name\nAhmad,ahmad@pondok.invalid,0812...,santri,Sentra Digitalpreneur'} className="w-full rounded-xl border border-border bg-surface-container-low p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-primary" required />
+              <textarea value={importCsv} aria-label="Isi CSV anggota" onChange={(e) => setImportCsv(e.target.value)} rows={8} placeholder={'Nama lengkap, email, nomor WhatsApp, kategori, tim\nContoh data anggota'} className="w-full rounded-[14px] border border-border bg-surface-container-low p-3 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-primary" required />
               <p className="text-[11px] text-muted-foreground">Kolom wajib: <code>full_name</code>, <code>email</code>. Kolom tambahan: <code>phone_number</code>, <code>member_type</code>, <code>team_name</code>, <code>attendance_required</code>, <code>report_required</code>.</p>
               {importFeedback && <div className="rounded-lg bg-surface-container-low p-3 text-xs text-on-surface" aria-live="polite">{importFeedback}</div>}
               <div className="flex justify-end gap-2 pt-2 border-t border-border"><button type="button" onClick={() => setIsImportModalOpen(false)} className="px-4 py-2 rounded-lg text-xs text-muted-foreground hover:bg-muted">Batal</button><button type="submit" disabled={isImporting} className="px-4 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold disabled:opacity-50">{isImporting ? "Memproses…" : "Validasi & Impor"}</button></div>
@@ -1072,7 +1072,7 @@ export default function AdminUsersPage() {
                     id="manual-full-name"
                     required
                     type="text"
-                    placeholder="Contoh: Bilal bin Rabah"
+                placeholder="Nama lengkap anggota"
                     className="w-full h-11 px-3 rounded-xl bg-surface-container border border-border text-[15px] focus:outline-none focus:ring-2 focus:ring-primary"
                     value={manualForm.fullName}
                     onChange={(e) => setManualForm({ ...manualForm, fullName: e.target.value })}
@@ -1087,7 +1087,7 @@ export default function AdminUsersPage() {
                     id="manual-email"
                     required
                     type="email"
-                    placeholder="nama@pondok.id"
+                placeholder="Alamat email aktif"
                     className="w-full h-11 px-3 rounded-xl bg-surface-container border border-border text-[15px] focus:outline-none focus:ring-2 focus:ring-primary"
                     value={manualForm.email}
                     onChange={(e) => setManualForm({ ...manualForm, email: e.target.value })}
@@ -1102,7 +1102,7 @@ export default function AdminUsersPage() {
                     id="manual-phone"
                     required
                     type="tel"
-                    placeholder="08123456789"
+                placeholder="Nomor WhatsApp aktif"
                     className="w-full h-11 px-3 rounded-xl bg-surface-container border border-border text-[15px] focus:outline-none focus:ring-2 focus:ring-primary"
                     value={manualForm.phone}
                     onChange={(e) => setManualForm({ ...manualForm, phone: e.target.value })}
@@ -1170,7 +1170,7 @@ export default function AdminUsersPage() {
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 h-11 rounded-xl bg-primary text-white font-label-md"
+                    className="flex-1 h-11 rounded-full bg-primary text-primary-foreground font-label-md"
                   >
                     Terbitkan Akun Aktif
                   </button>
@@ -1196,7 +1196,7 @@ export default function AdminUsersPage() {
               </h3>
             </div>
             <p className="font-body-sm text-[13px] text-muted-foreground">
-              Sesuai BR-IAM-02, setiap penolakan akun wajib disertai alasan yang dicatat ke log audit.
+              Setiap penolakan akun wajib disertai alasan yang dicatat ke log audit.
             </p>
 
             <div>
@@ -1207,7 +1207,7 @@ export default function AdminUsersPage() {
                 id="rejection-reason"
                 required
                 rows={3}
-                placeholder="Tuliskan alasan penolakan untuk arsip audit..."
+                placeholder="Jelaskan alasan penolakan"
                 className="w-full p-3 rounded-xl bg-surface-container border border-border text-[14px] focus:outline-none focus:ring-2 focus:ring-primary"
                 value={rejectionReason}
                 onChange={(e) => { setRejectionReason(e.target.value); if (rejectError) setRejectError(null); }}
@@ -1233,7 +1233,7 @@ export default function AdminUsersPage() {
                 type="button"
                 onClick={handleConfirmReject}
                 disabled={isRejecting || !rejectionReason.trim()}
-                className="flex-1 h-11 rounded-xl bg-destructive text-white font-label-md disabled:opacity-50 flex items-center justify-center gap-2"
+                className="flex-1 h-11 rounded-full bg-destructive text-destructive-foreground font-label-md disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {isRejecting && <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />}
                 {isRejecting ? "Memproses..." : "Konfirmasi Tolak"}
@@ -1285,7 +1285,7 @@ export default function AdminUsersPage() {
                   type="tel"
                   value={editUserForm.phoneNumber}
                   onChange={(e) => setEditUserForm({ ...editUserForm, phoneNumber: e.target.value })}
-                  placeholder="08xxxxxxxxxx"
+                placeholder="Nomor WhatsApp"
                   className="w-full h-11 px-3 rounded-xl bg-surface-container border border-border text-[14px] focus:outline-none focus:ring-2 focus:ring-primary"
                 />
               </div>
@@ -1386,7 +1386,7 @@ export default function AdminUsersPage() {
                 <button
                   type="submit"
                   disabled={isEditingUser}
-                  className="flex-1 h-11 rounded-xl bg-primary text-white font-label-md disabled:opacity-60"
+                  className="flex-1 h-11 rounded-full bg-primary text-primary-foreground font-label-md disabled:opacity-60"
                 >
                   {isEditingUser ? "Menyimpan..." : "Simpan Perubahan"}
                 </button>
