@@ -13,17 +13,17 @@ describe("Emerald and Slate design tokens", () => {
     expect((colors.surface as Record<string, string>).DEFAULT).toBe("hsl(var(--surface) / <alpha-value>)");
     expect(colors.background).toBe("hsl(var(--background) / <alpha-value>)");
     expect((colors.accent as Record<string, string>).DEFAULT).toBe("hsl(var(--accent) / <alpha-value>)");
-    expect(css).toContain("--background: 210 40% 98%");
+    expect(css).toContain("--background: 36 100% 99%");
     expect(css).toContain("--primary: 160 84% 24%");
     expect(css).toContain("--card: 0 0% 100%");
     expect(css).toContain(".dark {");
     expect(css).toContain("--primary: 158 64% 52%");
   });
 
-  it("configures typography with Hanken Grotesk and IBM Plex Mono", () => {
+  it("configures typography with Archivo and IBM Plex Mono", () => {
     const fonts = tailwindConfig.theme?.extend?.fontFamily as Record<string, string[]>;
     expect(fonts).toBeDefined();
-    expect(fonts.sans).toContain("Hanken Grotesk");
+    expect(fonts.sans).toContain("Archivo");
     expect(fonts.mono).toContain("IBM Plex Mono");
   });
 });

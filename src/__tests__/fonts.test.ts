@@ -94,7 +94,7 @@ describe("self-hosted fonts and zoom", () => {
   it("keeps brand tokens and serves real local WOFF2 faces with swap", () => {
     const faces: postcss.AtRule[] = [];
     css.walkAtRules("font-face", (rule) => { faces.push(rule); });
-    expect(faces).toHaveLength(6);
+    expect(faces).toHaveLength(5);
     for (const face of faces) {
       const declarations = new Map<string, string>();
       face.walkDecls((decl) => { declarations.set(decl.prop, decl.value); });
@@ -106,25 +106,23 @@ describe("self-hosted fonts and zoom", () => {
       expect(readFileSync(resolve(root, `public${asset}`)).subarray(0, 4).toString()).toBe("wOF2");
     }
     const text = css.toString();
-    expect(text).toContain('--font-hanken-grotesk: "Hanken Grotesk"');
+    expect(text).toContain('--font-archivo: "Archivo"');
     expect(text).toContain('--font-ibm-plex-mono: "IBM Plex Mono"');
     expect(text).not.toMatch(/\b(size-adjust|ascent-override|descent-override|line-gap-override)\s*:/);
   });
 
   it("provides the actual brand weights and upstream licenses", () => {
-    const hanken = font("hanken-grotesk-latin-variable.woff2") as VariableFont;
-    expect(hanken.familyName).toBe("Hanken Grotesk");
-    expect(hanken.variationAxes.wght).toMatchObject({ min: 100, max: 900 });
-    expect(hanken.layout("IDAROH 0123456789 — Fájar").glyphs.every((glyph) => glyph.id !== 0)).toBe(true);
+    const archivo = create(readFileSync(resolve(root, "node_modules/@fontsource/archivo/files/archivo-latin-700-normal.woff2")));
+    expect(archivo.familyName).toMatch(/^Archivo/);
+    expect(archivo.layout("IDAROH 0123456789 — Fájar").glyphs.every((glyph) => glyph.id !== 0)).toBe(true);
     for (const weight of [400, 500, 600, 700]) {
       const mono = font(`ibm-plex-mono-latin-${weight}.woff2`) as Font & { "OS/2": { usWeightClass: number } };
       expect(mono.familyName).toMatch(/^IBM Plex Mono/);
       expect(mono["OS/2"].usWeightClass).toBe(weight);
       expect(mono.layout("IDAROH 0123456789 — Fájar").glyphs.every((glyph) => glyph.id !== 0)).toBe(true);
     }
-    for (const license of ["Hanken-Grotesk-OFL.txt", "IBM-Plex-Mono-OFL.txt"]) {
-      expect(readFileSync(resolve(root, "public/fonts", license), "utf8")).toContain("SIL OPEN FONT LICENSE Version 1.1");
-    }
+    expect(readFileSync(resolve(root, "node_modules/@fontsource/archivo/LICENSE"), "utf8")).toContain("SIL OPEN FONT LICENSE Version 1.1");
+    expect(readFileSync(resolve(root, "public/fonts/IBM-Plex-Mono-OFL.txt"), "utf8")).toContain("SIL OPEN FONT LICENSE Version 1.1");
     expect(readFileSync(resolve(root, "public/fonts/Material-Symbols-Outlined-LICENSE.txt"), "utf8"))
       .toContain("Apache License");
   });
