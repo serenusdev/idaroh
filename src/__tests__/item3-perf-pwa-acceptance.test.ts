@@ -45,7 +45,7 @@ describe("Item 3 — Performance/SWR/Realtime, Font, Android/PWA & Acceptance Ma
     expect(pwa).toContain("SKIP_WAITING");
     expect(sw).toContain('"/offline"');
     expect(sw).toContain("clients.claim()");
-    expect(layout).toContain("/fonts/hanken-grotesk-latin-variable.woff2");
+    expect(layout).not.toContain("/fonts/hanken-grotesk-latin-variable.woff2");
     expect(layout).toContain("/fonts/ibm-plex-mono-latin-400.woff2");
     expect(layout).toContain("/fonts/material-symbols-outlined-subset.woff2");
     expect(cap).toContain("cleartext: false");
