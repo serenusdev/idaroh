@@ -18,18 +18,15 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Modal } from "@/components/ui/modal";
 import { getWorkspaceTitle } from "@/components/layout/route-titles";
 import { AnalyticsChart } from "@/components/ui/analytics-chart";
-<<<<<<< Updated upstream
 import { SolarArcWidget } from "@/components/prayer/solar-arc-widget";
 import { MorningBriefModal } from "@/components/dashboard/morning-brief-modal";
 import { AdaptiveActionCard } from "@/components/dashboard/adaptive-action-card";
 import { QuickLeaveModal } from "@/components/dashboard/quick-leave-modal";
 import { readPrayerSchedule } from "@/lib/prayer/client-cache";
 import type { PrayerSchedule } from "@/lib/prayer/types";
-=======
 import { ExceptionStrip } from "@/components/dashboard/exception-strip";
 import { KpiNumber } from "@/components/ui/kpi-number";
 import { SimulationPill } from "@/components/dashboard/simulation-pill";
->>>>>>> Stashed changes
 
 export default function BerandaPage() {
   const { user: currentUser } = useIdentity();
