@@ -5,8 +5,14 @@ import { getJakartaTime, requireRole } from "@/lib/auth/guards";
 import { hasAnyRole } from "@/lib/auth/role-utils";
 import { errorToMessage } from "@/lib/action-error";
 import { parseWibLocal } from "@/lib/time/wib";
+import { ENABLE_TASRIH } from "@/lib/config/features";
+
+function assertTasrihEnabled() {
+  if (!ENABLE_TASRIH) throw new Error("E_TASRIH_DISABLED");
+}
 
 export async function requestGatePassAction(studentId: string, reason: string, destination: string, dueBackAt: string) {
+  assertTasrihEnabled();
   const user = await requireRole(["santri", "pengurus", "koordinator"]);
   if ((hasAnyRole(user, ["pengurus", "koordinator"]) && !studentId) || reason.trim().length < 3 || destination.trim().length < 2 || !dueBackAt) return { success: false, message: "Data izin keluar belum lengkap." };
   const supabase = await createClient();
@@ -27,6 +33,7 @@ export async function requestGatePassAction(studentId: string, reason: string, d
 }
 
 export async function approveGatePassAction(id: string, approved: boolean, note?: string) {
+  assertTasrihEnabled();
   await requireRole(["pengurus", "koordinator"]);
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("approve_gate_pass_v2", { p_gate_pass_id: id, p_approved: approved, p_note: note ?? null });
@@ -34,12 +41,14 @@ export async function approveGatePassAction(id: string, approved: boolean, note?
 }
 
 export async function scanGatePassAction(qrToken: string, direction: "out" | "back") {
+  assertTasrihEnabled();
   await requireRole(["pengurus", "koordinator"]);
   const { data, error } = await (await createClient()).rpc("scan_gate_pass", { p_qr_token: qrToken, p_direction: direction });
   return error ? { success: false, message: errorToMessage(error) } : { success: true, gatePass: data };
 }
 
 export async function getGatePassDashboardAction() {
+  assertTasrihEnabled();
   const user = await requireRole(["santri", "pengurus", "koordinator"]);
   const supabase = await createClient();
   const operator = hasAnyRole(user, ["pengurus", "koordinator"]);
@@ -55,12 +64,14 @@ export async function getGatePassDashboardAction() {
 }
 
 export async function resolveGatePassTokenAction(qrToken: string) {
+  assertTasrihEnabled();
   await requireRole(["pengurus", "koordinator"]);
   const { data, error } = await (await createClient()).rpc("resolve_gate_pass_token", { p_qr_token: qrToken.trim() });
   return error ? { success: false, message: errorToMessage(error) } : { success: true, gatePass: data?.[0] ?? null };
 }
 
 export async function cancelGatePassAction(id: string) {
+  assertTasrihEnabled();
   await requireRole(["santri", "pengurus", "koordinator"]);
   const { data, error } = await (await createClient()).rpc("cancel_gate_pass", { p_id: id });
   return error ? { success: false, message: errorToMessage(error) } : { success: true, gatePass: data };
