@@ -3,6 +3,7 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { requireRole } from '@/lib/auth/guards';
 import { CRON_JOB_KEYS, type CronJobKey, type CronJobSchedule } from '@/lib/cron-schedule';
+import { cronScheduleSchema, validationErrorMessage } from '@/lib/validations';
 
 interface ScheduleRow {
   job_key: string;
@@ -47,18 +48,19 @@ export async function updateCronJobScheduleAction(
   input: { timeWib: string; daysOfWeek: number[]; enabled: boolean }
 ): Promise<{ success: boolean; message: string }> {
   const user = await requireRole(['super_admin']);
-  if (!CRON_JOB_KEYS.includes(jobKey as CronJobKey)) {
-    return { success: false, message: 'Job terjadwal tidak dikenal.' };
+  const validation = cronScheduleSchema.safeParse({ jobKey, ...input });
+  if (!validation.success || !CRON_JOB_KEYS.includes(jobKey as CronJobKey)) {
+    if (!validation.success && validation.error.issues.some((issue) => issue.path[0] === 'daysOfWeek')) {
+      return { success: false, message: 'Pilih minimal satu hari yang valid (Minggu–Sabtu).' };
+    }
+    if (!validation.success && validation.error.issues.some((issue) => issue.path[0] === 'timeWib')) {
+      return { success: false, message: 'Format jam harus HH:MM, antara 00:00 dan 23:59 WIB.' };
+    }
+    return { success: false, message: validation.success ? 'Job terjadwal tidak dikenal.' : validationErrorMessage(validation.error, 'Data jadwal cron tidak valid.') };
   }
-  const timeWib = typeof input.timeWib === 'string' ? input.timeWib.trim() : '';
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(timeWib)) {
-    return { success: false, message: 'Format jam harus HH:MM, antara 00:00 dan 23:59 WIB.' };
-  }
-  const daysOfWeek = Array.from(new Set(Array.isArray(input.daysOfWeek) ? input.daysOfWeek : [])).sort((a, b) => a - b);
-  if (daysOfWeek.length === 0 || daysOfWeek.some((day) => !Number.isInteger(day) || day < 0 || day > 6)) {
-    return { success: false, message: 'Pilih minimal satu hari yang valid (Minggu–Sabtu).' };
-  }
-  const enabled = Boolean(input.enabled);
+  const timeWib = validation.data.timeWib.trim();
+  const daysOfWeek = Array.from(new Set(validation.data.daysOfWeek)).sort((a, b) => a - b);
+  const enabled = validation.data.enabled;
   if (process.env.VITEST) return { success: true, message: 'Jadwal disimpan.' };
   const admin = createAdminClient();
   const { error } = await admin

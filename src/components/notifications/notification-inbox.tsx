@@ -20,14 +20,19 @@ export function NotificationInbox({ userId }: { userId: string }) {
   const [actionError, setActionError] = React.useState<string | null>(null);
 
   const requestVersion = React.useRef(0);
+  const openingId = React.useRef<string | null>(null);
   const [markingAll, setMarkingAll] = React.useState(false);
+  const [loadingMore, setLoadingMore] = React.useState(false);
+  const [hasMore, setHasMore] = React.useState(false);
+  const pageSize = 50;
 
   const load = React.useCallback(async () => {
     const version = ++requestVersion.current;
     try {
-      const nextItems = await getNotificationsAction();
+      const nextItems = await getNotificationsAction(pageSize, 0);
       if (version !== requestVersion.current) return;
       setItems(nextItems);
+      setHasMore(nextItems.length === pageSize);
       setLoadFailed(false);
     } catch (error) {
       if (version !== requestVersion.current) return;
@@ -46,24 +51,27 @@ export function NotificationInbox({ userId }: { userId: string }) {
   useNotificationChanges(userId, load);
 
   const openItem = async (item: NotificationItem) => {
+    if (openingId.current) return;
+    openingId.current = item.id;
     setActionError(null);
-    if (!item.isRead) {
-      try {
+    try {
+      if (!item.isRead) {
         const result = await markNotificationReadAction(item.id);
-        if (result.success) {
-          requestVersion.current += 1;
-          setItems((current) => current.map((entry) => (entry.id === item.id ? { ...entry, isRead: true } : entry)));
-          window.dispatchEvent(new Event("notifications:changed"));
-        } else {
-          void load();
+        if (!result.success) {
+          setActionError(result.message);
+          return;
         }
-      } catch (error) {
-        console.error("[notifications] mark read failed:", error);
-        setActionError("Status baca belum tersimpan. Coba lagi nanti.");
+        requestVersion.current += 1;
+        setItems((current) => current.map((entry) => (entry.id === item.id ? { ...entry, isRead: true } : entry)));
       }
+      const target = toSafeInternalPath(item.url);
+      if (target && target !== "/notifikasi") router.push(target);
+    } catch (error) {
+      console.error("[notifications] mark read failed:", error);
+      setActionError("Status baca belum tersimpan. Coba lagi nanti.");
+    } finally {
+      openingId.current = null;
     }
-    const target = toSafeInternalPath(item.url);
-    if (target && target !== "/notifikasi") router.push(target);
   };
 
   const markAllRead = async () => {
@@ -71,15 +79,35 @@ export function NotificationInbox({ userId }: { userId: string }) {
     setMarkingAll(true);
     try {
       const result = await markAllNotificationsReadAction();
-      if (!result.success) throw new Error(result.message);
+      if (!result.success) {
+        setActionError(result.message);
+        return;
+      }
       requestVersion.current += 1;
       setItems((current) => current.map((item) => ({ ...item, isRead: true })));
-      window.dispatchEvent(new Event("notifications:changed"));
     } catch (error) {
       console.error("[notifications] mark all read failed:", error);
       setActionError("Gagal menandai semua notifikasi. Coba lagi nanti.");
     } finally {
       setMarkingAll(false);
+    }
+  };
+
+  const loadMore = async () => {
+    if (loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    try {
+      const nextItems = await getNotificationsAction(pageSize, items.length);
+      setItems((current) => {
+        const existingIds = new Set(current.map((item) => item.id));
+        return [...current, ...nextItems.filter((item) => !existingIds.has(item.id))];
+      });
+      setHasMore(nextItems.length === pageSize);
+    } catch (error) {
+      console.error("[notifications] load more failed:", error);
+      setActionError("Notifikasi berikutnya belum dapat dimuat. Coba lagi nanti.");
+    } finally {
+      setLoadingMore(false);
     }
   };
 
@@ -118,28 +146,35 @@ export function NotificationInbox({ userId }: { userId: string }) {
       ) : items.length === 0 ? (
         <div className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">Belum ada notifikasi baru.</div>
       ) : (
-        <ul className="space-y-3">
-          {items.map((item) => (
-            <li key={item.id}>
-              <button
-                type="button"
-                onClick={() => openItem(item)}
-                className={`w-full text-left rounded-2xl border bg-card p-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${item.isRead ? "border-border" : "border-primary/40 bg-accent/20"}`}
-              >
-                <span className="flex items-start justify-between gap-3">
-                  <span>
-                    <span className="block text-[11px] font-mono uppercase tracking-wider text-primary">
-                      {item.type.replaceAll("_", " ")} · {new Date(item.createdAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}
+        <>
+          <ul className="space-y-3">
+            {items.map((item) => (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  onClick={() => openItem(item)}
+                  className={`w-full text-left rounded-2xl border bg-card p-5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${item.isRead ? "border-border" : "border-primary/40 bg-accent/20"}`}
+                >
+                  <span className="flex items-start justify-between gap-3">
+                    <span>
+                      <span className="block text-[11px] font-mono uppercase tracking-wider text-primary">
+                        {item.type.replaceAll("_", " ")} · {new Date(item.createdAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" })}
+                      </span>
+                      <span className="block font-semibold text-on-surface mt-1">{item.title}</span>
                     </span>
-                    <span className="block font-semibold text-on-surface mt-1">{item.title}</span>
+                    {!item.isRead && <span className="mt-1 h-2.5 w-2.5 rounded-full bg-error shrink-0" aria-label="Belum dibaca" />}
                   </span>
-                  {!item.isRead && <span className="mt-1 h-2.5 w-2.5 rounded-full bg-error shrink-0" aria-label="Belum dibaca" />}
-                </span>
-                <span className="block text-sm text-muted-foreground mt-3 whitespace-pre-wrap">{item.body}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+                  <span className="block text-sm text-muted-foreground mt-3 whitespace-pre-wrap">{item.body}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {hasMore && (
+            <button type="button" onClick={() => void loadMore()} disabled={loadingMore} className="w-full rounded-xl border border-border bg-card px-4 py-3 text-sm font-semibold text-primary hover:bg-accent disabled:opacity-50">
+              {loadingMore ? "Memuat..." : "Muat lebih banyak"}
+            </button>
+          )}
+        </>
       )}
     </div>
   );

@@ -10,6 +10,15 @@ import { INITIAL_RESOURCES } from "./data";
 import { CategorySummary, ResourceAdminInput, ResourceItem, ResourceRevisionItem, ResourceRuleOptions, ResourceVisibilityRules } from "./types";
 import { throwQueryError } from "@/lib/query-error";
 import { isNonEmptyString } from "@/lib/input-validation";
+import {
+  resourceAdminInputSchema,
+  resourceArchiveSchema,
+  resourceIdSchema,
+  resourceImportSchema,
+  resourceRevisionSchema,
+  resourceVisibilityRulesSchema,
+  validationErrorMessage,
+} from "@/lib/validations";
 
 const RESOURCE_ADMIN_ROLES = ["super_admin", "yayasan", "pengurus"] as const;
 // PERMISSIONS.md §3.2: library.import.run is exclusive to super_admin, even
@@ -292,7 +301,8 @@ export async function toggleFavoriteAction(
   resourceId: string
 ): Promise<{ success: boolean; isFavorited: boolean }> {
   const user = await requireAuthUser();
-  if (!isResourceId(resourceId)) {
+  const validation = resourceIdSchema.safeParse(resourceId);
+  if (!validation.success || !isResourceId(resourceId)) {
     return { success: false, isFavorited: false };
   }
   if (process.env.VITEST) return { success: true, isFavorited: true };
@@ -429,6 +439,8 @@ export async function saveResourceAction(
   changeNote = "Pembaruan Resource Library"
 ): Promise<{ success: boolean; message: string; id?: string }> {
   await requireRole([...RESOURCE_ADMIN_ROLES]);
+  const validation = resourceAdminInputSchema.safeParse(payload);
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "Data resource tidak valid.") };
   const input = normalizeResourceInput(payload);
   if (!input.name || !input.slug || !input.description) return { success: false, message: "Nama, slug, dan deskripsi wajib diisi." };
   if (process.env.VITEST) {
@@ -460,6 +472,8 @@ export async function saveResourceAction(
 
 export async function setResourceArchiveAction(resourceId: string, archived: boolean): Promise<{ success: boolean; message: string }> {
   const user = await requireRole([...RESOURCE_ADMIN_ROLES]);
+  const validation = resourceArchiveSchema.safeParse({ resourceId, archived });
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "Data arsip resource tidak valid.") };
   const supabase = createAdminClient();
   const { error } = await supabase.from("resources").update({ status: archived ? "archived" : "draft", archived_at: archived ? new Date().toISOString() : null, updated_by: user.id, updated_at: new Date().toISOString() }).eq("id", resourceId);
   if (error) return { success: false, message: "Gagal mengubah status resource." };
@@ -509,7 +523,8 @@ export async function setResourceVisibilityRulesAction(
   teamIds: string[]
 ): Promise<{ success: boolean; message: string }> {
   await requireRole([...RESOURCE_RULE_MANAGER_ROLES]);
-  if (!isResourceId(resourceId)) return { success: false, message: "Resource tidak ditemukan." };
+  const validation = resourceVisibilityRulesSchema.safeParse({ resourceId, roleKeys, teamIds });
+  if (!validation.success || !isResourceId(resourceId)) return { success: false, message: validation.success ? "Resource tidak ditemukan." : validationErrorMessage(validation.error, "Aturan visibilitas resource tidak valid.") };
   // app.resource_rule_set() owns the validation, the delete/insert pair and the
   // audit row, so the write travels on the caller's own session instead of a
   // service-role shortcut around it.
@@ -537,6 +552,8 @@ export async function getResourceRevisionsAction(resourceId: string): Promise<Re
 
 export async function restoreResourceRevisionAction(resourceId: string, revisionId: string): Promise<{ success: boolean; message: string }> {
   const user = await requireRole([...RESOURCE_ADMIN_ROLES]);
+  const validation = resourceRevisionSchema.safeParse({ resourceId, revisionId });
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "Data revisi resource tidak valid.") };
   const supabase = createAdminClient();
   const { data: revision, error: revisionError } = await supabase.from("resource_revisions").select("snapshot").eq("id", revisionId).eq("resource_id", resourceId).maybeSingle();
   if (revisionError || !revision) return { success: false, message: "Revisi tidak ditemukan." };
@@ -580,6 +597,8 @@ export interface ResourceImportResult {
 
 export async function importResourcesCsvAction(fileName: string, csv: string): Promise<ResourceImportResult> {
   const user = await requireRole([...LIBRARY_IMPORT_ROLES]);
+  const validation = resourceImportSchema.safeParse({ fileName, csv });
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "File CSV resource tidak valid."), totalRows: 0, importedRows: 0, rejectedRows: 0, errors: [] };
   const rows = parseResourceCsv(csv.replace(/^\uFEFF/, ""));
   if (rows.length < 2) return { success: false, message: "CSV resource harus memiliki header dan minimal satu baris.", totalRows: 0, importedRows: 0, rejectedRows: 0, errors: [] };
   const headers = rows[0].map((header) => header.toLowerCase().trim().replace(/\s+/g, "_"));

@@ -1,6 +1,6 @@
 BEGIN;
 
-SELECT plan(23);
+SELECT plan(25);
 
 -- ROLE-SYNC (PERMISSIONS.md §3.1, decided by the operator on 2026-11-25): the IAM mutation
 -- path belongs to super_admin alone, and the checks that get there are explicit pairs
@@ -194,6 +194,15 @@ SELECT is(public.admin_set_user_roles(
             '00000000-0000-0000-0000-000000000741', '00000000-0000-0000-0000-000000000744',
             ARRAY['super_admin', 'pengurus'], NULL)->>'success', 'false',
   'the multi-role RPC cannot mint super_admin for a non-admin account');
+
+SELECT is(public.admin_set_user_roles(
+            '00000000-0000-0000-0000-000000000741', '00000000-0000-0000-0000-000000000744',
+            ARRAY['wali_santri'], NULL)->>'success', 'true',
+  'admin_set_user_roles accepts wali_santri from the roles catalog');
+SELECT is(public.admin_set_user_roles(
+            '00000000-0000-0000-0000-000000000741', '00000000-0000-0000-0000-000000000744',
+            ARRAY['wali_santri', 'santri'], NULL)->>'success', 'false',
+  'wali_santri remains standalone and cannot be combined with an operational role');
 
 RESET ROLE;
 

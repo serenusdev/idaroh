@@ -2,22 +2,24 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { Redis } from "@upstash/redis";
 import { Ratelimit } from "@upstash/ratelimit";
 
-let upstashLimiter: Ratelimit | null | undefined;
+const upstashLimiters = new Map<string, Ratelimit>();
 
 function getUpstashLimiter(limit: number, windowSeconds: number) {
-  if (upstashLimiter !== undefined) return upstashLimiter;
+  const cacheKey = `${limit}:${windowSeconds}`;
+  const cached = upstashLimiters.get(cacheKey);
+  if (cached) return cached;
   const url = process.env.UPSTASH_REDIS_REST_URL;
   const token = process.env.UPSTASH_REDIS_REST_TOKEN;
   if (!url || !token) {
-    upstashLimiter = null;
-    return upstashLimiter;
+    return null;
   }
-  upstashLimiter = new Ratelimit({
+  const limiter = new Ratelimit({
     redis: new Redis({ url, token }),
     limiter: Ratelimit.slidingWindow(limit, `${windowSeconds} s`),
     prefix: "idaroh:rate-limit",
   });
-  return upstashLimiter;
+  upstashLimiters.set(cacheKey, limiter);
+  return limiter;
 }
 
 export async function enforceRateLimit(

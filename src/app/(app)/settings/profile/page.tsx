@@ -1,6 +1,10 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { useIdentity } from "@/components/auth/identity-context";
@@ -23,6 +27,16 @@ import {
   unenrollMfaAction,
   type MfaFactorItem,
 } from "@/modules/iam/actions";
+import { passwordChangeSchema, profileUpdateSchema } from "@/lib/validations/iam";
+
+type ProfileFormValues = z.infer<typeof profileUpdateSchema>;
+const passwordFormSchema = passwordChangeSchema.extend({
+  confirmPassword: z.string({ error: "Konfirmasi kata sandi wajib diisi." }),
+}).refine((values) => values.newPassword === values.confirmPassword, {
+  path: ["confirmPassword"],
+  message: "Konfirmasi kata sandi tidak cocok.",
+});
+type PasswordFormValues = z.infer<typeof passwordFormSchema>;
 
 function AttendanceReminderSettings() {
   const [enabled, setEnabled] = React.useState<boolean | null>(null);
@@ -189,11 +203,20 @@ function PersonalBioSettings({ userId }: { userId: string }) {
 }
 
 export default function ProfileSettingsPage() {
-  const { user: currentUser } = useIdentity();
+  const router = useRouter();
+  const { user: currentUser, refresh: refreshIdentity } = useIdentity();
+  const profileForm = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileUpdateSchema),
+    defaultValues: { fullName: currentUser.full_name || "", phoneNumber: currentUser.phone_number || "" },
+    mode: "onBlur",
+  });
+  const passwordForm = useForm<PasswordFormValues>({
+    resolver: zodResolver(passwordFormSchema),
+    defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" },
+    mode: "onBlur",
+  });
 
   // Profile form
-  const [fullName, setFullName] = React.useState(currentUser.full_name || "");
-  const [phoneNumber, setPhoneNumber] = React.useState(currentUser.phone_number || "");
   const [avatarUrl, setAvatarUrl] = React.useState<string | null>(currentUser.avatar_url || null);
   const [avatarFile, setAvatarFile] = React.useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = React.useState<string | null>(null);
@@ -201,14 +224,9 @@ export default function ProfileSettingsPage() {
   const [profileMsg, setProfileMsg] = React.useState<{ type: "success" | "error"; text: string } | null>(null);
 
   // Track unsaved changes (UX-20)
-  const savedFullName = currentUser.full_name || "";
-  const savedPhone = currentUser.phone_number || "";
-  const hasUnsavedProfileChanges = fullName !== savedFullName || phoneNumber !== savedPhone || !!avatarFile;
+  const hasUnsavedProfileChanges = profileForm.formState.isDirty || !!avatarFile;
 
   // Password form
-  const [currentPassword, setCurrentPassword] = React.useState("");
-  const [newPassword, setNewPassword] = React.useState("");
-  const [confirmPassword, setConfirmPassword] = React.useState("");
   const [isChangingPassword, setIsChangingPassword] = React.useState(false);
   const [passwordMsg, setPasswordMsg] = React.useState<{ type: "success" | "error"; text: string } | null>(null);
   const [mfaFactors, setMfaFactors] = React.useState<MfaFactorItem[]>([]);
@@ -268,8 +286,7 @@ export default function ProfileSettingsPage() {
     }
   };
 
-  const handleSaveProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSaveProfile = async (values: ProfileFormValues) => {
     setProfileMsg(null);
     setIsSavingProfile(true);
 
@@ -288,7 +305,7 @@ export default function ProfileSettingsPage() {
         uploadedStoragePath = uploadRes.data.storagePath;
       }
 
-      const res = await updateProfileAction({ fullName, phoneNumber, avatarUrl: finalAvatarUrl });
+      const res = await updateProfileAction({ ...values, avatarUrl: finalAvatarUrl });
       if (!res.success) {
         if (uploadedStoragePath) await deleteAvatarAction(uploadedStoragePath);
         setProfileMsg({ type: "error", text: res.message });
@@ -298,6 +315,9 @@ export default function ProfileSettingsPage() {
       setAvatarUrl(finalAvatarUrl || null);
       setAvatarPreview(null);
       setAvatarFile(null);
+      const freshUser = await refreshIdentity();
+      profileForm.reset({ fullName: freshUser?.full_name ?? values.fullName, phoneNumber: freshUser?.phone_number ?? values.phoneNumber });
+      router.refresh();
       setProfileMsg({ type: "success", text: res.message });
     } catch (error) {
       if (uploadedStoragePath) await deleteAvatarAction(uploadedStoragePath);
@@ -307,32 +327,20 @@ export default function ProfileSettingsPage() {
     }
   };
 
-  const handleChangePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleChangePassword = async (values: PasswordFormValues) => {
     setPasswordMsg(null);
 
-    if (newPassword.length < 8) {
-      setPasswordMsg({ type: "error", text: "Kata sandi minimal 8 karakter." });
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setPasswordMsg({ type: "error", text: "Konfirmasi kata sandi tidak cocok." });
-      return;
-    }
-
     setIsChangingPassword(true);
-    const res = await changePasswordAction(currentPassword, newPassword);
+    const res = await changePasswordAction(values.currentPassword, values.newPassword);
     setPasswordMsg({ type: res.success ? "success" : "error", text: res.message });
     if (res.success) {
-      setNewPassword("");
-      setConfirmPassword("");
-      setCurrentPassword("");
+      passwordForm.reset();
     }
     setIsChangingPassword(false);
   };
 
   const displayAvatar = avatarPreview || avatarUrl;
-  const initials = fullName
+  const initials = currentUser.full_name
     .split(" ")
     .map((n) => n[0])
     .join("")
@@ -367,7 +375,7 @@ export default function ProfileSettingsPage() {
           Informasi Profil
         </h2>
 
-        <form onSubmit={handleSaveProfile} className="space-y-4">
+        <form onSubmit={profileForm.handleSubmit(handleSaveProfile)} className="space-y-4">
           {/* Avatar upload */}
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 rounded-full bg-surface-container-high flex items-center justify-center text-primary font-bold text-xl overflow-hidden shrink-0">
@@ -399,11 +407,11 @@ export default function ProfileSettingsPage() {
             <input
               id="profile-full-name"
               type="text"
-              value={fullName}
-              onChange={(e) => setFullName(e.target.value)}
+              {...profileForm.register("fullName")}
               required
               className="w-full h-11 px-3 rounded-xl bg-surface-container text-on-surface text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary"
             />
+            {profileForm.formState.errors.fullName && <p role="alert" className="text-xs text-error">{profileForm.formState.errors.fullName.message}</p>}
           </div>
 
           {/* Phone number */}
@@ -412,11 +420,11 @@ export default function ProfileSettingsPage() {
             <input
               id="profile-phone"
               type="tel"
-              value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value)}
+              {...profileForm.register("phoneNumber")}
               placeholder="Nomor telepon aktif"
               className="w-full h-11 px-3 rounded-xl bg-surface-container text-on-surface text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary"
             />
+            {profileForm.formState.errors.phoneNumber && <p role="alert" className="text-xs text-error">{profileForm.formState.errors.phoneNumber.message}</p>}
           </div>
 
           {/* Read-only fields */}
@@ -486,19 +494,19 @@ export default function ProfileSettingsPage() {
           Ubah Kata Sandi
         </h2>
 
-        <form onSubmit={handleChangePassword} className="space-y-4">
+        <form onSubmit={passwordForm.handleSubmit(handleChangePassword)} className="space-y-4">
           <div className="space-y-1.5">
             <label htmlFor="profile-current-password" className="font-label-sm text-label-sm text-on-surface block">Kata Sandi Lama</label>
             <input
               id="profile-current-password"
               type="password"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
+              {...passwordForm.register("currentPassword")}
               placeholder="Kata sandi saat ini"
               autoComplete="current-password"
               required
               className="w-full h-11 px-3 rounded-xl bg-surface-container text-on-surface text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary"
             />
+            {passwordForm.formState.errors.currentPassword && <p role="alert" className="text-xs text-error">{passwordForm.formState.errors.currentPassword.message}</p>}
           </div>
 
           <div className="space-y-1.5">
@@ -506,12 +514,12 @@ export default function ProfileSettingsPage() {
             <input
               id="profile-new-password"
               type="password"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
+              {...passwordForm.register("newPassword")}
               placeholder="Kata sandi baru"
               required
               className="w-full h-11 px-3 rounded-xl bg-surface-container text-on-surface text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary"
             />
+            {passwordForm.formState.errors.newPassword && <p role="alert" className="text-xs text-error">{passwordForm.formState.errors.newPassword.message}</p>}
           </div>
 
           <div className="space-y-1.5">
@@ -519,12 +527,12 @@ export default function ProfileSettingsPage() {
             <input
               id="profile-confirm-password"
               type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              {...passwordForm.register("confirmPassword")}
               placeholder="Konfirmasi kata sandi baru"
               required
               className="w-full h-11 px-3 rounded-xl bg-surface-container text-on-surface text-sm border border-border focus:outline-none focus:ring-2 focus:ring-primary"
             />
+            {passwordForm.formState.errors.confirmPassword && <p role="alert" className="text-xs text-error">{passwordForm.formState.errors.confirmPassword.message}</p>}
           </div>
 
           {passwordMsg && (

@@ -5,6 +5,7 @@ export interface AvatarProps extends React.HTMLAttributes<HTMLDivElement> {
   src?: string | null;
   alt?: string;
   fallback?: string;
+  cacheKey?: string;
   size?: "sm" | "md" | "lg" | "xl";
 }
 
@@ -19,6 +20,7 @@ export function Avatar({
   src,
   alt = "User",
   fallback = "U",
+  cacheKey,
   size = "md",
   className,
   ...props
@@ -46,7 +48,7 @@ export function Avatar({
       {src && !hasError ? (
         /* eslint-disable-next-line @next/next/no-img-element */
         <img
-          src={src}
+          src={`${src}${src.includes("?") ? "&" : "?"}v=${encodeURIComponent(cacheKey || src)}`}
           alt={alt}
           className="w-full h-full object-cover"
           onError={() => setHasError(true)}

@@ -19,7 +19,7 @@ vi.mock("@/lib/supabase/admin", () => ({
       mocks.calls.push(["from", [table]]);
       const filters: Array<[string, unknown]> = [];
       const chain: Record<string, unknown> = {};
-      for (const method of ["select", "eq", "is", "order", "limit", "update"]) {
+      for (const method of ["select", "eq", "is", "order", "range", "limit", "update"]) {
         chain[method] = (...args: unknown[]) => {
           mocks.calls.push([method, args]);
           if (method === "eq" || method === "is") filters.push([args[0] as string, args[1]]);

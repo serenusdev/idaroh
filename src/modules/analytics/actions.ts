@@ -20,6 +20,13 @@ import {
 import { ORG_SCOPE, fetchAuditLogPage, fetchComplianceCenterPage, fetchOperationalCounts, fetchSystemHealth, type ComplianceCenterQuery } from "@/lib/db/analytics-queries";
 import { getReadOnlyDb } from "@/lib/db/reader";
 import { AuditLogItem } from "./types";
+import {
+  auditedExportSchema,
+  policyDecisionSchema,
+  policyIdSchema,
+  policySettingsSchema,
+  validationErrorMessage,
+} from "@/lib/validations";
 
 /**
  * Server Action: Export Audited Report (BR-ADM-08)
@@ -40,6 +47,8 @@ export async function exportAuditedDataAction(
   const admin = await requireRole([...EXPORT_ROLES]);
   const effectiveRequester = admin.full_name;
   const exportId = randomUUID();
+  const validation = auditedExportSchema.safeParse({ exportType, category, requesterName, filters });
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "Data ekspor tidak valid."), exportId };
   const trimmedCategory = (category || "").trim();
   if (!isExportCategory(trimmedCategory)) {
     return { success: false, message: "Kategori ekspor tidak dikenal.", exportId };
@@ -264,9 +273,8 @@ export async function updatePolicySettingsAction(payload: {
   changeReason?: string;
 }): Promise<{ success: boolean; message: string }> {
   const admin = await requireRole(["super_admin"]);
-  if (!isPlainRecord(payload) || !isNonEmptyString(payload.name, 200) || !isTimeOnly(payload.attendanceCutoffTime) || !isTimeOnly(payload.attendanceGraceCutoffTime) || !isTimeOnly(payload.reportDeadlineTime) || (payload.effectiveFrom !== undefined && !isDateOnly(payload.effectiveFrom))) {
-    return { success: false, message: "Format kebijakan operasional tidak valid." };
-  }
+  const validation = policySettingsSchema.safeParse(payload);
+  if (!validation.success || !isPlainRecord(payload) || !isNonEmptyString(payload.name, 200) || !isTimeOnly(payload.attendanceCutoffTime) || !isTimeOnly(payload.attendanceGraceCutoffTime) || (payload.effectiveFrom !== undefined && !isDateOnly(payload.effectiveFrom))) return { success: false, message: validation.success ? "Format kebijakan operasional tidak valid." : validationErrorMessage(validation.error, "Format kebijakan operasional tidak valid.") };
   try {
     const supabase = createAdminClient();
     const code = `POL-${new Date().getFullYear()}-v${Date.now().toString().slice(-4)}`;
@@ -333,6 +341,8 @@ export async function getPendingPolicySettingsAction(): Promise<PolicySettingIte
 
 export async function approvePolicySettingsAction(policyId: string, note?: string): Promise<{ success: boolean; message: string }> {
   const approver = await requireRole(["yayasan"]);
+  const validation = policyDecisionSchema.safeParse({ policyId, note });
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "Data persetujuan kebijakan tidak valid.") };
   if (process.env.VITEST) return { success: true, message: "Usulan kebijakan disetujui." };
   const supabase = createAdminClient();
   const { data: policy, error: readError } = await supabase.from("policy_settings").select("id, status").eq("id", policyId).maybeSingle();
@@ -346,6 +356,8 @@ export async function approvePolicySettingsAction(policyId: string, note?: strin
 
 export async function activatePolicySettingsAction(policyId: string): Promise<{ success: boolean; message: string }> {
   await requireRole(["super_admin"]);
+  const validation = policyIdSchema.safeParse(policyId);
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "ID kebijakan tidak valid.") };
   if (process.env.VITEST) return { success: true, message: "Kebijakan berhasil diaktifkan." };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("activate_policy", { p_policy_id: policyId });

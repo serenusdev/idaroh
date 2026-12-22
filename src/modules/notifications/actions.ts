@@ -3,6 +3,13 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { createClient } from '@/lib/supabase/server';
 import { requireAuthUser, requireRole } from '@/lib/auth/guards';
+import {
+  devicePlatformSchema,
+  deviceTokenSchema,
+  notificationIdSchema,
+  notificationPreferenceSchema,
+  validationErrorMessage,
+} from '@/lib/validations';
 
 export type AttendanceReminderPreferenceResult =
   | { success: true; enabled: boolean; message: string }
@@ -38,9 +45,8 @@ export async function getAttendanceReminderPreferenceAction(): Promise<Attendanc
 export async function updateAttendanceReminderPreferenceAction(enabled: unknown): Promise<AttendanceReminderPreferenceResult> {
   try {
     const user = await requireAuthUser();
-    if (typeof enabled !== 'boolean') {
-      return { success: false, message: 'Pilihan pengingat presensi harus berupa boolean.' };
-    }
+    const validation = notificationPreferenceSchema.safeParse(enabled);
+    if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, 'Pilihan pengingat presensi harus berupa boolean.') };
     // Authenticate before using service role; never take a user ID or profile payload.
     const admin = createAdminClient();
     const { data, error } = await admin
@@ -94,16 +100,18 @@ function mapNotification(row: NotificationRow): NotificationItem {
   };
 }
 
-export async function getNotificationsAction(limit = 50): Promise<NotificationItem[]> {
+export async function getNotificationsAction(limit = 50, offset = 0): Promise<NotificationItem[]> {
   const user = await requireAuthUser();
   if (process.env.VITEST) return [];
   const admin = createAdminClient();
   const safeLimit = Math.min(100, Math.max(1, Math.floor(limit)));
+  const safeOffset = Math.max(0, Math.floor(offset));
   const { data, error } = await admin
     .from('notifications')
     .select('id, notification_type, title, body, url, reference_id, created_at, read_at')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
+    .range(safeOffset, safeOffset + safeLimit - 1)
     .limit(safeLimit);
   if (error) throw error;
   return (data || []).map(mapNotification);
@@ -164,7 +172,8 @@ export async function getUnreadNotificationCountAction(): Promise<number> {
 
 export async function markNotificationReadAction(notificationId: string): Promise<{ success: boolean; message: string }> {
   const user = await requireAuthUser();
-  if (!notificationId) return { success: false, message: 'Notifikasi tidak valid.' };
+  const validation = notificationIdSchema.safeParse(notificationId);
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, 'Notifikasi tidak valid.') };
   if (process.env.VITEST) return { success: true, message: 'Notifikasi ditandai sudah dibaca.' };
   const admin = createAdminClient();
   const { data, error } = await admin
@@ -200,6 +209,10 @@ export async function registerDeviceToken(
   token: string,
   platform: 'android' | 'ios' | 'web'
 ): Promise<void> {
+  const tokenValidation = deviceTokenSchema.safeParse(token);
+  const platformValidation = devicePlatformSchema.safeParse(platform);
+  if (!tokenValidation.success) throw new Error(validationErrorMessage(tokenValidation.error, 'Data perangkat tidak valid.'));
+  if (!platformValidation.success) throw new Error(validationErrorMessage(platformValidation.error, 'Data perangkat tidak valid.'));
   const supabase = await createClient();
   const {
     data: { user },
@@ -224,7 +237,12 @@ export async function registerDeviceToken(
     );
 
   if (error) {
-    throw new Error(`Failed to register device token: ${error.message}`);
+    console.error('[FCM] Device token registration failed', {
+      platform,
+      code: error.code,
+      message: error.message,
+    });
+    throw new Error('Failed to register device token');
   }
 }
 
@@ -233,6 +251,8 @@ export async function registerDeviceToken(
  * Called on logout.
  */
 export async function unregisterDeviceToken(token: string): Promise<void> {
+  const validation = deviceTokenSchema.safeParse(token);
+  if (!validation.success) throw new Error(validationErrorMessage(validation.error, 'Token perangkat tidak valid.'));
   const supabase = await createClient();
   const {
     data: { user },

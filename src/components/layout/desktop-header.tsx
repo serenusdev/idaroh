@@ -88,6 +88,7 @@ export function DesktopHeader({ user }: DesktopHeaderProps) {
         >
           <Avatar
             src={user.avatar_url}
+            cacheKey={user.updated_at}
             alt={user.full_name}
             fallback={user.full_name}
             size="md"

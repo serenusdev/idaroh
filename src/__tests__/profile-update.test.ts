@@ -81,6 +81,8 @@ function makeClient() {
 
 vi.mock("@/lib/supabase/admin", () => ({ createAdminClient: () => makeClient() }));
 vi.mock("@/lib/supabase/server", () => ({ createClient: async () => makeClient() }));
+const revalidatePath = vi.hoisted(() => vi.fn());
+vi.mock("next/cache", () => ({ revalidatePath }));
 
 import { updateProfileAction } from "@/modules/iam/actions";
 
@@ -140,6 +142,7 @@ describe("updateProfileAction writes through the session RPC", () => {
       p_full_name: "Salman Al-Farisi",
       p_phone_number: "081234567890",
     });
+    expect(revalidatePath).toHaveBeenCalledWith("/", "layout");
   });
 
   it("performs no direct profiles write, so auth.uid() stays visible to the database", async () => {

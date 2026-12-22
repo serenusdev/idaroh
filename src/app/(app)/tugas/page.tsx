@@ -1,15 +1,16 @@
 "use client";
 
 import * as React from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { Illustration } from "@/components/ui/illustration";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Modal } from "@/components/ui/modal";
 import {
   ProjectItem,
   TaskItem,
-  TaskPriority,
   TaskStatus,
-  TaskVisibility,
   TaskTimeFilter,
 } from "@/modules/tasks/types";
 import {
@@ -27,6 +28,7 @@ import {
   updateProjectAction,
   archiveProjectAction,
   getAssignableMembersAction,
+  getTaskReviewersAction,
   assignReviewerToTaskAction,
 } from "@/modules/tasks/actions";
 import { TaskDiscussion } from "@/components/tasks/task-discussion";
@@ -34,8 +36,10 @@ import { useIdentity } from "@/components/auth/identity-context";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { cacheKeys, invalidateProjects, invalidateTasks } from "@/lib/cache-keys";
 import { toast } from "sonner";
+import { taskInputSchema } from "@/lib/validations/tasks";
 
 type ViewTab = "my_tasks" | "kanban" | "projects";
+type TaskFormValues = z.infer<typeof taskInputSchema>;
 
 export default function TugasPage() {
   const { user } = useIdentity();
@@ -74,25 +78,45 @@ export default function TugasPage() {
 
   // New Task Dialog State
   const [isDialogOpen, setIsDialogOpen] = React.useState(false);
-  const [newTitle, setNewTitle] = React.useState("");
-  const [newProjectId, setNewProjectId] = React.useState(projects[0]?.id || "proj-general");
-  const [newPriority, setNewPriority] = React.useState<TaskPriority>("normal");
-  const [newDueDate, setNewDueDate] = React.useState("");
-  const [newRequiresReview, setNewRequiresReview] = React.useState(false);
-  const [newVisibility, setNewVisibility] = React.useState<TaskVisibility>("team");
-  const [newDescription, setNewDescription] = React.useState("");
+  const taskForm = useForm<TaskFormValues>({
+    resolver: zodResolver(taskInputSchema),
+    defaultValues: {
+      title: "",
+      projectId: "",
+      priority: "normal",
+      requiresReview: false,
+      dueDateStr: "",
+      description: "",
+      assigneeIds: [],
+      visibility: "team",
+    },
+    mode: "onBlur",
+  });
+  const newRequiresReview = taskForm.watch("requiresReview", false);
+  const newAssigneeIds = taskForm.watch("assigneeIds", []) ?? [];
   const [editingTaskId, setEditingTaskId] = React.useState<string | null>(null);
   const [isCreating, setIsCreating] = React.useState(false);
   const [assignableMembers, setAssignableMembers] = React.useState<{ id: string; name: string; role: string }[]>([]);
-  const [newAssigneeIds, setNewAssigneeIds] = React.useState<string[]>([]);
+  const [reviewers, setReviewers] = React.useState<{ id: string; name: string; role: string }[]>([]);
+  const [participantLoadError, setParticipantLoadError] = React.useState(false);
   const [newReviewerId, setNewReviewerId] = React.useState("");
 
   React.useEffect(() => {
     if (!isDialogOpen || editingTaskId) return;
     let active = true;
-    getAssignableMembersAction()
-      .then((members) => { if (active) setAssignableMembers(members); })
-      .catch(() => { if (active) setAssignableMembers([]); });
+    Promise.all([getAssignableMembersAction(), getTaskReviewersAction()])
+      .then(([members, reviewerCandidates]) => {
+        if (!active) return;
+        setAssignableMembers(members);
+        setReviewers(reviewerCandidates);
+        setParticipantLoadError(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setAssignableMembers([]);
+        setReviewers([]);
+        setParticipantLoadError(true);
+      });
     return () => { active = false; };
   }, [isDialogOpen, editingTaskId]);
   const [isProjectDialogOpen, setIsProjectDialogOpen] = React.useState(false);
@@ -234,9 +258,7 @@ export default function TugasPage() {
   };
 
   // Handle Create Task Submission
-  const handleCreateTask = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newTitle.trim()) return;
+  const handleCreateTask = taskForm.handleSubmit(async (values) => {
     if (!editingTaskId && newRequiresReview && !newReviewerId) {
       toast.error("Pilih reviewer terlebih dahulu untuk tugas yang wajib review.");
       return;
@@ -244,17 +266,14 @@ export default function TugasPage() {
 
     setIsCreating(true);
     try {
-      const proj = projects.find((p) => p.id === newProjectId);
+      const dueDate = values.dueDateIso || "";
+      const proj = projects.find((p) => p.id === values.projectId);
       const taskPayload = {
-        title: newTitle,
-        projectId: newProjectId,
+        ...values,
+        projectId: values.projectId || undefined,
         projectName: proj?.name || "Tugas Mandiri",
-        priority: newPriority,
-        requiresReview: newRequiresReview,
-        dueDateStr: newDueDate,
-        dueDateIso: newDueDate || undefined,
-        description: newDescription,
-        visibility: newVisibility,
+        dueDateStr: dueDate,
+        dueDateIso: dueDate || undefined,
         assigneeIds: editingTaskId ? undefined : newAssigneeIds,
       };
       const res = editingTaskId
@@ -268,17 +287,17 @@ export default function TugasPage() {
         }
         const nextTask: TaskItem = {
           id: editingTaskId || res.taskId || `tsk-${Date.now()}`,
-          projectId: newProjectId,
+          projectId: values.projectId || undefined,
           projectName: proj?.name || "Tugas Mandiri",
           projectTeam: proj?.teamName || "Santri",
-          title: newTitle,
-          description: newDescription,
-          priority: newPriority,
+          title: values.title,
+          description: values.description || "",
+          priority: values.priority,
           status: "todo",
-          requiresReview: newRequiresReview,
-          visibility: newVisibility,
-          dueDateStr: newDueDate,
-          isDueToday: Boolean(newDueDate && newDueDate === new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date())),
+          requiresReview: values.requiresReview,
+          visibility: values.visibility || "team",
+          dueDateStr: dueDate,
+          isDueToday: Boolean(dueDate && dueDate === new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date())),
           checklist: [],
           assignees: editingTaskId ? [] : newAssigneeIds.map((id) => {
             const member = assignableMembers.find((m) => m.id === id);
@@ -291,10 +310,7 @@ export default function TugasPage() {
           : [nextTask, ...prev]);
         toast.success(res.message);
         setIsDialogOpen(false);
-        setNewTitle("");
-        setNewDescription("");
-        setNewVisibility("team");
-        setNewAssigneeIds([]);
+        taskForm.reset();
         setNewReviewerId("");
         setEditingTaskId(null);
       } else {
@@ -305,7 +321,7 @@ export default function TugasPage() {
     } finally {
       setIsCreating(false);
     }
-  };
+  });
 
   const handleDeleteTask = async (task: TaskItem) => {
     openConfirm(
@@ -322,13 +338,35 @@ export default function TugasPage() {
 
   const handleEditTask = (task: TaskItem) => {
     setEditingTaskId(task.id);
-    setNewTitle(task.title);
-    setNewProjectId(task.projectId || "proj-general");
-    setNewPriority(task.priority);
-    setNewDueDate(task.dueDateIso || "");
-    setNewRequiresReview(task.requiresReview);
-    setNewVisibility(task.visibility || "team");
-    setNewDescription(task.description || "");
+    taskForm.reset({
+      title: task.title,
+      projectId: task.projectId || "",
+      projectName: task.projectName,
+      priority: task.priority,
+      requiresReview: task.requiresReview,
+      dueDateStr: task.dueDateStr || "",
+      dueDateIso: task.dueDateIso || undefined,
+      description: task.description || "",
+      assigneeIds: [],
+      visibility: task.visibility || "team",
+    });
+    setIsDialogOpen(true);
+  };
+
+  const openCreateTask = () => {
+    setEditingTaskId(null);
+    taskForm.reset({
+      title: "",
+      projectId: projects[0]?.id || "",
+      priority: "normal",
+      requiresReview: false,
+      dueDateStr: "",
+      dueDateIso: undefined,
+      description: "",
+      assigneeIds: [],
+      visibility: "team",
+    });
+    setNewReviewerId("");
     setIsDialogOpen(true);
   };
 
@@ -570,7 +608,7 @@ export default function TugasPage() {
           {/* Button Tambah Tugas (Desktop) */}
           <button
             type="button"
-            onClick={() => { setEditingTaskId(null); setIsDialogOpen(true); }}
+            onClick={openCreateTask}
             className="w-full h-12 rounded-xl bg-primary text-on-primary font-label-md flex items-center justify-center gap-2 hover:bg-primary-container transition-colors"
           >
             <span className="material-symbols-outlined text-[20px]">add_task</span>
@@ -963,7 +1001,7 @@ export default function TugasPage() {
       <div className="pt-2 sticky bottom-2 lg:hidden">
         <button
           type="button"
-          onClick={() => { setEditingTaskId(null); setIsDialogOpen(true); }}
+          onClick={openCreateTask}
           className="w-full h-12 rounded-xl bg-secondary-container hover:bg-accent text-on-secondary-fixed font-label-md text-label-md flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-all"
         >
           <span className="material-symbols-outlined text-[20px] text-primary">
@@ -994,7 +1032,7 @@ export default function TugasPage() {
               </button>
             </div>
 
-            <form onSubmit={handleCreateTask} className="space-y-3.5">
+            <form onSubmit={handleCreateTask} className="space-y-3.5" noValidate>
               <div className="space-y-1">
                 <label className="text-xs font-semibold text-on-surface block">
                   Judul Tugas <span className="text-error">*</span>
@@ -1002,11 +1040,11 @@ export default function TugasPage() {
                 <input
                   type="text"
                   required
-                  value={newTitle}
-                  onChange={(e) => setNewTitle(e.target.value)}
+                  {...taskForm.register("title")}
                   placeholder="Judul tugas"
                   className="w-full h-10 px-3 rounded-lg bg-surface-container-low border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 />
+                {taskForm.formState.errors.title && <p role="alert" className="text-[11px] text-error">{taskForm.formState.errors.title.message}</p>}
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1015,19 +1053,15 @@ export default function TugasPage() {
                     Pilih Proyek
                   </label>
                   <select
-                    value={newProjectId}
-                    onChange={(e) => setNewProjectId(e.target.value)}
+                    {...taskForm.register("projectId")}
                     className="w-full h-10 px-2.5 rounded-lg bg-surface-container-low border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                   >
-                    {projects.length === 0 ? (
-                      <option value="proj-general">Operasional Santri</option>
-                    ) : (
-                      projects.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
-                        </option>
-                      ))
-                    )}
+                    <option value="">Tanpa proyek / Operasional Santri</option>
+                    {projects.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
                   </select>
                 </div>
 
@@ -1036,8 +1070,7 @@ export default function TugasPage() {
                     Prioritas
                   </label>
                   <select
-                    value={newPriority}
-                    onChange={(e) => setNewPriority(e.target.value as TaskPriority)}
+                    {...taskForm.register("priority")}
                     className="w-full h-10 px-2.5 rounded-lg bg-surface-container-low border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                   >
                     <option value="low">Rendah (Low)</option>
@@ -1054,10 +1087,10 @@ export default function TugasPage() {
                 </label>
                 <input
                   type="date"
-                  value={newDueDate}
-                  onChange={(e) => setNewDueDate(e.target.value)}
+                  {...taskForm.register("dueDateIso", { setValueAs: (value) => value || undefined })}
                   className="w-full h-10 px-3 rounded-lg bg-surface-container-low border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 />
+                {taskForm.formState.errors.dueDateIso && <p role="alert" className="text-[11px] text-error">{taskForm.formState.errors.dueDateIso.message}</p>}
               </div>
 
               <div className="space-y-1">
@@ -1065,12 +1098,12 @@ export default function TugasPage() {
                   Deskripsi Singkat (Opsional)
                 </label>
                 <textarea
-                  value={newDescription}
-                  onChange={(e) => setNewDescription(e.target.value)}
+                  {...taskForm.register("description")}
                   rows={2}
                   placeholder="Tulis deskripsi atau instruksi tugas"
                   className="w-full p-2.5 rounded-lg bg-surface-container-low border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 />
+                {taskForm.formState.errors.description && <p role="alert" className="text-[11px] text-error">{taskForm.formState.errors.description.message}</p>}
               </div>
 
               <div className="space-y-1">
@@ -1078,8 +1111,7 @@ export default function TugasPage() {
                   Cakupan Tugas
                 </label>
                 <select
-                  value={newVisibility}
-                  onChange={(e) => setNewVisibility(e.target.value as TaskVisibility)}
+                  {...taskForm.register("visibility")}
                   className="w-full h-10 px-2.5 rounded-lg bg-surface-container-low border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value="private">Pribadi — hanya saya dan penanggung jawab</option>
@@ -1092,8 +1124,7 @@ export default function TugasPage() {
                 <input
                   type="checkbox"
                   id="req-review-cb"
-                  checked={newRequiresReview}
-                  onChange={(e) => setNewRequiresReview(e.target.checked)}
+                  {...taskForm.register("requiresReview")}
                   className="w-4 h-4 rounded text-primary focus:ring-primary"
                 />
                 <label
@@ -1110,7 +1141,10 @@ export default function TugasPage() {
                     Tugaskan Kepada (Opsional)
                   </label>
                   {assignableMembers.length === 0 ? (
-                    <p className="text-[11px] text-muted-foreground">Tidak ada anggota tim yang dapat ditugaskan.</p>
+                    <p className="text-[11px] text-muted-foreground">
+                      {participantLoadError ? "Daftar anggota belum dapat dimuat. " : "Belum ada anggota aktif yang dapat ditugaskan. "}
+                      <a href="/admin/people" className="font-semibold text-primary hover:underline">Tetapkan di Admin People</a>.
+                    </p>
                   ) : (
                     <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto" role="group" aria-label="Pilih assignee">
                       {assignableMembers.map((m) => {
@@ -1120,7 +1154,7 @@ export default function TugasPage() {
                             key={m.id}
                             type="button"
                             aria-pressed={selected}
-                            onClick={() => setNewAssigneeIds((prev) => selected ? prev.filter((id) => id !== m.id) : [...prev, m.id])}
+                            onClick={() => taskForm.setValue("assigneeIds", selected ? newAssigneeIds.filter((id) => id !== m.id) : [...newAssigneeIds, m.id], { shouldDirty: true })}
                             className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border ${selected ? "bg-primary text-on-primary border-primary" : "bg-surface-container-low text-on-surface border-border"}`}
                           >
                             {m.name}
@@ -1144,10 +1178,16 @@ export default function TugasPage() {
                     className="w-full h-10 px-2.5 rounded-lg bg-surface-container-low border border-border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-primary"
                   >
                     <option value="">Pilih reviewer…</option>
-                    {assignableMembers.map((m) => (
+                    {reviewers.map((m) => (
                       <option key={m.id} value={m.id}>{m.name}</option>
                     ))}
                   </select>
+                  {reviewers.length === 0 && (
+                    <p className="text-[11px] text-muted-foreground">
+                      {participantLoadError ? "Daftar reviewer belum dapat dimuat. " : "Belum ada reviewer aktif. "}
+                      <a href="/admin/people" className="font-semibold text-primary hover:underline">Tetapkan koordinator/reviewer di Admin People</a>.
+                    </p>
+                  )}
                 </div>
               )}
 

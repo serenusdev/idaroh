@@ -12,6 +12,13 @@ import { DataTable } from "@/components/ui/data-table";
 import { toast } from "sonner";
 import type { ColumnDef } from "@tanstack/react-table";
 import { parseAsString, useQueryState } from "nuqs";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { peopleReviewerAssignmentSchema, teamMemberSchema } from "@/lib/validations";
+import { z } from "zod";
+
+type MemberFormValues = z.infer<typeof teamMemberSchema>;
+type ReviewerFormValues = z.infer<typeof peopleReviewerAssignmentSchema>;
 
 export default function AdminPeoplePage() {
   const { user } = useIdentity();
@@ -27,18 +34,29 @@ export default function AdminPeoplePage() {
   const loadError = peopleQuery.error?.message || teamsQuery.error?.message || null;
   const [notice, setNotice] = React.useState<string | null>(null);
   const [submitting, setSubmitting] = React.useState(false);
-  const [memberForm, setMemberForm] = React.useState({ teamId: "", userId: "", teamRole: "member" as "member" | "coordinator" | "assistant" });
-  const [reviewerForm, setReviewerForm] = React.useState({ revieweeId: "", reviewerId: "" });
+  const memberForm = useForm<MemberFormValues>({
+    resolver: zodResolver(teamMemberSchema),
+    defaultValues: { teamId: "", userId: "", teamRole: "member" },
+    mode: "onBlur",
+  });
+  const reviewerForm = useForm<ReviewerFormValues>({
+    resolver: zodResolver(peopleReviewerAssignmentSchema),
+    defaultValues: { revieweeId: "", reviewerId: "", kind: "report", reason: "" },
+    mode: "onBlur",
+  });
+  const selectedRevieweeId = reviewerForm.watch("revieweeId");
   const [peopleSearch, setPeopleSearch] = useQueryState("q", parseAsString.withDefault(""));
 
   React.useEffect(() => {
     if (peopleQuery.data && teamsQuery.data) {
       const peopleData = peopleQuery.data;
       const teamsData = teamsQuery.data;
-      setMemberForm((current) => ({ ...current, teamId: current.teamId || teamsData[0]?.id || "", userId: current.userId || peopleData[0]?.id || "" }));
-      setReviewerForm((current) => ({ ...current, revieweeId: current.revieweeId || peopleData[0]?.id || "", reviewerId: current.reviewerId || peopleData[1]?.id || "" }));
+      if (!memberForm.getValues("teamId") && teamsData[0]?.id) memberForm.setValue("teamId", teamsData[0].id);
+      if (!memberForm.getValues("userId") && peopleData[0]?.id) memberForm.setValue("userId", peopleData[0].id);
+      if (!reviewerForm.getValues("revieweeId") && peopleData[0]?.id) reviewerForm.setValue("revieweeId", peopleData[0].id);
+      if (!reviewerForm.getValues("reviewerId") && peopleData[1]?.id) reviewerForm.setValue("reviewerId", peopleData[1].id);
     }
-  }, [peopleQuery.data, teamsQuery.data]);
+  }, [memberForm, peopleQuery.data, reviewerForm, teamsQuery.data]);
 
   const reload = () => {
     void invalidateDirectory(queryClient, user);
@@ -68,17 +86,17 @@ export default function AdminPeoplePage() {
     return <UnauthorizedState requiredRole="Super Admin / Yayasan / Pengurus" />;
   }
 
-  const submitMember = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const submitMember = async (values: MemberFormValues) => {
     if (submitting) return;
     setSubmitting(true);
     try {
-      const selectedPerson = people.find((person) => person.id === memberForm.userId);
-      const result = memberForm.teamRole === "coordinator"
-        ? await setTeamCoordinatorAction(memberForm.teamId, memberForm.userId, selectedPerson?.name || "Anggota")
-        : await addTeamMemberAction(memberForm);
+      const selectedPerson = people.find((person) => person.id === values.userId);
+      const result = values.teamRole === "coordinator"
+        ? await setTeamCoordinatorAction(values.teamId, values.userId, selectedPerson?.name || "Anggota")
+        : await addTeamMemberAction(values);
       setNotice(result.message);
-      result.success ? toast.success(result.message) : toast.error(result.message);
+      if (result.success) toast.success(result.message);
+      else toast.error(result.message);
       if (result.success) reload();
     } catch {
       setNotice("Gagal menyimpan keanggotaan. Silakan coba lagi.");
@@ -88,11 +106,14 @@ export default function AdminPeoplePage() {
   };
   const removeMember = async () => {
     if (submitting) return;
+    const valuesValid = await memberForm.trigger(["teamId", "userId"]);
+    if (!valuesValid) return;
     setSubmitting(true);
     try {
-      const result = await removeTeamMemberAction(memberForm.teamId, memberForm.userId);
+      const result = await removeTeamMemberAction(memberForm.getValues("teamId"), memberForm.getValues("userId"));
       setNotice(result.message);
-      result.success ? toast.success(result.message) : toast.error(result.message);
+      if (result.success) toast.success(result.message);
+      else toast.error(result.message);
       if (result.success) reload();
     } catch {
       setNotice("Gagal mengakhiri keanggotaan. Silakan coba lagi.");
@@ -100,14 +121,14 @@ export default function AdminPeoplePage() {
       setSubmitting(false);
     }
   };
-  const submitReviewer = async (event: React.FormEvent) => {
-    event.preventDefault();
+  const submitReviewer = async (values: ReviewerFormValues) => {
     if (submitting) return;
     setSubmitting(true);
     try {
-      const result = await assignReviewerAction(reviewerForm);
+      const result = await assignReviewerAction(values);
       setNotice(result.message);
-      result.success ? toast.success(result.message) : toast.error(result.message);
+      if (result.success) toast.success(result.message);
+      else toast.error(result.message);
       if (result.success) reload();
     } catch {
       setNotice("Gagal menetapkan reviewer. Silakan coba lagi.");
@@ -122,8 +143,8 @@ export default function AdminPeoplePage() {
       {notice && <div className="rounded-xl border border-primary/30 bg-accent/30 p-3 text-sm text-on-surface lg:col-span-2" aria-live="polite">{notice}</div>}
       {loadError && <div className="rounded-xl border border-error/30 bg-error-container/30 p-3 text-sm text-error lg:col-span-2" role="alert">{loadError} <button type="button" className="ml-2 underline" onClick={reload}>Coba lagi</button></div>}
       <div className="order-2 grid grid-cols-1 gap-5 lg:col-start-2 lg:grid-cols-1">
-        <section className="rounded-2xl border border-border bg-card p-5 space-y-4"><div><h2 className="font-semibold text-on-surface">Kelola keanggotaan tim</h2><p className="text-xs text-muted-foreground mt-1">Koordinator utama hanya dapat dikelola satu per tim melalui aturan atomik. Pengakhiran menyimpan riwayat.</p></div><form onSubmit={submitMember} className="space-y-3"><label className="block text-xs text-muted-foreground">Anggota<select value={memberForm.userId} onChange={(e) => setMemberForm({ ...memberForm, userId: e.target.value })} className="mt-1 w-full h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm">{people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label><label className="block text-xs text-muted-foreground">Tim<select value={memberForm.teamId} onChange={(e) => setMemberForm({ ...memberForm, teamId: e.target.value })} className="mt-1 w-full h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm">{teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}</select></label><label className="block text-xs text-muted-foreground">Peran tim<select value={memberForm.teamRole} onChange={(e) => setMemberForm({ ...memberForm, teamRole: e.target.value as typeof memberForm.teamRole })} className="mt-1 w-full h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm"><option value="member">Anggota</option><option value="assistant">Asisten</option><option value="coordinator">Koordinator</option></select></label><div className="flex flex-wrap gap-2"><button type="submit" disabled={submitting} className="h-10 px-4 rounded-lg bg-primary text-on-primary text-xs font-semibold disabled:opacity-50">Simpan keanggotaan</button><button type="button" onClick={removeMember} disabled={submitting} className="h-10 px-4 rounded-lg border border-border text-xs font-semibold text-error hover:bg-error-container/30 disabled:opacity-50">Akhiri keanggotaan</button></div></form></section>
-        <section className="rounded-2xl border border-border bg-card p-5 space-y-4"><div><h2 className="font-semibold text-on-surface">Tetapkan reviewer utama</h2><p className="text-xs text-muted-foreground mt-1">Assignment baru menutup assignment aktif sebelumnya tanpa kehilangan riwayat.</p></div><form onSubmit={submitReviewer} className="space-y-3"><label className="block text-xs text-muted-foreground">Reviewee<select value={reviewerForm.revieweeId} onChange={(e) => setReviewerForm({ ...reviewerForm, revieweeId: e.target.value })} className="mt-1 w-full h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm">{people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label><label className="block text-xs text-muted-foreground">Reviewer<select value={reviewerForm.reviewerId} onChange={(e) => setReviewerForm({ ...reviewerForm, reviewerId: e.target.value })} className="mt-1 w-full h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm">{people.filter((person) => person.id !== reviewerForm.revieweeId).map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select></label><button type="submit" disabled={submitting} className="h-10 px-4 rounded-lg bg-primary text-on-primary text-xs font-semibold disabled:opacity-50">Tetapkan reviewer</button></form></section>
+        <section className="rounded-2xl border border-border bg-card p-5 space-y-4"><div><h2 className="font-semibold text-on-surface">Kelola keanggotaan tim</h2><p className="text-xs text-muted-foreground mt-1">Koordinator utama hanya dapat dikelola satu per tim melalui aturan atomik. Pengakhiran menyimpan riwayat.</p></div><form onSubmit={memberForm.handleSubmit(submitMember)} className="space-y-3"><label className="block text-xs text-muted-foreground">Anggota<select {...memberForm.register("userId")} className="mt-1 w-full h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm">{people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select>{memberForm.formState.errors.userId && <span className="mt-1 block text-xs text-error" role="alert">{memberForm.formState.errors.userId.message}</span>}</label><label className="block text-xs text-muted-foreground">Tim<select {...memberForm.register("teamId")} className="mt-1 w-full h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm">{teams.map((team) => <option key={team.id} value={team.id}>{team.name}</option>)}</select>{memberForm.formState.errors.teamId && <span className="mt-1 block text-xs text-error" role="alert">{memberForm.formState.errors.teamId.message}</span>}</label><label className="block text-xs text-muted-foreground">Peran tim<select {...memberForm.register("teamRole")} className="mt-1 w-full h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm"><option value="member">Anggota</option><option value="assistant">Asisten</option><option value="coordinator">Koordinator</option></select>{memberForm.formState.errors.teamRole && <span className="mt-1 block text-xs text-error" role="alert">{memberForm.formState.errors.teamRole.message}</span>}</label><div className="flex flex-wrap gap-2"><button type="submit" disabled={submitting} className="h-10 px-4 rounded-lg bg-primary text-on-primary text-xs font-semibold disabled:opacity-50">Simpan keanggotaan</button><button type="button" onClick={removeMember} disabled={submitting} className="h-10 px-4 rounded-lg border border-border text-xs font-semibold text-error hover:bg-error-container/30 disabled:opacity-50">Akhiri keanggotaan</button></div></form></section>
+        <section className="rounded-2xl border border-border bg-card p-5 space-y-4"><div><h2 className="font-semibold text-on-surface">Tetapkan reviewer utama</h2><p className="text-xs text-muted-foreground mt-1">Assignment baru menutup assignment aktif sebelumnya tanpa kehilangan riwayat.</p></div><form onSubmit={reviewerForm.handleSubmit(submitReviewer)} className="space-y-3"><label className="block text-xs text-muted-foreground">Reviewee<select {...reviewerForm.register("revieweeId")} className="mt-1 w-full h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm">{people.map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select>{reviewerForm.formState.errors.revieweeId && <span className="mt-1 block text-xs text-error" role="alert">{reviewerForm.formState.errors.revieweeId.message}</span>}</label><label className="block text-xs text-muted-foreground">Reviewer<select {...reviewerForm.register("reviewerId")} className="mt-1 w-full h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm">{people.filter((person) => person.id !== selectedRevieweeId).map((person) => <option key={person.id} value={person.id}>{person.name}</option>)}</select>{reviewerForm.formState.errors.reviewerId && <span className="mt-1 block text-xs text-error" role="alert">{reviewerForm.formState.errors.reviewerId.message}</span>}</label><button type="submit" disabled={submitting} className="h-10 px-4 rounded-lg bg-primary text-on-primary text-xs font-semibold disabled:opacity-50">Tetapkan reviewer</button></form></section>
       </div>
       <section className="order-1 min-w-0 overflow-hidden rounded-2xl border border-border bg-card lg:col-start-1">
         <div className="flex flex-col gap-3 border-b border-border p-5 sm:flex-row sm:items-center sm:justify-between">

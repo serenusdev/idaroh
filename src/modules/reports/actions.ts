@@ -6,11 +6,28 @@ import { createClient } from "@/lib/supabase/server";
 import { drainNotificationOutbox } from "@/lib/fcm";
 import { INLINE_DISPATCH_BUDGET_MS } from "@/lib/background-jobs";
 import { requireAuthUser, requireRole, getJakartaTime } from "@/lib/auth/guards";
-import { isDateOnly, isNonEmptyString, isPlainRecord, isTimeOnly } from "@/lib/input-validation";
+import { isDateOnly, isPlainRecord, isTimeOnly } from "@/lib/input-validation";
 import { throwQueryError } from "@/lib/query-error";
 import { friendlyActionError } from "@/lib/action-error";
+import { dailyReportActionPayloadSchema, dailyReportSubmitActionPayloadSchema } from "@/lib/validations";
 import { INITIAL_USER_DAILY_REPORT, REPORT_CATEGORIES, REVIEW_QUEUE_REPORTS } from "./data";
 import { DailyReport, MyReportHistoryOptions, MyReportHistoryPage, ReportCategory, ReportItem, ReviewDecision } from "./types";
+
+function reportValidationMessage(error: { issues: Array<{ path: PropertyKey[]; message: string }> }, fallback: string, payload?: SubmitReportPayload): string {
+  const issue = error.issues[0];
+  if (issue?.path[0] === "items" && issue.path.length === 1) {
+    return "Laporan draft harus memiliki minimal 1 item aktivitas.";
+  }
+  if (issue?.path[0] === "items" && typeof issue.path[1] === "number") {
+    const itemNumber = issue.path[1] + 1;
+    if (issue.path[2] === "title") return `Judul aktivitas ke-${itemNumber} wajib diisi.`;
+    if (issue.path[2] === "description") {
+      const item = payload?.items[itemNumber - 1];
+      return `Deskripsi kegiatan untuk "${item?.title || `Aktivitas ${itemNumber}`}" wajib diisi.`;
+    }
+  }
+  return issue?.message || fallback;
+}
 
 export interface SaveReportDraftPayload {
   reportId: string;
@@ -388,10 +405,11 @@ export async function getReviewQueueAction(): Promise<DailyReport[]> {
 export async function saveReportDraftAction(
   payload: SaveReportDraftPayload
 ): Promise<{ success: boolean; message: string }> {
-  if (!isPlainRecord(payload) || !Array.isArray(payload.items) || payload.items.length === 0) {
+  const validation = dailyReportActionPayloadSchema.safeParse(payload);
+  if (!validation.success) {
     return {
       success: false,
-      message: "Laporan draft harus memiliki minimal 1 item aktivitas.",
+      message: reportValidationMessage(validation.error, "Data draft laporan tidak valid."),
     };
   }
 
@@ -448,33 +466,14 @@ export async function submitReportAction(
   isLate: boolean;
   submittedAtTime: string;
 }> {
-  if (!isPlainRecord(payload) || !Array.isArray(payload.items) || payload.items.length === 0) {
+  const validation = dailyReportSubmitActionPayloadSchema.safeParse(payload);
+  if (!validation.success) {
     return {
       success: false,
-      message: "Laporan wajib memiliki minimal 1 item aktivitas yang terisi.",
+      message: reportValidationMessage(validation.error, "Data laporan tidak valid.", payload),
       isLate: false,
       submittedAtTime: "",
     };
-  }
-
-  for (let i = 0; i < payload.items.length; i++) {
-    const item = payload.items[i];
-    if (!isNonEmptyString(item?.title, 500)) {
-      return {
-        success: false,
-        message: `Judul aktivitas ke-${i + 1} wajib diisi.`,
-        isLate: false,
-        submittedAtTime: "",
-      };
-    }
-    if (!isNonEmptyString(item?.description, 10000)) {
-      return {
-        success: false,
-        message: `Deskripsi kegiatan untuk "${item.title || `Aktivitas ${i + 1}`}" wajib diisi.`,
-        isLate: false,
-        submittedAtTime: "",
-      };
-    }
   }
 
   const user = await requireAuthUser();

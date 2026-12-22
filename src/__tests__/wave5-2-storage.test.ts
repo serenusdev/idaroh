@@ -102,5 +102,7 @@ describe("Wave 5.2 storage and Smart Scan contracts", () => {
     expect(iamActions).toContain('visibility: "public_cached"');
     expect(fileRoute).toContain('file.visibility === "public_cached"');
     expect(fileRoute).toContain('"private, no-store, max-age=0"');
+    expect(fileRoute).toContain('"Berkas sementara tidak dapat diambil."');
+    expect(fileRoute).toContain('console.error("[files] upstream download failed", error)');
   });
 });

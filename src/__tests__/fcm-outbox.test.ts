@@ -158,6 +158,9 @@ describe("durable push dispatcher", () => {
     expect(jobs[0]).toMatchObject({ status: "pending", attempt_count: 0, delivered_token_hashes: [] });
     expect(await drainNotificationOutbox()).toEqual({ sent: 0, removed: 0, skipped: true });
     expect(rpc).not.toHaveBeenCalled(); expect(fetchMock).not.toHaveBeenCalled();
+    expect(vi.mocked(console.warn).mock.calls).toContainEqual([
+      "[FCM] Push delivery skipped: FIREBASE_SERVICE_ACCOUNT_KEY is not configured",
+    ]);
   });
 
   it("checkpoints success using hashes, includes notificationId and never resends a duplicate event", async () => {
@@ -191,7 +194,10 @@ describe("durable push dispatcher", () => {
     expect(devices).toHaveLength(1);
     expect(jobs[0]).toMatchObject({ status: "pending", last_error: "fcm_invalid_argument", attempt_count: 1 });
     expect(JSON.stringify(vi.mocked(console.warn).mock.calls)).not.toMatch(/sensitive|device-secret|oauth-secret/);
-    expect(vi.mocked(console.warn).mock.calls[0][1]).toMatchObject({ notificationId: inbox[0].id, code: "fcm_invalid_argument" });
+    expect(vi.mocked(console.warn).mock.calls.find(([message]) => message === "[FCM] Provider rejected push")?.[1])
+      .toMatchObject({ notificationId: inbox[0].id, httpStatus: 400, providerStatus: "INVALID_ARGUMENT" });
+    expect(vi.mocked(console.warn).mock.calls.find(([message]) => message === "[FCM] Delivery deferred")?.[1])
+      .toMatchObject({ notificationId: inbox[0].id, code: "fcm_invalid_argument" });
   });
 
   it("checkpoints successful tokens and retries only failed tokens after backoff", async () => {
