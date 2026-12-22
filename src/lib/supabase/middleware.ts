@@ -5,6 +5,7 @@ import { decodeAalClaim } from '@/lib/auth/mfa-assurance';
 
 export const PUBLIC_PATHS = [
   '/aspirasi',
+  '/welcome',
   '/login',
   '/register',
   '/forgot-password',
