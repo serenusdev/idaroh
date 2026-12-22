@@ -9,7 +9,8 @@ import { describe, it, expect } from "vitest";
 
 // ── TRC-20: cancelEventAction ────────────────────────────────────────────────
 import { cancelEventAction } from "@/modules/schedules/actions";
-import { assertEventNotCancelled, checkInForEventAction } from "@/modules/attendance/actions";
+import { checkInForEventAction } from "@/modules/attendance/actions";
+import { assertEventNotCancelled } from "@/modules/attendance/internal";
 
 describe("TRC-20 — Cancel event", () => {
   it("returns success when cancelling a valid event (VITEST path)", async () => {
@@ -122,7 +123,7 @@ describe("TRC-22 — Task reviewer", () => {
 // ── TRC-23: mention parser + assignable member scope ────────────────────────
 import { parseMentionUsernames } from "@/modules/operations/mentions";
 import { addTaskCommentAction } from "@/modules/operations/actions";
-import { getAssignableMembersAction } from "@/modules/tasks/actions";
+import { getAssignableMembersAction, getTaskReviewersAction } from "@/modules/tasks/actions";
 
 describe("TRC-23 — Mention parser", () => {
   it("extracts single @username from body", () => {
@@ -155,6 +156,18 @@ describe("TRC-23 — Mention parser", () => {
     // Parser is intentionally greedy; email-like patterns are caller's responsibility
     const handles = parseMentionUsernames("send to @user.name ok");
     expect(handles).toContain("user.name");
+  });
+});
+
+describe("TRC-23 — task participant lists", () => {
+  it("returns active assignable members and reviewer candidates", async () => {
+    const [members, reviewers] = await Promise.all([
+      getAssignableMembersAction(),
+      getTaskReviewersAction(),
+    ]);
+    expect(members.length).toBeGreaterThan(0);
+    expect(reviewers.length).toBeGreaterThan(0);
+    expect(reviewers[0]).toMatchObject({ id: expect.any(String), name: expect.any(String) });
   });
 });
 
