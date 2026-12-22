@@ -773,7 +773,6 @@ export default function BerandaPage() {
   return (
     <div className="flex flex-col w-full pb-8 space-y-4 max-w-4xl mx-auto">
       {loadError && <div className="rounded-xl border border-error/30 bg-error-container/30 p-3 text-sm text-error" role="alert">{loadError}. Muat ulang halaman untuk mencoba lagi.</div>}
-<<<<<<< Updated upstream
       {prayerSchedule && <SolarArcWidget schedule={prayerSchedule} compact />}
       {prayerSchedule && (
         <MorningBriefModal
@@ -784,9 +783,7 @@ export default function BerandaPage() {
         />
       )}
       {/* Return to Admin Mode Banner if in preview mode */}
-=======
       {/* Floating return control for preview mode */}
->>>>>>> Stashed changes
       {isAdminOrPengurus && previewAsMember && (
         <SimulationPill onExit={() => setPreviewAsMember(false)} />
       )}
