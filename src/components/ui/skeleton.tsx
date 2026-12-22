@@ -6,7 +6,7 @@ function Skeleton({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("rounded-lg bg-surface-container", className)}
+      className={cn("skeleton-shimmer rounded-lg bg-surface-container", className)}
       {...props}
     />
   );

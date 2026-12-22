@@ -18,12 +18,18 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Modal } from "@/components/ui/modal";
 import { getWorkspaceTitle } from "@/components/layout/route-titles";
 import { AnalyticsChart } from "@/components/ui/analytics-chart";
+<<<<<<< Updated upstream
 import { SolarArcWidget } from "@/components/prayer/solar-arc-widget";
 import { MorningBriefModal } from "@/components/dashboard/morning-brief-modal";
 import { AdaptiveActionCard } from "@/components/dashboard/adaptive-action-card";
 import { QuickLeaveModal } from "@/components/dashboard/quick-leave-modal";
 import { readPrayerSchedule } from "@/lib/prayer/client-cache";
 import type { PrayerSchedule } from "@/lib/prayer/types";
+=======
+import { ExceptionStrip } from "@/components/dashboard/exception-strip";
+import { KpiNumber } from "@/components/ui/kpi-number";
+import { SimulationPill } from "@/components/dashboard/simulation-pill";
+>>>>>>> Stashed changes
 
 export default function BerandaPage() {
   const { user: currentUser } = useIdentity();
@@ -194,7 +200,6 @@ export default function BerandaPage() {
           </div>
 
           <div className="flex flex-col items-start gap-3 sm:items-end">
-            <time className="tabular-nums text-xs text-muted-foreground">{currentDateTime}</time>
             <div className="flex flex-wrap gap-2">
               {/* Preview Toggle Button */}
               <button
@@ -217,6 +222,12 @@ export default function BerandaPage() {
             </div>
           </div>
         </section>
+
+        <ExceptionStrip
+          pendingReports={adminStats?.pendingReports ?? 0}
+          lateAttendance={adminStats?.todayLate ?? 0}
+          canReview={canReview}
+        />
 
         {/* Operational Hours Policy Card */}
         <section className="bg-card rounded-2xl p-4 sm:p-5 border border-border space-y-3">
@@ -294,14 +305,14 @@ export default function BerandaPage() {
             {isOperationalSupervisor && (
             <>
             {/* Presensi Hari Ini */}
-            <div className="bg-card p-4 rounded-xl border border-border space-y-2">
+            <div className="bg-card p-4 rounded-xl border border-border space-y-2 transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99]">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-muted-foreground font-medium">Presensi Hari Ini</span>
                 <span className="material-symbols-outlined text-primary text-[20px]">how_to_reg</span>
               </div>
               <div className="flex items-baseline gap-2">
                 <span className="font-headline-sm text-2xl font-bold text-on-surface">
-                  {adminStats?.todayCheckedIn || 0}
+                  <KpiNumber value={adminStats?.todayCheckedIn || 0} />
                 </span>
                 <span className="text-xs text-muted-foreground">
                   / {adminStats?.totalSantri || 0} Santri
@@ -314,14 +325,14 @@ export default function BerandaPage() {
             </div>
 
             {/* Laporan Pending Review */}
-            <div className="bg-card p-4 rounded-xl border border-border space-y-2">
+            <div className="bg-card p-4 rounded-xl border border-border space-y-2 transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99]">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-muted-foreground font-medium">Laporan Pending</span>
                 <span className="material-symbols-outlined text-tertiary text-[20px]">fact_check</span>
               </div>
               <div className="flex items-baseline gap-2">
                 <span className="font-headline-sm text-2xl font-bold text-tertiary">
-                  {adminStats?.pendingReports || 0}
+                  <KpiNumber value={adminStats?.pendingReports || 0} />
                 </span>
                 <span className="text-xs text-muted-foreground">perlu ditinjau</span>
               </div>
@@ -340,7 +351,7 @@ export default function BerandaPage() {
 
             {/* Pendaftar Akun Baru (IAM) — super_admin only */}
             {canDecideIam && (
-            <div className="bg-card p-4 rounded-xl border border-border space-y-2">
+            <div className="bg-card p-4 rounded-xl border border-border space-y-2 transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-[0.99]">
               <div className="flex items-center justify-between">
                 <span className="text-xs text-muted-foreground font-medium">Pengajuan Akun</span>
                 <span className="material-symbols-outlined text-primary text-[20px]">person_add</span>
@@ -430,7 +441,7 @@ export default function BerandaPage() {
               </div>
               <div className="flex items-baseline gap-2">
                 <span className="font-headline-sm text-2xl font-bold text-on-surface">
-                  {adminStats?.activeTasks || 0}
+                  <KpiNumber value={adminStats?.activeTasks || 0} />
                 </span>
                 <span className="text-xs text-muted-foreground">tugas aktif</span>
               </div>
@@ -765,6 +776,7 @@ export default function BerandaPage() {
   return (
     <div className="flex flex-col w-full pb-8 space-y-4 max-w-4xl mx-auto">
       {loadError && <div className="rounded-xl border border-error/30 bg-error-container/30 p-3 text-sm text-error" role="alert">{loadError}. Muat ulang halaman untuk mencoba lagi.</div>}
+<<<<<<< Updated upstream
       {prayerSchedule && <SolarArcWidget schedule={prayerSchedule} compact />}
       {prayerSchedule && (
         <MorningBriefModal
@@ -775,19 +787,11 @@ export default function BerandaPage() {
         />
       )}
       {/* Return to Admin Mode Banner if in preview mode */}
+=======
+      {/* Floating return control for preview mode */}
+>>>>>>> Stashed changes
       {isAdminOrPengurus && previewAsMember && (
-        <div className="bg-surface-container-high p-3 rounded-xl flex items-center justify-between gap-3 text-xs border border-primary/30">
-          <span className="flex items-center gap-1.5 font-medium text-primary">
-            <span className="material-symbols-outlined text-[16px]">visibility</span>
-            Anda sedang melihat simulasi tampilan santri biasa
-          </span>
-          <button
-            onClick={() => setPreviewAsMember(false)}
-            className="px-3 py-1 rounded-lg bg-primary text-on-primary font-bold hover:bg-primary-container transition-colors"
-          >
-            Kembali ke Tampilan Admin
-          </button>
-        </div>
+        <SimulationPill onExit={() => setPreviewAsMember(false)} />
       )}
 
       {/* Greeting & Server Sync Bar */}

@@ -13,6 +13,7 @@ import { ToastProvider } from "@/components/ui/toast";
 import { hasAnyRole } from "@/lib/auth/role-utils";
 import { CommandPalette } from "./command-palette";
 import { RouteScrollReset } from "./route-scroll-reset";
+import { usePathname } from "next/navigation";
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -21,6 +22,7 @@ interface AppShellProps {
 
 function AppShellContent({ children }: { children: React.ReactNode }) {
   const { user } = useIdentity();
+  const pathname = usePathname();
   const identityCacheKey = `${user.id}:${[user.role, ...(user.roles ?? [])].filter(Boolean).sort().join(",")}`;
   return (
     <>
@@ -43,7 +45,7 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
             {/* Main Content Area */}
             <main className="app-workspace min-w-0 flex-1 w-full pt-[calc(4rem+env(safe-area-inset-top,0px))] pb-[calc(4rem+env(safe-area-inset-bottom,0px)+0.5rem)] transition-[padding] md:pl-64 md:pt-[72px] md:pb-2" data-route-scroll-container>
               <div className="app-canvas mx-auto min-h-[calc(100dvh-4rem)] w-full max-w-[1440px] min-w-0 px-4 py-5 sm:px-6 md:my-2 md:mr-2 md:min-h-[calc(100dvh-5.5rem)] md:rounded-xl md:px-8 md:py-7 xl:px-10">
-                {children}
+                <div className="view-enter" key={pathname}>{children}</div>
               </div>
             </main>
           </div>
