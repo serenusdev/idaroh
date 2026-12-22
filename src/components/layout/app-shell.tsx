@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import { MobileHeader } from "./mobile-header";
 import { MobileNav } from "./mobile-nav";
