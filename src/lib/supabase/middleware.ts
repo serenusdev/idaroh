@@ -13,7 +13,9 @@ export const PUBLIC_PATHS = [
   '/mfa',
   '/api/auth/login',
   '/api/calendar/feed',
+  '/api/inngest',
   '/api/version',
+  '/api/worker/jobs',
   '/sw.js',
   '/manifest.webmanifest',
 ];
@@ -37,6 +39,11 @@ export async function updateSession(request: NextRequest) {
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   const pathname = request.nextUrl.pathname;
   const isPublic = isPublicRoute(pathname);
+  const normalizedPath = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+
+  if (normalizedPath === '/api/inngest' || normalizedPath === '/api/worker/jobs') {
+    return supabaseResponse;
+  }
 
   if (!supabaseUrl || !supabaseAnonKey || /placeholder|dummy|your[-_]|change[-_]?me/i.test(`${supabaseUrl} ${supabaseAnonKey}`)) {
     if (isPublic) return supabaseResponse;

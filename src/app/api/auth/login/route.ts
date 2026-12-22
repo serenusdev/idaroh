@@ -91,8 +91,8 @@ export async function POST(request: NextRequest) {
           { status: 429 },
         );
       }
-    } catch {
-      // Fall through if rate limiting storage is temporarily unavailable
+    } catch (error) {
+      console.warn("[auth-login] rate-limit check unavailable; continuing without rate-limit decision", error);
     }
   }
 
