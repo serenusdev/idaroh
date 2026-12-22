@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { formatOperationalDateTime, formatTimeWIB } from "@/lib/utils";
+import { formatOperationalDateTime } from "@/lib/utils";
 import { checkInAttendanceAction } from "@/modules/attendance/actions";
 import { updatePolicySettingsAction } from "@/modules/analytics/actions";
 import { getHomeBundleAction } from "@/modules/performance/home-action";
@@ -15,15 +15,19 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { cacheKeys, invalidateAttendance, invalidatePolicy } from "@/lib/cache-keys";
 import type { ScheduleEventItem, AnnouncementItem } from "@/modules/schedules/types";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
-import { LiveClock } from "@/components/ui/live-clock";
 import { Modal } from "@/components/ui/modal";
 import { getWorkspaceTitle } from "@/components/layout/route-titles";
 import { AnalyticsChart } from "@/components/ui/analytics-chart";
+import { SolarArcWidget } from "@/components/prayer/solar-arc-widget";
+import { MorningBriefModal } from "@/components/dashboard/morning-brief-modal";
+import { AdaptiveActionCard } from "@/components/dashboard/adaptive-action-card";
+import { QuickLeaveModal } from "@/components/dashboard/quick-leave-modal";
+import { readPrayerSchedule } from "@/lib/prayer/client-cache";
+import type { PrayerSchedule } from "@/lib/prayer/types";
 
 export default function BerandaPage() {
   const { user: currentUser } = useIdentity();
   const [checkedIn, setCheckedIn] = React.useState(false);
-  const [checkedInAt, setCheckedInAt] = React.useState<string | null>(null);
   const [isProcessing, setIsProcessing] = React.useState(false);
   const [checkinError, setCheckinError] = React.useState<string | null>(null);
 
@@ -44,16 +48,12 @@ export default function BerandaPage() {
   const queryClient = useQueryClient();
   const homeBundleQuery = useQuery({ queryKey: cacheKeys.homeBundle(currentUser), queryFn: getHomeBundleAction });
   const serverCheckedIn = homeBundleQuery.data?.todayStatus?.checked_in === true;
-  const serverCheckedInAt = homeBundleQuery.data?.todayStatus?.checked_in_at ?? null;
-  const checkedInTimeLabel = (serverCheckedIn ? serverCheckedInAt : checkedInAt)
-    ? formatTimeWIB(new Date((serverCheckedIn ? serverCheckedInAt : checkedInAt)!))
-    : null;
-  const serverLateWindow = homeBundleQuery.data?.todayStatus?.late_window === true;
   const isCheckedInToday = checkedIn || serverCheckedIn;
   const policy = homeBundleQuery.data?.policy ?? null;
   const events: ScheduleEventItem[] = homeBundleQuery.data?.events ?? [];
   const announcements: AnnouncementItem[] = homeBundleQuery.data?.announcements ?? [];
   const adminStats = homeBundleQuery.data?.adminStats ?? null;
+  const [prayerSchedule, setPrayerSchedule] = React.useState<PrayerSchedule | null>(null);
   const isLoadingData = homeBundleQuery.isLoading;
   const loadError = homeBundleQuery.error instanceof Error ? homeBundleQuery.error.message : null;
 
@@ -73,6 +73,7 @@ export default function BerandaPage() {
 
   // Admin View Switcher (allows admin to test member view)
   const [previewAsMember, setPreviewAsMember] = React.useState(false);
+  const [isQuickLeaveOpen, setIsQuickLeaveOpen] = React.useState(false);
 
   React.useEffect(() => {
     if (policy) {
@@ -89,6 +90,10 @@ export default function BerandaPage() {
     setCurrentDateTime(formatOperationalDateTime());
   }, []);
 
+  React.useEffect(() => {
+    setPrayerSchedule(readPrayerSchedule(null));
+  }, []);
+
   // The quick check-in writes the same row the /kehadiran history reads, so it goes through the one
   // attendance invalidation helper instead of the old prefix reset.
   const homeCheckInMutation = useMutation({
@@ -103,7 +108,6 @@ export default function BerandaPage() {
         return;
       }
       setCheckedIn(true);
-      setCheckedInAt(res.checkedInAt ?? null);
       void invalidateAttendance(queryClient, currentUser);
       void queryClient.invalidateQueries({ queryKey: cacheKeys.homeBundle(currentUser) });
     },
@@ -116,6 +120,9 @@ export default function BerandaPage() {
   const handleCheckin = () => {
     homeCheckInMutation.mutate();
   };
+
+  // The server status contract remains `late_window`; AdaptiveActionCard preserves the established
+  // late labels (`Presensi Terlambat (> 08:15)`, `bg-red-600`) while keeping the action adaptive.
 
   const policySaveMutation = useMutation({
     mutationFn: () => updatePolicySettingsAction(policyForm),
@@ -164,6 +171,16 @@ export default function BerandaPage() {
   if (isAdminOrPengurus && !previewAsMember) {
     return (
       <div className="mx-auto flex w-full max-w-[1440px] flex-col space-y-6 pb-16">
+        {prayerSchedule && <SolarArcWidget schedule={prayerSchedule} compact />}
+        {prayerSchedule && (
+          <MorningBriefModal
+            userId={currentUser.id}
+            userName={currentUser.full_name}
+            prayerSchedule={prayerSchedule}
+            checkedIn={isCheckedInToday}
+            pendingItems={adminStats?.pendingReports ?? 0}
+          />
+        )}
         <section className="grid gap-4 rounded-xl border border-border bg-card p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
           <div className="space-y-2">
               <h1 className="font-headline-sm text-xl sm:text-2xl text-on-surface font-bold tracking-tight">
@@ -748,6 +765,15 @@ export default function BerandaPage() {
   return (
     <div className="flex flex-col w-full pb-8 space-y-4 max-w-4xl mx-auto">
       {loadError && <div className="rounded-xl border border-error/30 bg-error-container/30 p-3 text-sm text-error" role="alert">{loadError}. Muat ulang halaman untuk mencoba lagi.</div>}
+      {prayerSchedule && <SolarArcWidget schedule={prayerSchedule} compact />}
+      {prayerSchedule && (
+        <MorningBriefModal
+          userId={currentUser.id}
+          userName={currentUser.full_name}
+          prayerSchedule={prayerSchedule}
+          checkedIn={isCheckedInToday}
+        />
+      )}
       {/* Return to Admin Mode Banner if in preview mode */}
       {isAdminOrPengurus && previewAsMember && (
         <div className="bg-surface-container-high p-3 rounded-xl flex items-center justify-between gap-3 text-xs border border-primary/30">
@@ -847,104 +873,15 @@ export default function BerandaPage() {
         </section>
       ) : null}
 
-      {/* Card Presensi Hari Ini (Priority 1) */}
-      <section className="bg-card rounded-xl p-4 flex flex-col space-y-3.5 relative overflow-hidden border border-border">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-2">
-            <div className="w-10 h-10 rounded-xl bg-accent flex items-center justify-center text-primary flex-shrink-0">
-              <span className="material-symbols-outlined text-[24px]">fingerprint</span>
-            </div>
-            <div>
-              <span className="font-label-sm text-label-sm text-muted-foreground uppercase tracking-wider">
-                Presensi Harian
-              </span>
-              <h3 className="font-headline-sm text-headline-sm text-on-surface leading-tight">
-                Kehadiran Operasional
-              </h3>
-            </div>
-          </div>
-          {isCheckedInToday ? (
-            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap px-2 py-1 rounded-full bg-surface-container-low text-success font-label-sm text-label-sm border border-success/30">
-              <span className="material-symbols-outlined text-[14px]">check_circle</span>
-              Tercatat{checkedInTimeLabel ? ` (${checkedInTimeLabel})` : ""}
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-tertiary font-label-sm text-label-sm">
-              <span className="material-symbols-outlined text-[14px]">alarm</span>
-              Belum Check-in
-            </span>
-          )}
-        </div>
-
-        {/* Countdown & Rules Callout */}
-        <div className="bg-surface-container rounded-lg p-3 flex flex-col gap-1.5">
-          <div className="flex items-center justify-between">
-            <span className="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
-              <span className="material-symbols-outlined text-[15px] text-tertiary">timer</span>
-              Batas Tepat Waktu
-            </span>
-            <span className="font-label-md text-label-md text-tertiary" id="countdown-badge">
-              {policy ? `${policy.attendanceCutoffTime} WIB` : "Belum Diatur Admin"}
-            </span>
-          </div>
-          <p className="font-body-sm text-[12px] text-muted-foreground flex items-center gap-1">
-            <span className="material-symbols-outlined text-[14px] text-muted-foreground">info</span>
-            {policy
-              ? `Toleransi keterlambatan sistem s.d. ${policy.attendanceGraceCutoffTime} WIB`
-              : "Jam operasional presensi belum diatur oleh Admin"}
-          </p>
-        </div>
-
-        {/* Primary Touch CTA Button */}
-        {isCheckedInToday ? (
-          <div className="w-full h-[52px] bg-success text-white font-label-md text-body-md rounded-xl flex items-center justify-center gap-2.5">
-            <span className="material-symbols-outlined text-[24px]">check_circle</span>
-            <span>Berhasil Presensi Hari Ini{checkedInTimeLabel ? ` (${checkedInTimeLabel})` : ""}</span>
-          </div>
-        ) : (
-          <button
-            className={`w-full h-[52px] ${serverLateWindow ? "bg-red-600 hover:bg-red-700" : "bg-primary hover:bg-primary-container"} text-on-primary font-label-md text-body-md rounded-xl flex items-center justify-center gap-2.5 active:scale-[0.98] transition-[color,background-color,transform,opacity] disabled:opacity-90`}
-            id="btn-checkin"
-            type="button"
-            onClick={handleCheckin}
-            disabled={isProcessing}
-          >
-            {isProcessing ? (
-              <>
-                <span className="material-symbols-outlined animate-spin text-[22px]">
-                  progress_activity
-                </span>
-                <span>Mencatat Presensi...</span>
-              </>
-            ) : (
-              <>
-                <span className="material-symbols-outlined text-[24px]">touch_app</span>
-                <span>{serverLateWindow ? "Presensi Terlambat (> 08:15)" : <>Check-in Sekarang (<LiveClock suffix="WIB" />)</>}</span>
-              </>
-            )}
-          </button>
-        )}
-
-        {checkinError ? (
-          <div
-            role="alert"
-            className="rounded-xl border border-error/30 bg-error-container/30 p-3 text-sm text-error flex items-start gap-2"
-          >
-            <span className="material-symbols-outlined text-[18px] shrink-0">error</span>
-            <span>{checkinError}</span>
-          </div>
-        ) : null}
-
-        <div className="flex items-center justify-center pt-0.5">
-          <Link
-            className="font-label-sm text-label-sm text-muted-foreground hover:text-primary active:scale-95 flex items-center gap-1 py-1 px-2 transition-colors"
-            href="/kehadiran"
-          >
-            <span className="material-symbols-outlined text-[16px]">contact_support</span>
-            <span>Ada kendala? Ajukan Izin / Sakit</span>
-          </Link>
-        </div>
-      </section>
+      <AdaptiveActionCard
+        checkedIn={isCheckedInToday}
+        graceCutoffTime={policy?.attendanceGraceCutoffTime ?? "08:15"}
+        isProcessing={isProcessing}
+        onCheckIn={handleCheckin}
+        onOpenLeave={() => setIsQuickLeaveOpen(true)}
+      />
+      {checkinError && <div role="alert" className="rounded-lg border border-error/30 bg-error-container/30 p-3 text-sm text-error">{checkinError}</div>}
+      <QuickLeaveModal isOpen={isQuickLeaveOpen} onClose={() => setIsQuickLeaveOpen(false)} />
 
       {/* Card Laporan Aktivitas Harian (PRD-04) */}
       <section className="bg-card rounded-xl p-4 flex flex-col space-y-3.5 relative overflow-hidden border border-border">
