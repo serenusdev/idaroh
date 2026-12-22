@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { PwaRegister } from "@/components/pwa-register";
-import { Toaster } from "sonner";
+import { ThemeToaster } from "@/components/theme-toaster";
 import NextTopLoader from "nextjs-toploader";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 
@@ -37,14 +37,13 @@ export default function RootLayout({
             __html: `(function(){try{if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.add('dark')}}catch(e){}})()`,
           }}
         />
-        <link rel="preload" href="/fonts/hanken-grotesk-latin-variable.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/ibm-plex-mono-latin-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <link rel="preload" href="/fonts/material-symbols-outlined-subset.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
       </head>
       <body className="bg-background font-body-md text-on-surface antialiased min-h-screen flex flex-col">
         <PwaRegister />
         <NextTopLoader color="#059669" height={2} showSpinner={false} shadow={false} />
-        <Toaster position="bottom-right" richColors closeButton theme="light" />
+        <ThemeToaster />
         <NuqsAdapter>{children}</NuqsAdapter>
       </body>
     </html>
