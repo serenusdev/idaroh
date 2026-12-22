@@ -4,11 +4,16 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { requireAuthUser, getJakartaTime } from "@/lib/auth/guards";
-import { parseEventRef } from "@/lib/event-occurrence";
 import { ATTENDANCE_HISTORY } from "./data";
+import { assertEventNotCancelled } from "./internal";
 import { AttendanceClassification, AttendanceRecordItem, CorrectionRequestPayload } from "./types";
 import { resolveCorrectionClassification } from "./classification";
-import { CORRECTABLE_STATUSES, EFFECTIVE_STATUS_LABELS } from "./labels";
+import {
+  CORRECTABLE_STATUSES,
+  EFFECTIVE_STATUS_LABELS,
+  getAttendanceStatusPresentation,
+  normalizeAttendanceClassification,
+} from "./labels";
 import { throwQueryError } from "@/lib/query-error";
 import { friendlyActionError } from "@/lib/action-error";
 import { hasAnyRole } from "@/lib/auth/role-utils";
@@ -18,6 +23,7 @@ export interface CheckinResult {
   message: string;
   classification: AttendanceClassification;
   timeStr: string;
+  checkedInAt?: string;
   alreadyCheckedIn?: boolean;
   lateMinutes?: number;
 }
@@ -37,47 +43,6 @@ export interface TodayAttendanceStatus {
  * Guard: reject attendance creation for a cancelled event (TRC-20).
  * Returns an error result if the event is cancelled; null if it's OK to proceed.
  */
-export async function assertEventNotCancelled(
-  eventId: string
-): Promise<{ success: false; message: string } | null> {
-  if (process.env.VITEST) return null;
-  // The schedule list hands over `<uuid>:<WIB date>` for one day of a recurring agenda, and
-  // Postgres refuses to compare that string with a uuid column (22P02). Splitting it here keeps
-  // the guard honest about the series and about the single day SCH-01 can cancel (SCH-03).
-  const ref = parseEventRef(eventId);
-  if (!ref) return { success: false, message: "ID agenda tidak valid." };
-  const supabase = createAdminClient();
-  const { data: event, error } = await supabase
-    .from("events")
-    .select("id, status")
-    .eq("id", ref.eventId)
-    .maybeSingle();
-  if (error) throw error;
-  if (!event) return null; // No linked event — allow
-  if (event.status === "cancelled") {
-    return {
-      success: false,
-      message: "Agenda ini telah dibatalkan. Pembuatan absensi baru tidak diizinkan.",
-    };
-  }
-  if (ref.occurrenceDate) {
-    const { data: exception, error: exceptionError } = await supabase
-      .from("event_occurrence_exceptions")
-      .select("event_id")
-      .eq("event_id", ref.eventId)
-      .eq("occurrence_date", ref.occurrenceDate)
-      .maybeSingle();
-    if (exceptionError) throw exceptionError;
-    if (exception) {
-      return {
-        success: false,
-        message: "Agenda ini telah dibatalkan pada tanggal tersebut. Pembuatan absensi baru tidak diizinkan.",
-      };
-    }
-  }
-  return null;
-}
-
 /**
  * Server Action: Create event-linked attendance, rejecting cancelled events (TRC-20).
  * Calls assertEventNotCancelled before proceeding to the standard check-in flow.
@@ -168,6 +133,7 @@ export async function checkInAttendanceAction(): Promise<CheckinResult> {
       message: result?.message || "Gagal mencatat presensi.",
       classification,
       timeStr,
+      checkedInAt: result?.checked_in_at,
       alreadyCheckedIn: result?.already_checked_in,
       lateMinutes: result?.late_minutes,
     };
@@ -229,11 +195,10 @@ export async function getAttendanceHistoryAction(targetUserId?: string): Promise
       if (effectiveError) throw effectiveError;
       if (effectiveRows?.length) {
         const rawByDate = new Map((data as any[]).map((row) => [row.attendance_date, row]));
-        return (effectiveRows as any[])
-          .filter((row) => row.status in EFFECTIVE_STATUS_LABELS)
-          .map((row) => {
+        return (effectiveRows as any[]).flatMap((row) => {
+            const classification = normalizeAttendanceClassification(row.status);
+            if (!classification) return [];
             const raw = rawByDate.get(row.attendance_date);
-            const classification = row.status as AttendanceClassification;
             return {
               id: row.source_id || `effective-${row.user_id}-${row.attendance_date}`,
               dateStr: row.attendance_date,
@@ -260,14 +225,7 @@ export async function getAttendanceHistoryAction(targetUserId?: string): Promise
             minute: "2-digit",
             timeZone: "Asia/Jakarta",
           }) + " WIB";
-        const label =
-          r.classification === "on_time"
-            ? "Tepat Waktu"
-            : r.classification === "grace"
-            ? "Masa Toleransi"
-            : r.classification === "late"
-            ? "Terlambat"
-            : "Izin";
+        const label = getAttendanceStatusPresentation(r.classification).label;
 
         return {
           id: r.id,

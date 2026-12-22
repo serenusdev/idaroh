@@ -48,7 +48,7 @@ vi.mock("@/lib/fcm", () => ({
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { assertEventNotCancelled } from "@/modules/attendance/actions";
+import { assertEventNotCancelled } from "@/modules/attendance/internal";
 import { getAnnouncementsAction, getEventsAction, updateEventAction } from "@/modules/schedules/actions";
 
 const SERIES_ID = "11111111-1111-4111-8111-111111111111";
