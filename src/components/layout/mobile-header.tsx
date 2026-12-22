@@ -75,6 +75,7 @@ export function MobileHeader({ user, title }: MobileHeaderProps) {
           <Link href={isGuardian ? "/wali" : "/tim"} className="w-11 h-11 flex items-center justify-center">
             <Avatar
               src={user.avatar_url}
+              cacheKey={user.updated_at}
               alt={user.full_name}
               fallback={user.full_name}
               size="md"

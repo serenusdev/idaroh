@@ -53,6 +53,14 @@ describe("updateSession destination handling", () => {
     expect(response.status).toBe(401);
   });
 
+  it("bypasses the cookie session check for machine-to-machine endpoints", async () => {
+    for (const path of ["/api/inngest", "/api/worker/jobs"]) {
+      const response = await updateSession(request(path));
+      expect(response.status, path).toBe(200);
+    }
+    expect(mocks.getUser).not.toHaveBeenCalled();
+  });
+
   it("sends an authenticated active user from login to the safe next destination", async () => {
     mocks.getUser.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
     const target = new URL(location(await updateSession(request("/login?next=%2Fjadwal%3Fannouncement%3D1")))!);

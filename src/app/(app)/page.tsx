@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { formatOperationalDateTime } from "@/lib/utils";
+import { formatOperationalDateTime, formatTimeWIB } from "@/lib/utils";
 import { checkInAttendanceAction } from "@/modules/attendance/actions";
 import { updatePolicySettingsAction } from "@/modules/analytics/actions";
 import { getHomeBundleAction } from "@/modules/performance/home-action";
@@ -23,6 +23,7 @@ import { AnalyticsChart } from "@/components/ui/analytics-chart";
 export default function BerandaPage() {
   const { user: currentUser } = useIdentity();
   const [checkedIn, setCheckedIn] = React.useState(false);
+  const [checkedInAt, setCheckedInAt] = React.useState<string | null>(null);
   const [isProcessing, setIsProcessing] = React.useState(false);
   const [checkinError, setCheckinError] = React.useState<string | null>(null);
 
@@ -43,6 +44,10 @@ export default function BerandaPage() {
   const queryClient = useQueryClient();
   const homeBundleQuery = useQuery({ queryKey: cacheKeys.homeBundle(currentUser), queryFn: getHomeBundleAction });
   const serverCheckedIn = homeBundleQuery.data?.todayStatus?.checked_in === true;
+  const serverCheckedInAt = homeBundleQuery.data?.todayStatus?.checked_in_at ?? null;
+  const checkedInTimeLabel = (serverCheckedIn ? serverCheckedInAt : checkedInAt)
+    ? formatTimeWIB(new Date((serverCheckedIn ? serverCheckedInAt : checkedInAt)!))
+    : null;
   const serverLateWindow = homeBundleQuery.data?.todayStatus?.late_window === true;
   const isCheckedInToday = checkedIn || serverCheckedIn;
   const policy = homeBundleQuery.data?.policy ?? null;
@@ -98,6 +103,7 @@ export default function BerandaPage() {
         return;
       }
       setCheckedIn(true);
+      setCheckedInAt(res.checkedInAt ?? null);
       void invalidateAttendance(queryClient, currentUser);
       void queryClient.invalidateQueries({ queryKey: cacheKeys.homeBundle(currentUser) });
     },
@@ -858,9 +864,9 @@ export default function BerandaPage() {
             </div>
           </div>
           {isCheckedInToday ? (
-            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-success font-label-sm text-label-sm border border-success/30">
+            <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap px-2 py-1 rounded-full bg-surface-container-low text-success font-label-sm text-label-sm border border-success/30">
               <span className="material-symbols-outlined text-[14px]">check_circle</span>
-              Tercatat (<LiveClock suffix="WIB" />)
+              Tercatat{checkedInTimeLabel ? ` (${checkedInTimeLabel})` : ""}
             </span>
           ) : (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-high text-tertiary font-label-sm text-label-sm">
@@ -893,7 +899,7 @@ export default function BerandaPage() {
         {isCheckedInToday ? (
           <div className="w-full h-[52px] bg-success text-white font-label-md text-body-md rounded-xl flex items-center justify-center gap-2.5">
             <span className="material-symbols-outlined text-[24px]">check_circle</span>
-            <span>Berhasil Presensi Hari Ini (<LiveClock suffix="WIB" />)</span>
+            <span>Berhasil Presensi Hari Ini{checkedInTimeLabel ? ` (${checkedInTimeLabel})` : ""}</span>
           </div>
         ) : (
           <button

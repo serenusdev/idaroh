@@ -133,7 +133,6 @@ describe("self-hosted fonts and zoom", () => {
     const body = layout.slice(layout.indexOf("<body"), layout.indexOf("</body>"));
     const preloads = [...layout.matchAll(/<link rel="preload" href="(\/fonts\/[^"]+)"/g)].map((m) => m[1]);
     expect(preloads).toEqual([
-      "/fonts/hanken-grotesk-latin-variable.woff2",
       "/fonts/ibm-plex-mono-latin-400.woff2",
       "/fonts/material-symbols-outlined-subset.woff2",
     ]);

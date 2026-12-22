@@ -97,6 +97,7 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
           items: [
             ...(canUseStudentWorkflows && ENABLE_TASRIH ? [{ label: "E-Tasrih / Gate Pass", href: "/tasrih", icon: "fact_check" }] : []),
             ...waveModuleNav.filter((item) => ["/sarpras", "/keuangan", "/resources"].includes(item.href)).map(({ label, href, icon }) => ({ label, href, icon })),
+            { label: "Resource Library", href: "/resources", icon: "library_books" },
             ...(canViewOperationalAnalytics ? [{ label: "Analitik Operasional", href: "/admin/analytics", icon: "monitoring" }] : []),
           ],
         },
@@ -175,6 +176,7 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
           <div className="flex items-center gap-2.5 min-w-0">
             <Avatar
               src={user.avatar_url}
+              cacheKey={user.updated_at}
               alt={user.full_name}
               fallback={user.full_name}
               size="md"

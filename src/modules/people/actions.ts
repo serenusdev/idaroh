@@ -8,6 +8,14 @@ import { INITIAL_PEOPLE_PROFILES, INITIAL_TEAMS } from "./data";
 import { PersonProfile, TeamStructureItem } from "./types";
 import { throwQueryError } from "@/lib/query-error";
 import { maskPhoneNumber } from "./masking";
+import { hasAnyRole } from "@/lib/auth/role-utils";
+import {
+  personalBioSchema,
+  peopleReviewerAssignmentSchema,
+  teamCoordinatorSchema,
+  teamMemberSchema,
+  validationErrorMessage,
+} from "@/lib/validations";
 
 /**
  * Server Action: Query all people profiles from Supabase
@@ -221,6 +229,8 @@ export async function setTeamCoordinatorAction(
   // PPL-01: PERMISSIONS.md §3.7 grants yayasan `team.coordinator.set`, so the
   // team commands may not stop at pengurus.
   await requireRole(["super_admin", "yayasan", "pengurus"]);
+  const validation = teamCoordinatorSchema.safeParse({ teamId, userId, userName });
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "Data koordinator tim tidak valid.") };
   if (process.env.VITEST) {
     return {
       success: true,
@@ -256,7 +266,8 @@ export async function addTeamMemberAction(payload: {
   // inside app.team_member_set under the caller's own session, so no
   // service-role client and no hand-written date exist here.
   await requireRole(["super_admin", "yayasan", "pengurus"]);
-  if (!payload.teamId || !payload.userId) return { success: false, message: "Tim dan anggota wajib dipilih." };
+  const validation = teamMemberSchema.safeParse(payload);
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "Data anggota tim tidak valid.") };
   if (payload.teamRole === "coordinator") {
     return setTeamCoordinatorAction(payload.teamId, payload.userId, "Anggota");
   }
@@ -282,7 +293,8 @@ export async function removeTeamMemberAction(teamId: string, userId: string): Pr
   // app.team_member_end closes the membership with a WIB date and audits it in
   // the same transaction; the history row is never deleted.
   await requireRole(["super_admin", "yayasan", "pengurus"]);
-  if (!teamId || !userId) return { success: false, message: "Tim dan anggota wajib dipilih." };
+  const validation = teamMemberSchema.pick({ teamId: true, userId: true }).safeParse({ teamId, userId });
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "Data anggota tim tidak valid.") };
   if (process.env.VITEST) return { success: true, message: "Keanggotaan tim diakhiri secara historis." };
   try {
     const supabase = await createClient();
@@ -303,6 +315,8 @@ export async function assignReviewerAction(payload: { revieweeId: string; review
   // PPL-01: yayasan assigns reviewers too (§3.7). The audit write moved into
   // app.assign_reviewer so the assignment and its ledger row cannot split.
   await requireRole(["super_admin", "yayasan", "pengurus"]);
+  const validation = peopleReviewerAssignmentSchema.safeParse(payload);
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "Data reviewer tidak valid.") };
   if (payload.revieweeId === payload.reviewerId) return { success: false, message: "Anggota tidak dapat menjadi reviewer dirinya sendiri." };
   if (process.env.VITEST) return { success: true, message: "Reviewer utama berhasil ditetapkan." };
   const supabase = await createClient();
@@ -328,15 +342,19 @@ export async function revealContactNumberAction(
 ): Promise<{ success: boolean; phoneNumber?: string; message: string }> {
   let effectiveRole = requesterRole;
   let effectiveUserId = currentUserId;
+  let sessionHasAuthorizedRole = false;
   if (!process.env.VITEST) {
     const sessionUser = await requireAuthUser();
     effectiveRole = sessionUser.role;
     effectiveUserId = sessionUser.id;
+    sessionHasAuthorizedRole = hasAnyRole(sessionUser, ["super_admin", "yayasan", "pengurus"]);
   }
 
   const isOwner = targetUserId === effectiveUserId;
   const isAuthorized =
-    ["super_admin", "yayasan", "pengurus"].includes(effectiveRole) || isOwner;
+    (process.env.VITEST
+      ? ["super_admin", "yayasan", "pengurus"].includes(effectiveRole)
+      : sessionHasAuthorizedRole) || isOwner;
 
   if (process.env.VITEST) {
     const targetPerson = INITIAL_PEOPLE_PROFILES.find((p) => p.id === targetUserId);
@@ -405,9 +423,8 @@ export async function updatePersonalBioAction(
   bio: string
 ): Promise<{ success: boolean; message: string }> {
   const caller = await requireAuthUser();
-  if (typeof userId !== "string" || userId.length === 0 || userId.length > 100) {
-    return { success: false, message: "ID pengguna tidak valid." };
-  }
+  const validation = personalBioSchema.safeParse({ userId, bio });
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "Data bio tidak valid.") };
   if (caller.id !== userId) {
     throw new Error("FORBIDDEN: Anda hanya dapat memperbarui bio akun Anda sendiri.");
   }

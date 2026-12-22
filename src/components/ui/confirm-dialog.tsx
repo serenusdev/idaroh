@@ -28,6 +28,8 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   const dialogRef = React.useRef<HTMLDivElement>(null);
   const confirmBtnRef = React.useRef<HTMLButtonElement>(null);
+  const onCloseRef = React.useRef(onClose);
+  onCloseRef.current = onClose;
 
   // Focus trap + initial focus
   React.useEffect(() => {
@@ -37,7 +39,7 @@ export function ConfirmDialog({
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        onClose();
+        onCloseRef.current();
         return;
       }
       if (e.key !== "Tab") return;
@@ -58,7 +60,7 @@ export function ConfirmDialog({
       document.removeEventListener("keydown", handleKeyDown);
       previous?.focus();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

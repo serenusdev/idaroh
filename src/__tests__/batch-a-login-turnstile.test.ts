@@ -13,9 +13,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // ---------------------------------------------------------------------------
 // Mock rate-limit and enforceRateLimit so the route never hits real storage
 // ---------------------------------------------------------------------------
-vi.mock("@/lib/rate-limit", () => ({
-  enforceRateLimit: vi.fn(async () => true),
-}));
+const rateLimitMock = vi.hoisted(() => vi.fn(async () => true));
+vi.mock("@/lib/rate-limit", () => ({ enforceRateLimit: rateLimitMock }));
 
 // ---------------------------------------------------------------------------
 // Mock @supabase/ssr so signInWithPassword can be controlled per test
@@ -62,6 +61,8 @@ beforeEach(() => {
   vi.unstubAllEnvs();
   // Restore fetch to avoid cross-test pollution
   vi.restoreAllMocks();
+  rateLimitMock.mockReset();
+  rateLimitMock.mockResolvedValue(true);
   supabaseMocks.signInWithPasswordResult = {
     data: { user: { id: "user-1" }, session: {} },
     error: null,
@@ -158,5 +159,28 @@ describe("SEC-11 + TRC-01 — POST /api/auth/login Turnstile fail-closed", () =>
 
     const body = await response.json();
     expect(body.success).toBe(true);
+  });
+
+  it("logs a warning when the login rate-limit check is unavailable", async () => {
+    vi.stubEnv("VITEST", "");
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "real-secret-key");
+    rateLimitMock.mockRejectedValueOnce(new Error("redis unavailable"));
+    global.fetch = vi.fn().mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ success: true }),
+    } as Response);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const response = await POST(makeRequest({
+      email: "user@test.com",
+      password: "StrongPass123",
+      turnstileToken: "valid-token",
+    }));
+
+    expect(response.status).toBe(200);
+    expect(warn).toHaveBeenCalledWith(
+      "[auth-login] rate-limit check unavailable; continuing without rate-limit decision",
+      expect.any(Error),
+    );
   });
 });

@@ -171,8 +171,8 @@ export const INITIAL_TASKS: TaskItem[] = [
     projectId: "proj-database",
     projectName: "Fondasi Database & Arsitektur",
     projectTeam: "Sentra Digital",
-    title: "Setup AppShell dan Token Warna Clinic Pearl",
-    description: "Menerapkan warna Clinic Pearl & Teal (#005451, #f2fbff) dan Hanken Grotesk font.",
+    title: "Setup AppShell dan Token Warna Archivo Emerald",
+    description: "Menerapkan latar #FFFDFA, teks #171417, palet emerald, dan font Archivo.",
     priority: "normal",
     status: "done",
     requiresReview: false,
@@ -180,7 +180,7 @@ export const INITIAL_TASKS: TaskItem[] = [
     dueDateIso: "2026-11-15",
     checklist: [
       { id: "c5-1", text: "Konfigurasi tailwind.config.ts", done: true },
-      { id: "c5-2", text: "Integrasi font Hanken Grotesk & IBM Plex Mono", done: true },
+      { id: "c5-2", text: "Integrasi font Archivo & IBM Plex Mono", done: true },
     ],
     assignees: [
       {

@@ -8,13 +8,19 @@ import { createClient } from "@/lib/supabase/server";
 import { requireAuthUser, requireRole } from "@/lib/auth/guards";
 import { hasAnyRole } from "@/lib/auth/role-utils";
 import { sendPushToUsers } from "@/lib/fcm";
-import { isNonEmptyString } from "@/lib/input-validation";
 import { parseMentionUsernames } from "./mentions";
 import { storageAdapter } from "@/lib/storage/gdrive";
 import { BACKUP_TABLES, buildBackupFiles, verifyBackupArtifactStructure } from "@/lib/backup-artifact";
 import { getReadOnlyDb } from "@/lib/db/reader";
 import { fetchAnalyticsDrilldown, type DrilldownMetric } from "@/lib/db/analytics-drilldown-queries";
 import { wibDateString } from "@/lib/time/wib";
+import {
+  backupRunTypeSchema,
+  memberImportSchema,
+  taskAttachmentIdSchema,
+  taskCommentSchema,
+  validationErrorMessage,
+} from "@/lib/validations";
 
 async function canAccessTask(
   supabase: ReturnType<typeof createAdminClient>,
@@ -246,9 +252,8 @@ export async function importMembersCsvAction(
   csv: string
 ): Promise<MemberImportResult> {
   const adminUser = await requireRole(["super_admin"]);
-  if (!isNonEmptyString(fileName, 255) || typeof csv !== "string" || csv.length > 5_000_000) {
-    return { success: false, message: "Nama file atau isi CSV tidak valid.", totalRows: 0, importedRows: 0, rejectedRows: 0, errors: [] };
-  }
+  const validation = memberImportSchema.safeParse({ fileName, csv });
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "Nama file atau isi CSV tidak valid."), totalRows: 0, importedRows: 0, rejectedRows: 0, errors: [] };
   const rows = parseCsv(csv.replace(/^\uFEFF/, ""));
   if (rows.length < 2) {
     return { success: false, message: "CSV harus memiliki header dan minimal satu baris anggota.", totalRows: 0, importedRows: 0, rejectedRows: 0, errors: [] };
@@ -397,8 +402,9 @@ export async function getTaskDiscussionAction(taskId: string): Promise<{ comment
 
 export async function addTaskCommentAction(taskId: string, body: string, mentionedUserIds: string[] = []): Promise<{ success: boolean; message: string }> {
   const user = await requireAuthUser();
-  const cleanBody = body.trim();
-  if (!cleanBody) return { success: false, message: "Komentar tidak boleh kosong." };
+  const validation = taskCommentSchema.safeParse({ taskId, body, mentionedUserIds });
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "Data komentar tidak valid.") };
+  const cleanBody = validation.data.body;
   if (process.env.VITEST) {
     // In test mode, still return parsed mention count for verification
     const parsedUsernames = parseMentionUsernames(cleanBody);
@@ -438,7 +444,8 @@ export async function uploadTaskAttachmentAction(formData: FormData): Promise<{ 
   const user = await requireAuthUser();
   const taskId = String(formData.get("taskId") || "");
   const file = formData.get("file");
-  if (!taskId || !(file instanceof File)) return { success: false, message: "Tugas dan file wajib dipilih." };
+  const taskValidation = taskAttachmentIdSchema.safeParse(taskId);
+  if (!taskValidation.success || !(file instanceof File)) return { success: false, message: taskValidation.success ? "Tugas dan file wajib dipilih." : validationErrorMessage(taskValidation.error, "ID tugas tidak valid.") };
   if (file.size < 1 || file.size > 10 * 1024 * 1024) return { success: false, message: "Ukuran lampiran maksimal 10 MB." };
   // SEC-04: MIME type allowlist — only safe, expected document/image/video formats
   const ALLOWED_MIME_TYPES = [
@@ -492,7 +499,8 @@ export async function uploadTaskAttachmentAction(formData: FormData): Promise<{ 
 
 export async function deleteTaskAttachmentAction(attachmentId: string): Promise<{ success: boolean; message: string }> {
   const user = await requireAuthUser();
-  if (!attachmentId) return { success: false, message: "ID lampiran tidak valid." };
+  const validation = taskAttachmentIdSchema.safeParse(attachmentId);
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "ID lampiran tidak valid.") };
   if (process.env.VITEST) return { success: true, message: "Lampiran berhasil dihapus." };
   try {
     const supabase = createAdminClient();
@@ -549,6 +557,8 @@ export async function sendTestPushAction(): Promise<{ success: boolean; message:
 
 export async function createBackupManifestAction(runType: "database" | "storage" | "restore_test" = "database"): Promise<{ success: boolean; message: string; runId?: string }> {
   const user = await requireRole(["super_admin"]);
+  const validation = backupRunTypeSchema.safeParse(runType);
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "Jenis backup tidak valid.") };
   if (runType !== "database") {
     return { success: false, message: "Backup storage dan uji restore belum didukung. Tidak ada backup atau pemulihan yang dijalankan; hanya manifest database yang dapat dicatat." };
   }

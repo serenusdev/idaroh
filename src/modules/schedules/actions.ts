@@ -9,8 +9,21 @@ import { throwQueryError } from "@/lib/query-error";
 import { drainNotificationOutbox, hashCalendarToken, sendPushToUsers } from "@/lib/fcm";
 import { INLINE_DISPATCH_BUDGET_MS } from "@/lib/background-jobs";
 import { INITIAL_ANNOUNCEMENTS, INITIAL_EVENTS } from "./data";
+import { getAudienceUserIds } from "./audience";
 import { AnnouncementItem, AudienceConfig, ScheduleEventItem } from "./types";
 import { randomBytes } from "node:crypto";
+import {
+  announcementDeleteSchema,
+  announcementIdSchema,
+  announcementInputSchema,
+  announcementUpdateSchema,
+  eventCancelSchema,
+  eventIdSchema,
+  eventInputSchema,
+  eventOccurrenceSchema,
+  eventUpdateSchema,
+  validationErrorMessage,
+} from "@/lib/validations";
 
 async function filterByAudience(supabase: ReturnType<typeof createAdminClient>, rows: any[], user: any): Promise<any[]> {
   const { data: memberships, error } = await supabase
@@ -32,20 +45,6 @@ async function filterByAudience(supabase: ReturnType<typeof createAdminClient>, 
     if (config.scope === "member_type") return (config.memberTypes || []).includes(user.member_type || "santri");
     return (config.teamIds || []).some((teamId) => userTeams.has(teamId));
   });
-}
-
-export async function getAudienceUserIds(supabase: ReturnType<typeof createAdminClient>, config?: AudienceConfig): Promise<string[]> {
-  if (!config || config.scope === "all") {
-    const { data } = await supabase.from("profiles").select("id").eq("status", "active");
-    return (data || []).map((row: any) => row.id);
-  }
-  if (config.scope === "users") return config.userIds || [];
-  if (config.scope === "member_type") {
-    const { data } = await supabase.from("profiles").select("id").eq("status", "active").in("member_type", config.memberTypes || []);
-    return (data || []).map((row: any) => row.id);
-  }
-  const { data } = await supabase.from("team_members").select("user_id").is("valid_to", null).in("team_id", config.teamIds || []);
-  return Array.from(new Set((data || []).map((row: any) => row.user_id)));
 }
 
 // Listing the audience is a delivery read, not an authorization decision: the profiles an
@@ -285,6 +284,8 @@ export async function markAnnouncementReadAction(
   announcementId: string
 ): Promise<{ success: boolean; message: string }> {
   const user = await requireAuthUser();
+  const validation = announcementIdSchema.safeParse(announcementId);
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "ID pengumuman tidak valid.") };
   if (process.env.VITEST) {
     return { success: true, message: `Pengumuman ${announcementId} ditandai sudah dibaca.` };
   }
@@ -388,6 +389,11 @@ export async function publishAnnouncementAction(payload: {
   // koordinator the same row grants at scope team. Which announcement and which audience a caller
   // may write is decided by app.announcement_upsert(), not by this list.
   await requireRole(["super_admin", "yayasan", "pengurus", "koordinator"]);
+  const validation = announcementInputSchema.safeParse(payload);
+  if (!validation.success) {
+    return { success: false, message: validationErrorMessage(validation.error, "Data pengumuman tidak valid.") };
+  }
+
   if (!payload.title.trim()) {
     return {
       success: false,
@@ -491,7 +497,10 @@ export async function deleteAnnouncementAction(
   reason?: string
 ): Promise<{ success: boolean; message: string }> {
   await requireRole(["super_admin", "yayasan", "pengurus", "koordinator"]);
-  if (!announcementId) return { success: false, message: "Gagal menghapus pengumuman." };
+  const validation = announcementDeleteSchema.safeParse({ announcementId, reason });
+  if (!validation.success) {
+    return { success: false, message: validationErrorMessage(validation.error, "Data penghapusan pengumuman tidak valid.") };
+  }
   try {
     // The update used to filter on id alone with the service-role key, so any caller could
     // archive a pondok-wide notice or another team's one, and its audit row carried no actor_id.
@@ -668,6 +677,10 @@ export async function updateEventAction(
   // same row grants with scope own. Which agenda and which audience a caller may write is
   // decided by app.event_upsert(), not by this list.
   await requireRole(["super_admin", "yayasan", "pengurus", "koordinator"]);
+  const validation = eventUpdateSchema.safeParse({ eventId, payload });
+  if (!validation.success) {
+    return { success: false, message: validationErrorMessage(validation.error, "Data perubahan agenda tidak valid.") };
+  }
   if (!eventId || !payload.title.trim() || !payload.startsAt || !payload.endsAt) {
     return { success: false, message: "ID, judul, dan waktu agenda wajib diisi." };
   }
@@ -729,6 +742,10 @@ export async function createEventAction(
   payload: CreateEventPayload
 ): Promise<{ success: boolean; message: string; eventId?: string }> {
   await requireRole(["super_admin", "yayasan", "pengurus", "koordinator"]);
+  const validation = eventInputSchema.safeParse(payload);
+  if (!validation.success) {
+    return { success: false, message: validationErrorMessage(validation.error, "Data agenda tidak valid.") };
+  }
 
   if (!payload.title.trim()) {
     return { success: false, message: "Judul agenda wajib diisi." };
@@ -770,6 +787,8 @@ export async function deleteEventAction(
   eventId: string
 ): Promise<{ success: boolean; message: string }> {
   await requireRole(["super_admin", "yayasan", "pengurus", "koordinator"]);
+  const validation = eventIdSchema.safeParse(eventId);
+  if (!validation.success) return { success: false, message: "ID agenda tidak valid." };
   const ref = parseEventRef(eventId);
   if (!ref) return { success: false, message: "ID agenda tidak valid." };
   const seriesId = ref.eventId;
@@ -826,6 +845,10 @@ export async function updateAnnouncementAction(
   }
 ): Promise<{ success: boolean; message: string; announcementId?: string }> {
   await requireRole(["super_admin", "yayasan", "pengurus", "koordinator"]);
+  const validation = announcementUpdateSchema.safeParse({ announcementId, payload });
+  if (!validation.success) {
+    return { success: false, message: validationErrorMessage(validation.error, "Data perubahan pengumuman tidak valid.") };
+  }
   if (!announcementId || !payload.title.trim() || !payload.bodyMarkdown.trim()) {
     return { success: false, message: "ID, judul, dan isi pengumuman wajib diisi." };
   }
@@ -892,7 +915,13 @@ export async function cancelEventAction(
   reason?: string
 ): Promise<{ success: boolean; message: string }> {
   await requireRole(["super_admin", "yayasan", "pengurus", "koordinator"]);
-  if (!eventId) return { success: false, message: "ID agenda tidak valid." };
+  const validation = eventCancelSchema.safeParse({ eventId, reason });
+  if (!validation.success) {
+    const message = validation.error.issues[0]?.path[0] === "eventId"
+      ? "ID agenda tidak valid."
+      : validationErrorMessage(validation.error, "Data pembatalan agenda tidak valid.");
+    return { success: false, message };
+  }
 
   if (process.env.VITEST) {
     return { success: true, message: "Agenda berhasil dibatalkan." };
@@ -957,15 +986,14 @@ export async function setEventOccurrenceCancelledAction(
   reason?: string
 ): Promise<{ success: boolean; message: string }> {
   await requireRole(["super_admin", "yayasan", "pengurus"]);
+  const validation = eventOccurrenceSchema.safeParse({ eventRef, cancelled, reason });
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "Data agenda berulang tidak valid.") };
 
   const ref = parseEventRef(eventRef);
   if (!ref || !ref.occurrenceDate) {
     return { success: false, message: "Referensi agenda berulang tidak valid." };
   }
   const trimmedReason = (reason || "").trim();
-  if (trimmedReason.length > 300) {
-    return { success: false, message: "Alasan maksimal 300 karakter." };
-  }
   if (process.env.VITEST) {
     return { success: true, message: cancelled ? "Occurrence agenda dibatalkan." : "Occurrence agenda dipulihkan." };
   }

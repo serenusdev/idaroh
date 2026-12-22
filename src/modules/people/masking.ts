@@ -2,7 +2,7 @@
  * Masks a phone number by hiding middle digits, handling +62, dashes, spaces,
  * and short numbers robustly (SEC-03).
  * Examples: "081234567890" → "0812-••••-7890"
- *           "+6281234567890" → "+628••••••7890"
+ *           "+6281234567890" → "+6281-•••••-7890"
  *           "0812-3456-7890" → "0812-••••-7890"
  * Falls back to full masking if the number is too short to identify safely.
  *

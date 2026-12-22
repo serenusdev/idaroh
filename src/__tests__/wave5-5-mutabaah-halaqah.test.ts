@@ -20,6 +20,8 @@ describe("Wave 5.5 dual-track mutabaah and halaqah", () => {
     expect(actions).toContain('supabase.rpc("save_halaqah_log"');
     expect(actions).not.toContain("recorded_by:");
     expect(actions).not.toContain("ustadz_id:");
+    expect(actions).not.toContain("export async function todayWibDate");
+    expect(read("src/app/(app)/mutabaah/page.tsx")).toContain('import { wibDateString } from "@/lib/time/wib"');
   });
 
   it("keeps the halaqah summary available to future consumers", () => {

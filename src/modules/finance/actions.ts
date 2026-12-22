@@ -11,17 +11,18 @@ import { cleanupPrivateEvidence, uploadPrivateEvidence } from "@/lib/storage/pri
 import { storageAdapter } from "@/lib/storage/gdrive";
 import { createClient } from "@/lib/supabase/server";
 import type { FinanceResult } from "./queries";
+import {
+  pocketTransactionInputSchema,
+  tuitionDecisionInputSchema,
+  tuitionPaymentInputSchema,
+  validationErrorMessage,
+} from "@/lib/validations";
 
 type PocketTransaction = "deposit" | "withdrawal" | "adjustment";
 type TuitionDecision = "verified" | "rejected";
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function failure(error: unknown, code = "FINANCE_FAILED"): FinanceResult<never> {
   return { ok: false, code, message: errorToMessage(error) };
-}
-
-function validAmount(amount: number): boolean {
-  return Number.isFinite(amount) && amount > 0 && Math.round(amount * 100) === amount * 100;
 }
 
 async function createReceiptFile(input: {
@@ -87,8 +88,9 @@ export async function recordPocketTransactionAction(input: {
   try {
     const actor = await requireRole(["pengurus"]);
     actorId = actor.id;
-    if (!UUID.test(input.studentId) || !["deposit", "withdrawal", "adjustment"].includes(input.txType) || !validAmount(input.amount) || input.note.trim().length > 500) {
-      return { ok: false, code: "INVALID_INPUT", message: "Data mutasi uang saku tidak valid." };
+    const validation = pocketTransactionInputSchema.safeParse(input);
+    if (!validation.success) {
+      return { ok: false, code: "INVALID_INPUT", message: validationErrorMessage(validation.error, "Data mutasi uang saku tidak valid.") };
     }
     if (input.proof) evidence = await uploadPrivateEvidence({ file: input.proof, category: "finance", ownerProfileId: actor.id, studentId: input.studentId });
     const { data, error } = await (await createClient()).rpc("record_pocket_transaction", {
@@ -120,8 +122,9 @@ export async function submitTuitionPaymentAction(input: {
   try {
     const actor = await requireRole(["pengurus"]);
     actorId = actor.id;
-    if (!UUID.test(input.studentId) || !/^\d{4}-(0[1-9]|1[0-2])$/.test(input.billingMonth) || !validAmount(input.amount)) {
-      return { ok: false, code: "INVALID_INPUT", message: "Santri, bulan tagihan, atau jumlah pembayaran tidak valid." };
+    const validation = tuitionPaymentInputSchema.safeParse(input);
+    if (!validation.success) {
+      return { ok: false, code: "INVALID_INPUT", message: validationErrorMessage(validation.error, "Data pembayaran syahriyah tidak valid.") };
     }
     if (input.proof) evidence = await uploadPrivateEvidence({ file: input.proof, category: "finance", ownerProfileId: actor.id, studentId: input.studentId });
     const { data, error } = await (await createClient()).rpc("submit_tuition_payment", {
@@ -151,8 +154,13 @@ export async function verifyTuitionPaymentAction(input: {
   try {
     const actor = await requireRole(["pengurus"]);
     actorId = actor.id;
-    if (!UUID.test(input.paymentId) || !["verified", "rejected"].includes(input.decision)) return { ok: false, code: "INVALID_INPUT", message: "Pembayaran atau keputusan tidak valid." };
-    if (input.decision === "rejected" && (input.rejectionReason?.trim().length ?? 0) < 3) return { ok: false, code: "REASON_REQUIRED", message: "Alasan penolakan minimal 3 karakter." };
+    const validation = tuitionDecisionInputSchema.safeParse(input);
+    if (!validation.success) {
+      if (input?.decision === "rejected" && validation.error.issues.some((issue) => issue.path[0] === "rejectionReason")) {
+        return { ok: false, code: "REASON_REQUIRED", message: "Alasan penolakan minimal 3 karakter." };
+      }
+      return { ok: false, code: "INVALID_INPUT", message: validationErrorMessage(validation.error, "Data verifikasi pembayaran tidak valid.") };
+    }
     const supabase = await createClient();
     const { data: payment, error: paymentError } = await supabase.from("tuition_payments")
       .select("id,student_id,billing_month,amount,status,students(full_name,nis)").eq("id", input.paymentId).maybeSingle();

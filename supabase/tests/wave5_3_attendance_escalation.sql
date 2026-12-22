@@ -1,5 +1,5 @@
 BEGIN;
-SELECT plan(15);
+SELECT plan(17);
 
 SELECT has_column('public','attendance_records','status','attendance status exists');
 SELECT has_column('public','attendance_records','late_minutes','late minutes exists');
@@ -18,12 +18,12 @@ SELECT ok(EXISTS (
 SELECT has_function('public','check_in_attendance', ARRAY['jsonb'],'new check-in RPC exists');
 SELECT has_function('public','attendance_today_status', ARRAY[]::text[],'server status RPC exists');
 SELECT has_function('app','wave5_3_classify_time', ARRAY['time'],'deterministic WIB classifier exists');
-SELECT is((app.wave5_3_classify_time(TIME '08:14:59')->>'status'), 'present', '08:14:59 is present');
-SELECT is((app.wave5_3_classify_time(TIME '08:14:59')->>'late_minutes'), '0', '08:14:59 has zero late minutes');
-SELECT is((app.wave5_3_classify_time(TIME '08:15:00')->>'status'), 'present', '08:15:00 is still present');
-SELECT is((app.wave5_3_classify_time(TIME '08:15:00')->>'late_minutes'), '0', '08:15:00 has zero late minutes');
-SELECT is((app.wave5_3_classify_time(TIME '08:15:01')->>'status'), 'late', '08:15:01 is late');
-SELECT is((app.wave5_3_classify_time(TIME '08:15:01')->>'late_minutes'), '1', '08:15:01 counts one late minute');
+SELECT is((app.wave5_3_classify_time(TIME '08:00:00')->>'classification'), 'on_time', 'cutoff is on_time');
+SELECT is((app.wave5_3_classify_time(TIME '08:00:00')->>'status'), 'present', 'cutoff is present');
+SELECT is((app.wave5_3_classify_time(TIME '08:05:00')->>'classification'), 'grace', 'between cutoff and grace is grace');
+SELECT is((app.wave5_3_classify_time(TIME '08:05:00')->>'status'), 'present', 'grace remains present');
+SELECT is((app.wave5_3_classify_time(TIME '08:16:00')->>'classification'), 'late', 'after grace is late');
+SELECT is((app.wave5_3_classify_time(TIME '08:16:00')->>'status'), 'late', 'late tier has late status');
 SELECT ok(NOT has_table_privilege('anon','public.notification_dispatches','SELECT'), 'anon cannot read dispatch ledger');
 SELECT ok(has_table_privilege('authenticated','public.notification_dispatches','SELECT'), 'authenticated access remains RLS-gated');
 

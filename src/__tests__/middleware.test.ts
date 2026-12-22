@@ -47,6 +47,13 @@ describe("Middleware Route Protection (F-01, F-02, F-07)", () => {
     expect(isPublicRoute("/api/cron/notifications")).toBe(true);
   });
 
+  it("allows machine-to-machine worker endpoints to reach their secret-guarded handlers", () => {
+    expect(isPublicRoute("/api/inngest")).toBe(true);
+    expect(isPublicRoute("/api/worker/jobs")).toBe(true);
+    expect(isPublicRoute("/api/inngest/")).toBe(true);
+    expect(isPublicRoute("/api/worker/jobs/")).toBe(true);
+  });
+
   it("allows PWA and offline shell without requiring login", () => {
     expect(isPublicRoute("/sw.js")).toBe(true);
     expect(isPublicRoute("/manifest.webmanifest")).toBe(true);

@@ -194,9 +194,9 @@ describe("every effective-attendance status is nameable in the member's own hist
   it("the history action reads the shared label table", () => {
     const actions = read("src/modules/attendance/actions.ts");
     expect(actions).toContain('from "./labels"');
-    expect(actions).toContain("row.status in EFFECTIVE_STATUS_LABELS");
-    expect(actions).toContain("EFFECTIVE_STATUS_LABELS[classification]");
+    expect(actions).toContain("normalizeAttendanceClassification(row.status)");
     expect(actions).toContain("CORRECTABLE_STATUSES.includes(classification)");
+    expect(actions).toContain("getAttendanceStatusPresentation(r.classification).label");
     expect(actions).not.toContain('no_checkin: "Belum Presensi",\n        };');
   });
 });

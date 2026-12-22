@@ -7,6 +7,7 @@ import {
   submitExceptionAction,
 } from "@/modules/attendance/actions";
 import { AttendanceRecordItem } from "@/modules/attendance/types";
+import { getAttendanceStatusPresentation } from "@/modules/attendance/labels";
 import { getAttendanceBundleAction } from "@/modules/performance/attendance-action";
 import { useIdentity } from "@/components/auth/identity-context";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -25,7 +26,7 @@ export default function KehadiranPage() {
   const [checkedIn, setCheckedIn] = React.useState(false);
   const [isProcessing, setIsProcessing] = React.useState(false);
   const [checkedInTime, setCheckedInTime] = React.useState("");
-  const [checkedInStatus, setCheckedInStatus] = React.useState("Tepat Waktu");
+  const [checkedInClassification, setCheckedInClassification] = React.useState<string | null>(null);
   const [checkinError, setCheckinError] = React.useState<string | null>(null);
 
   // CACHE-01 Batch 2: both reads are Server Actions behind a session-scoped key, so another
@@ -33,13 +34,25 @@ export default function KehadiranPage() {
   const queryClient = useQueryClient();
   const attendanceBundleQuery = useQuery({ queryKey: cacheKeys.attendanceBundle(user), queryFn: getAttendanceBundleAction });
   const serverCheckedIn = attendanceBundleQuery.data?.todayStatus?.checked_in === true;
+  const serverCheckinAt = attendanceBundleQuery.data?.todayStatus?.checked_in_at;
+  const serverClassification = attendanceBundleQuery.data?.todayStatus?.classification;
   const serverLateWindow = attendanceBundleQuery.data?.todayStatus?.late_window === true;
   const isCheckedInToday = checkedIn || serverCheckedIn;
+  const checkedInStatus = serverCheckedIn ? serverClassification : checkedInClassification;
+  const checkedInStatusPresentation = getAttendanceStatusPresentation(checkedInStatus || "unknown");
+  const displayCheckedInTime = serverCheckedIn && serverCheckinAt
+    ? `${new Intl.DateTimeFormat("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit",
+        timeZone: "Asia/Jakarta",
+        hourCycle: "h23",
+      }).format(new Date(serverCheckinAt))} WIB`
+    : checkedInTime;
   const historyItems = React.useMemo<AttendanceRecordItem[]>(() => attendanceBundleQuery.data?.history ?? [], [attendanceBundleQuery.data?.history]);
   const policy = attendanceBundleQuery.data?.policy ?? null;
   const loadError = attendanceBundleQuery.error?.message || null;
   // Filter/sort state for attendance history (UX-08)
-  const [attFilter, setAttFilter] = React.useState<"all" | "on_time" | "grace" | "late" | "excused">("all");
+  const [attFilter, setAttFilter] = React.useState<"all" | "on_time" | "grace" | "late" | "no_checkin" | "excused">("all");
   const [attSort, setAttSort] = React.useState<"desc" | "asc">("desc");
   // Pagination
   const [attPage, setAttPage] = React.useState(1);
@@ -48,7 +61,9 @@ export default function KehadiranPage() {
   const filteredHistory = React.useMemo(() => {
     const items = attFilter === "all"
       ? historyItems
-      : historyItems.filter((i) => i.classification === attFilter);
+      : historyItems.filter((i) => attFilter === "excused"
+        ? ["excused", "approved_leave", "sick"].includes(i.classification)
+        : i.classification === attFilter);
     const sorted = attSort === "asc" ? [...items].reverse() : items;
     return sorted;
   }, [historyItems, attFilter, attSort]);
@@ -58,7 +73,11 @@ export default function KehadiranPage() {
   const attendanceColumns: ColumnDef<AttendanceRecordItem>[] = [
     { accessorKey: "dateFormatted", header: "Tanggal" },
     { accessorKey: "timeStr", header: "Waktu" },
-    { accessorKey: "classification", header: "Klasifikasi" },
+    {
+      accessorKey: "classification",
+      header: "Klasifikasi",
+      cell: ({ row }) => getAttendanceStatusPresentation(row.original.classification).label,
+    },
     { accessorKey: "sessionTitle", header: "Agenda", cell: ({ row }) => row.original.sessionTitle || "—" },
   ];
 
@@ -115,13 +134,7 @@ export default function KehadiranPage() {
       toast.success("Presensi berhasil dicatat.");
       setCheckedIn(true);
       setCheckedInTime(res.timeStr);
-      setCheckedInStatus(
-        res.classification === "on_time"
-          ? "Tepat Waktu"
-          : res.classification === "grace"
-          ? "Masa Toleransi"
-          : "Terlambat"
-      );
+      setCheckedInClassification(res.classification);
       void invalidateAttendance(queryClient, user);
     },
     onError: () => setCheckinError("Terjadi kesalahan saat mencatat presensi. Silakan coba lagi."),
@@ -340,7 +353,7 @@ export default function KehadiranPage() {
                       Sudah Presensi Hari Ini — Reset 00:00
                     </p>
                     <p className="font-body-sm text-[12px] sm:text-[13px] text-muted-foreground mt-0.5">
-                      {checkedInTime} • Status: <span className="font-semibold text-success">{checkedInStatus}</span> (Tervalidasi Server)
+                      {displayCheckedInTime} • Status: <span className={`font-semibold ${checkedInStatusPresentation.iconClass}`}>{checkedInStatusPresentation.label}</span> (Tervalidasi Server)
                     </p>
                   </div>
                 </div>
@@ -420,11 +433,11 @@ export default function KehadiranPage() {
                 </div>
               </div>
               {historyItems[0] && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
-                  <span className="material-symbols-outlined text-[14px] text-success">
-                    check_circle
+                <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-label-sm text-label-sm font-semibold ${getAttendanceStatusPresentation(historyItems[0].classification).badgeClass}`}>
+                  <span className={`material-symbols-outlined text-[14px] ${getAttendanceStatusPresentation(historyItems[0].classification).iconClass}`}>
+                    {getAttendanceStatusPresentation(historyItems[0].classification).icon}
                   </span>
-                  {historyItems[0].label}
+                  {getAttendanceStatusPresentation(historyItems[0].classification).label}
                 </span>
               )}
             </div>
@@ -481,7 +494,7 @@ export default function KehadiranPage() {
             <p className="text-[11px] text-muted-foreground pt-1">
               Dihitung dari 30 record presensi terakhir, bukan bulan kalender berjalan.
             </p>
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
               <div className="rounded-[14px] bg-surface-container-low p-3 flex flex-col items-center text-center border border-border/30">
                 <span className="material-symbols-outlined text-success text-[20px] mb-1">
                   check_circle
@@ -491,6 +504,17 @@ export default function KehadiranPage() {
                 </span>
                 <span className="font-label-sm text-[11px] text-muted-foreground mt-0.5">
                   Tepat Waktu
+                </span>
+              </div>
+              <div className="rounded-[14px] bg-surface-container-low p-3 flex flex-col items-center text-center border border-border/30">
+                <span className="material-symbols-outlined text-error text-[20px] mb-1">
+                  warning
+                </span>
+                <span className="font-headline-sm text-headline-sm font-bold text-on-surface">
+                  {historyItems.filter((i) => i.classification === "late").length}
+                </span>
+                <span className="font-label-sm text-[11px] text-muted-foreground mt-0.5">
+                  Terlambat
                 </span>
               </div>
               <div className="rounded-[14px] bg-surface-container-low p-3 flex flex-col items-center text-center border border-border/30">
@@ -509,10 +533,21 @@ export default function KehadiranPage() {
                   event_busy
                 </span>
                 <span className="font-headline-sm text-headline-sm font-bold text-on-surface">
-                  {historyItems.filter((i) => i.classification === "excused").length}
+                  {historyItems.filter((i) => ["excused", "approved_leave", "sick"].includes(i.classification)).length}
                 </span>
                 <span className="font-label-sm text-[11px] text-muted-foreground mt-0.5">
                   Izin / Sakit
+                </span>
+              </div>
+              <div className="rounded-[14px] bg-surface-container-low p-3 flex flex-col items-center text-center border border-border/30">
+                <span className="material-symbols-outlined text-error text-[20px] mb-1">
+                  event_busy
+                </span>
+                <span className="font-headline-sm text-headline-sm font-bold text-on-surface">
+                  {historyItems.filter((i) => i.classification === "no_checkin").length}
+                </span>
+                <span className="font-label-sm text-[11px] text-muted-foreground mt-0.5">
+                  Belum Presensi
                 </span>
               </div>
             </div>
@@ -531,9 +566,6 @@ export default function KehadiranPage() {
                   Riwayat Presensi Terbaru
                 </h3>
               </div>
-              <span className="font-mono text-[12px] text-muted-foreground bg-surface-container px-2 py-0.5 rounded-full font-medium">
-                ATT-007
-              </span>
             </div>
 
             {/* Filter & Sort controls (UX-08) */}
@@ -543,7 +575,9 @@ export default function KehadiranPage() {
                   { id: "all", label: "Semua" },
                   { id: "on_time", label: "Tepat Waktu" },
                   { id: "grace", label: "Toleransi" },
-                  { id: "excused", label: "Izin" },
+                  { id: "late", label: "Terlambat" },
+                  { id: "no_checkin", label: "Belum Presensi" },
+                  { id: "excused", label: "Izin / Sakit" },
                 ] as const).map((f) => (
                   <button
                     key={f.id}
@@ -584,7 +618,9 @@ export default function KehadiranPage() {
               ) : pagedHistory.length === 0 ? (
                 <p className="text-center text-xs text-muted-foreground py-6">Tidak ada data untuk filter ini.</p>
               ) : (
-                pagedHistory.map((item) => (
+                pagedHistory.map((item) => {
+                  const status = getAttendanceStatusPresentation(item.classification);
+                  return (
                 <div
                   key={item.id}
                   className="rounded-[14px] bg-surface-container-low p-3.5 space-y-2 border border-border/40 transition-all hover:border-primary/30"
@@ -598,28 +634,12 @@ export default function KehadiranPage() {
                         Tercatat: {item.timeStr}
                       </p>
                     </div>
-                    {item.classification === "on_time" ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-semibold">
-                        <span className="material-symbols-outlined text-[13px] text-success">
-                          check_circle
+                      <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-label-sm text-label-sm font-semibold ${status.badgeClass}`}>
+                        <span className={`material-symbols-outlined text-[13px] ${status.iconClass}`}>
+                          {status.icon}
                         </span>
-                        Tepat Waktu
+                        {status.label}
                       </span>
-                    ) : item.classification === "grace" ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-semibold">
-                        <span className="material-symbols-outlined text-[13px] text-tertiary">
-                          timelapse
-                        </span>
-                        Masa Toleransi
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-accent text-accent-foreground font-label-sm text-label-sm font-semibold">
-                        <span className="material-symbols-outlined text-[13px]">
-                          assignment
-                        </span>
-                        Izin Resmi
-                      </span>
-                    )}
                   </div>
 
                   <div className="flex items-center justify-between pt-1">
@@ -640,7 +660,9 @@ export default function KehadiranPage() {
                     )}
                   </div>
                 </div>
-              )))}
+                  );
+                })
+              )}
             </div>
 
             {/* Secondary Exception / Leave Application Button */}

@@ -20,7 +20,10 @@ function getDevicePlatform(): 'android' | 'ios' | 'web' {
 }
 
 export async function initPushNotifications(userId: string): Promise<void> {
-  if (!Capacitor.isNativePlatform()) return;
+  if (!Capacitor.isNativePlatform()) {
+    console.warn('[FCM] Browser push is not configured; no web device token will be registered');
+    return;
+  }
 
   if (listenersRegistered && listenersUserId === userId) return;
   if (listenersRegistered) await cleanupPushNotifications();
@@ -55,16 +58,17 @@ export async function initPushNotifications(userId: string): Promise<void> {
     try {
       await registerDeviceToken(token.value, getDevicePlatform());
     } catch (err) {
-      if (process.env.NODE_ENV === 'development') {
-        console.error('[FCM] Failed to register device token:', err);
-      }
+      console.error('[FCM] Failed to register device token', {
+        platform: getDevicePlatform(),
+        error: err instanceof Error ? err.message : 'Unknown token registration error',
+      });
     }
   });
 
   await PushNotifications.addListener('registrationError', (err: unknown) => {
-    if (process.env.NODE_ENV === 'development') {
-      console.error('[FCM] Registration error:', err);
-    }
+    console.error('[FCM] Native push registration failed', {
+      error: err instanceof Error ? err.message : 'Unknown native registration error',
+    });
   });
 
   await PushNotifications.addListener(
@@ -73,8 +77,7 @@ export async function initPushNotifications(userId: string): Promise<void> {
       if (process.env.NODE_ENV === 'development') {
         console.log('[FCM] Foreground notification received', notification.id);
       }
-      // Notification is displayed automatically by the OS when the app is in foreground
-      // Add custom in-app handling here if needed
+      // The Capacitor callback does not display a system notification while the app is foregrounded.
     }
   );
 

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { Illustration } from "@/components/ui/illustration";
-import { DailyReport, ReportCategory, ReportItem, ReviewStatus } from "@/modules/reports/types";
+import { DailyReport, ReportCategory, ReviewStatus } from "@/modules/reports/types";
 import {
   saveReportDraftAction,
   submitReportAction,
@@ -12,6 +12,13 @@ import { getReportBundleAction } from "@/modules/performance/report-action";
 import { useIdentity } from "@/components/auth/identity-context";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { cacheKeys, invalidateReports, invalidateReviewQueue } from "@/lib/cache-keys";
+import { useForm, useFieldArray } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  dailyReportFormSchema,
+  dailyReportSubmitFormSchema,
+  type DailyReportFormValues,
+} from "@/lib/validations/reports";
 
 function getJakartaDate() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
@@ -49,6 +56,20 @@ const BLANK_REPORT: DailyReport = {
   ],
 };
 
+function reportToFormValues(report: DailyReport): DailyReportFormValues {
+  return {
+    reportDate: report.reportDate,
+    items: report.items.map((item) => ({
+      categoryId: item.categoryId,
+      title: item.title,
+      description: item.description,
+      resultProgress: item.resultProgress || "",
+      obstacles: item.obstacles || "",
+      durationMinutes: item.durationMinutes || 60,
+    })),
+  };
+}
+
 export default function LaporanPage() {
   const { user } = useIdentity();
   // CACHE-01 Batch 2: every read is a Server Action behind a session+role key, so a second account
@@ -69,6 +90,13 @@ export default function LaporanPage() {
   // Filter/sort state for history (UX-08)
   const [historyFilter, setHistoryFilter] = React.useState<"all" | "submitted" | "draft" | "late">("all");
   const [historySort, setHistorySort] = React.useState<"desc" | "asc">("desc");
+  const reportForm = useForm<DailyReportFormValues>({
+    resolver: zodResolver(dailyReportFormSchema),
+    defaultValues: reportToFormValues(report),
+    mode: "onBlur",
+  });
+  const { reset: resetReportForm } = reportForm;
+  const reportItems = useFieldArray({ control: reportForm.control, name: "items" });
 
   // The version bump stays the race guard it always was: a history read that started before the
   // write answers into the previous key. invalidateReports() marks today's draft and every cursor
@@ -79,8 +107,11 @@ export default function LaporanPage() {
   };
 
   React.useEffect(() => {
-    if (reportBundleQuery.data?.today) setReport(reportBundleQuery.data.today);
-  }, [reportBundleQuery.data?.today]);
+    if (reportBundleQuery.data?.today) {
+      setReport(reportBundleQuery.data.today);
+      resetReportForm(reportToFormValues(reportBundleQuery.data.today));
+    }
+  }, [reportBundleQuery.data?.today, resetReportForm]);
 
   React.useEffect(() => {
     if (reportCategories.length) {
@@ -102,70 +133,35 @@ export default function LaporanPage() {
 
   // Add new activity item
   const handleAddItem = () => {
-    const newItem: ReportItem = {
-      id: `item-${Date.now()}`,
+    reportItems.append({
       categoryId: reportCategories[0]?.id || "",
-      categoryName: reportCategories[0]?.name || "Pilih kategori",
       title: "",
       description: "",
       resultProgress: "",
       obstacles: "",
       durationMinutes: 60,
-      sortOrder: report.items.length + 1,
-    };
-    setReport((prev) => ({
-      ...prev,
-      items: [...prev.items, newItem],
-    }));
+    });
   };
 
   // Remove activity item
-  const handleRemoveItem = (id: string) => {
-    if (report.items.length <= 1) {
+  const handleRemoveItem = (index: number) => {
+    if (reportItems.fields.length <= 1) {
       setFeedback({
         type: "error",
         message: "Laporan harian harus memiliki minimal 1 item aktivitas.",
       });
       return;
     }
-    setReport((prev) => ({
-      ...prev,
-      items: prev.items.filter((item) => item.id !== id),
-    }));
-  };
-
-  // Update specific item field
-  const handleUpdateItem = (
-    id: string,
-    field: keyof ReportItem,
-    value: string | number
-  ) => {
-    setReport((prev) => ({
-      ...prev,
-      items: prev.items.map((item) => {
-        if (item.id === id) {
-          if (field === "categoryId") {
-            const cat = reportCategories.find((c) => c.id === value);
-            return {
-              ...item,
-              categoryId: String(value),
-              categoryName: cat?.name || item.categoryName,
-            };
-          }
-          return { ...item, [field]: value };
-        }
-        return item;
-      }),
-    }));
+    reportItems.remove(index);
   };
 
   // Handle Save Draft
   const draftMutation = useMutation({
-    mutationFn: () =>
+    mutationFn: (values: DailyReportFormValues) =>
       saveReportDraftAction({
         reportId: report.id,
-        reportDate: report.reportDate,
-        items: report.items,
+        reportDate: values.reportDate,
+        items: values.items.map((item, index) => ({ ...item, id: report.items[index]?.id || `item-${index}`, sortOrder: index + 1 })),
       }),
     onMutate: () => {
       setIsDrafting(true);
@@ -188,16 +184,16 @@ export default function LaporanPage() {
   });
 
   const handleSaveDraft = () => {
-    draftMutation.mutate();
+    void reportForm.handleSubmit((values) => draftMutation.mutate(values))();
   };
 
   // Handle Submit Report
   const submitMutation = useMutation({
-    mutationFn: () =>
+    mutationFn: (values: DailyReportFormValues) =>
       submitReportAction({
         reportId: report.id,
-        reportDate: report.reportDate,
-        items: report.items,
+        reportDate: values.reportDate,
+        items: values.items.map((item, index) => ({ ...item, id: report.items[index]?.id || `item-${index}`, sortOrder: index + 1 })),
       }),
     onMutate: () => {
       setIsSubmitting(true);
@@ -228,12 +224,21 @@ export default function LaporanPage() {
     onSettled: () => setIsSubmitting(false),
   });
 
-  const handleSubmitReport = (e: React.FormEvent) => {
-    e.preventDefault();
-    submitMutation.mutate();
+  const handleSubmitReport = (values: DailyReportFormValues) => {
+    const validation = dailyReportSubmitFormSchema.safeParse(values);
+    if (!validation.success) {
+      validation.error.issues.forEach((issue) => {
+        const [collection, index, field] = issue.path;
+        if (collection === "items" && typeof index === "number" && typeof field === "string") {
+          reportForm.setError(`items.${index}.${field}` as Parameters<typeof reportForm.setError>[0], { message: issue.message });
+        }
+      });
+      return;
+    }
+    submitMutation.mutate(values);
   };
 
-  const totalMinutes = report.items.reduce(
+  const totalMinutes = reportForm.getValues("items").reduce(
     (acc, curr) => acc + (Number(curr.durationMinutes) || 0),
     0
   );
@@ -461,7 +466,7 @@ export default function LaporanPage() {
                   Jumlah Item
                 </p>
                 <p className="font-headline-sm text-primary font-bold">
-                  {report.items.length}
+                  {reportItems.fields.length}
                 </p>
               </div>
               <div className="p-2.5 bg-surface-container-lowest rounded-lg border border-border/40 text-center">
@@ -478,8 +483,8 @@ export default function LaporanPage() {
 
         {/* Form aktivitas harian */}
         <div className="lg:col-span-8 space-y-4">
-          <form onSubmit={handleSubmitReport} data-laporan-form className="space-y-4">
-            {report.items.map((item, index) => {
+          <form onSubmit={reportForm.handleSubmit(handleSubmitReport)} data-laporan-form className="space-y-4">
+            {reportItems.fields.map((item, index) => {
               const isFilled =
                 item.title.trim().length > 0 && item.description.trim().length > 0;
 
@@ -515,10 +520,10 @@ export default function LaporanPage() {
                         {isFilled ? "Lengkap" : "Draf"}
                       </span>
 
-                      {report.items.length > 1 && (
+                      {reportItems.fields.length > 1 && (
                         <button
                           type="button"
-                          onClick={() => handleRemoveItem(item.id)}
+                          onClick={() => handleRemoveItem(index)}
                           className="w-8 h-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-error hover:bg-error/10 transition-colors"
                           title="Hapus aktivitas ini"
                         >
@@ -542,9 +547,7 @@ export default function LaporanPage() {
                           <button
                             key={cat.id}
                             type="button"
-                            onClick={() =>
-                              handleUpdateItem(item.id, "categoryId", cat.id)
-                            }
+                          onClick={() => reportForm.setValue(`items.${index}.categoryId`, cat.id, { shouldDirty: true })}
                             className={`shrink-0 px-3 py-1.5 rounded-full font-label-sm text-label-sm transition-all flex items-center gap-1.5 ${
                               isSelected
                                 ? "bg-primary text-on-primary shadow-xs"
@@ -574,30 +577,19 @@ export default function LaporanPage() {
                     <input
                       id={`title-${item.id}`}
                       type="text"
-                      value={item.title}
-                      onChange={(e) =>
-                        handleUpdateItem(item.id, "title", e.target.value)
-                      }
-                      onBlur={(e) => {
-                        if (!e.target.value.trim()) {
-                          e.target.setAttribute("aria-invalid", "true");
-                        } else {
-                          e.target.removeAttribute("aria-invalid");
-                        }
-                      }}
+                      {...reportForm.register(`items.${index}.title`)}
                   placeholder="Judul aktivitas"
                       className="w-full h-12 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-card focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition-all border border-transparent focus:border-primary aria-[invalid=true]:border-error aria-[invalid=true]:ring-error/30"
-                      required
                       aria-required="true"
                       aria-describedby={`title-err-${item.id}`}
                     />
                     <p
                       id={`title-err-${item.id}`}
                       role="alert"
-                      className="text-xs text-error hidden [input[aria-invalid]+&]:block"
+                      className="text-xs text-error"
                       aria-live="polite"
                     >
-                      Judul aktivitas wajib diisi.
+                      {reportForm.formState.errors.items?.[index]?.title?.message}
                     </p>
                   </div>
 
@@ -611,31 +603,20 @@ export default function LaporanPage() {
                     </label>
                     <textarea
                       id={`desc-${item.id}`}
-                      value={item.description}
-                      onChange={(e) =>
-                        handleUpdateItem(item.id, "description", e.target.value)
-                      }
-                      onBlur={(e) => {
-                        if (!e.target.value.trim()) {
-                          e.target.setAttribute("aria-invalid", "true");
-                        } else {
-                          e.target.removeAttribute("aria-invalid");
-                        }
-                      }}
+                      {...reportForm.register(`items.${index}.description`)}
                       rows={3}
                       placeholder="Uraikan proses kegiatan"
                       className="w-full p-3 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-card focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition-all border border-transparent focus:border-primary aria-[invalid=true]:border-error aria-[invalid=true]:ring-error/30"
-                      required
                       aria-required="true"
                       aria-describedby={`desc-err-${item.id}`}
                     />
                     <p
                       id={`desc-err-${item.id}`}
                       role="alert"
-                      className="text-xs text-error hidden [textarea[aria-invalid]+&]:block"
+                      className="text-xs text-error"
                       aria-live="polite"
                     >
-                      Deskripsi kegiatan wajib diisi.
+                      {reportForm.formState.errors.items?.[index]?.description?.message}
                     </p>
                   </div>
 
@@ -646,10 +627,7 @@ export default function LaporanPage() {
                     </label>
                     <textarea
                       id={`result-${item.id}`}
-                      value={item.resultProgress || ""}
-                      onChange={(e) =>
-                        handleUpdateItem(item.id, "resultProgress", e.target.value)
-                      }
+                      {...reportForm.register(`items.${index}.resultProgress`)}
                       rows={2}
                       placeholder="Tulis capaian atau hasil"
                       className="w-full p-3 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-card focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition-all border border-transparent focus:border-primary"
@@ -665,10 +643,7 @@ export default function LaporanPage() {
                       <input
                         id={`obstacles-${item.id}`}
                         type="text"
-                        value={item.obstacles || ""}
-                        onChange={(e) =>
-                          handleUpdateItem(item.id, "obstacles", e.target.value)
-                        }
+                        {...reportForm.register(`items.${index}.obstacles`)}
                         placeholder="Jelaskan kendala yang dihadapi"
                         className="w-full h-11 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-card focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition-all border border-transparent"
                       />
@@ -683,14 +658,7 @@ export default function LaporanPage() {
                         type="number"
                         min="15"
                         step="15"
-                        value={item.durationMinutes}
-                        onChange={(e) =>
-                          handleUpdateItem(
-                            item.id,
-                            "durationMinutes",
-                            Number(e.target.value) || 0
-                          )
-                        }
+                        {...reportForm.register(`items.${index}.durationMinutes`, { valueAsNumber: true })}
                         className="w-full h-11 px-3.5 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-card focus:outline-none focus:ring-2 focus:ring-primary shadow-xs transition-all border border-transparent"
                       />
                     </div>
@@ -716,7 +684,7 @@ export default function LaporanPage() {
                   verified
                 </span>
                 <span>
-                  Total {report.items.length} aktivitas dicatat • Estimasi {totalHours} jam
+                  Total {reportItems.fields.length} aktivitas dicatat • Estimasi {totalHours} jam
                 </span>
               </div>
 
@@ -745,7 +713,7 @@ export default function LaporanPage() {
                   <span>
                     {isSubmitting
                       ? "Mengirim..."
-                      : `Kirim Laporan (${report.items.length})`}
+                      : `Kirim Laporan (${reportItems.fields.length})`}
                   </span>
                   <span className="hidden sm:inline text-[10px] opacity-60 ml-0.5">⌘↵</span>
                 </button>

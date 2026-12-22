@@ -3,6 +3,7 @@
 
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserProfile } from "@/lib/auth/session";
@@ -18,6 +19,23 @@ import { withMfaAuditRetry } from "@/lib/auth/mfa-audit";
 import { resolveEmailRedirectOrigin } from "@/lib/auth/email-redirect-origin";
 import { storageAdapter } from "@/lib/storage/gdrive";
 import { MEMBER_CATEGORIES, REGISTRATION_PRIVACY_VERSION, type ClaimedMemberType } from "./registration";
+import {
+  accountApplicationDecisionSchema,
+  accountApplicationSchema,
+  accountRejectionSchema,
+  adminUserRolesSchema,
+  adminUserUpdateSchema,
+  avatarStoragePathSchema,
+  avatarUploadSchema,
+  deviceIdSchema,
+  mfaFactorIdSchema,
+  mfaVerificationSchema,
+  manualAccountSchema,
+  passwordChangeSchema,
+  profileUpdateSchema,
+  userIdSchema,
+  validationErrorMessage,
+} from "@/lib/validations";
 
 const VALID_ROLES = ["super_admin", "yayasan", "pengurus", "koordinator", "santri", "wali_santri"] as const;
 
@@ -197,6 +215,11 @@ export async function submitAccountApplicationAction(payload: {
   turnstileToken?: string;
   website?: string;
 }): Promise<{ success: boolean; message: string }> {
+  const validation = accountApplicationSchema.safeParse(payload);
+  if (!validation.success) {
+    return { success: false, message: validationErrorMessage(validation.error, "Data permohonan tidak valid.") };
+  }
+
   if (payload.website) {
     logRegistrationDiagnostic("honeypot", "hidden website field populated (autofill or bot)");
     return { success: false, message: "Permohonan tidak dapat diproses." };
@@ -564,8 +587,9 @@ export async function approveAccountApplicationAction(
   assignedRole: string,
   teamId?: string | null
 ): Promise<ActionResult> {
-  if (!applicantId) {
-    return { success: false, message: "ID Pemohon tidak valid." };
+  const validation = accountApplicationDecisionSchema.safeParse({ applicantId, assignedRole, teamId });
+  if (!validation.success) {
+    return { success: false, message: validationErrorMessage(validation.error, "Data persetujuan akun tidak valid.") };
   }
 
   let outboxFailed = false;
@@ -679,8 +703,9 @@ export async function rejectAccountApplicationAction(
   applicantId: string,
   reason: string
 ): Promise<ActionResult> {
-  if (!applicantId || !reason.trim()) {
-    return { success: false, message: "Alasan penolakan wajib diisi (BR-IAM-02)." };
+  const validation = accountRejectionSchema.safeParse({ applicantId, reason });
+  if (!validation.success) {
+    return { success: false, message: validationErrorMessage(validation.error, "Data penolakan akun tidak valid.") };
   }
 
   let outboxFailed = false;
@@ -760,9 +785,9 @@ export async function createManualAccountAction(
   payload: ManualAccountPayload
 ): Promise<ActionResult> {
   const adminUser = await requireRole(["super_admin"]);
-
-  if (!payload.fullName || !payload.email || !payload.phone) {
-    return { success: false, message: "Semua bidang identitas wajib diisi." };
+  const validation = manualAccountSchema.safeParse(payload);
+  if (!validation.success) {
+    return { success: false, message: validationErrorMessage(validation.error, "Data akun tidak valid.") };
   }
   const canonicalRole = resolveAssignableRole(payload.role);
   if (!canonicalRole) {
@@ -875,8 +900,8 @@ export async function resetUserSessionAction(
   userId: string
 ): Promise<ActionResult> {
   const adminUser = await requireRole(["super_admin"]);
-
-  if (!userId) {
+  const validation = userIdSchema.safeParse(userId);
+  if (!validation.success) {
     return { success: false, message: "User ID tidak valid." };
   }
 
@@ -926,7 +951,8 @@ export async function resetUserSessionAction(
 
 export async function revokeDeviceTokenAction(deviceId: string): Promise<ActionResult> {
   const adminUser = await requireRole(["super_admin"]);
-  if (!deviceId) return { success: false, message: "ID perangkat tidak valid." };
+  const validation = deviceIdSchema.safeParse(deviceId);
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "ID perangkat tidak valid.") };
   if (process.env.VITEST) return { success: true, message: "Perangkat berhasil dicabut." };
   try {
     const supabase = createAdminClient();
@@ -1016,7 +1042,9 @@ export async function enrollMfaAction(): Promise<ActionResult<{ factorId: string
 
 export async function verifyMfaAction(factorId: string, code: string): Promise<ActionResult> {
   const user = await requireAuthUser({ allowAal1: true });
-  if (!factorId || !/^\d{6}$/.test(code.trim())) return { success: false, message: "Kode MFA harus terdiri dari 6 angka." };
+  const validation = mfaVerificationSchema.safeParse({ factorId, code });
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "Kode MFA harus terdiri dari 6 angka.") };
+  code = validation.data.code;
   if (process.env.VITEST) return { success: true, message: "MFA berhasil diverifikasi." };
   try {
     const supabase = await createClient();
@@ -1034,7 +1062,8 @@ export async function verifyMfaAction(factorId: string, code: string): Promise<A
 
 export async function unenrollMfaAction(factorId: string): Promise<ActionResult> {
   const user = await requireAuthUser();
-  if (!factorId) return { success: false, message: "Faktor MFA tidak valid." };
+  const validation = mfaFactorIdSchema.safeParse(factorId);
+  if (!validation.success) return { success: false, message: validationErrorMessage(validation.error, "Faktor MFA tidak valid.") };
   if (process.env.VITEST) return { success: true, message: "MFA dicabut." };
   try {
     const supabase = await createClient();
@@ -1063,6 +1092,11 @@ export async function updateProfileAction(payload: {
   phoneNumber: string;
   avatarUrl?: string;
 }): Promise<ActionResult> {
+  const validation = profileUpdateSchema.safeParse(payload);
+  if (!validation.success) {
+    return { success: false, message: validationErrorMessage(validation.error, "Data profil tidak valid.") };
+  }
+
   try {
     const given = payload ?? { fullName: "", phoneNumber: "" };
     const fullName = typeof given.fullName === "string" ? given.fullName.trim() : "";
@@ -1136,6 +1170,7 @@ export async function updateProfileAction(payload: {
       };
     }
 
+    revalidatePath("/", "layout");
     return { success: true, message: "Profil berhasil diperbarui." };
   } catch (err: any) {
     console.error("updateProfileAction error:", err);
@@ -1150,23 +1185,16 @@ export async function updateProfileAction(payload: {
 export async function uploadAvatarAction(
   formData: FormData
 ): Promise<ActionResult<{ avatarUrl: string; storagePath: string }>> {
-  const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
-  const MAX_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
-
   try {
     const { requireAuthUser } = await import("@/lib/auth/guards");
     const user = await requireAuthUser();
 
-    const file = formData.get("avatar") as File | null;
-    if (!file) {
-      return { success: false, message: "File tidak ditemukan." };
+    const fileValidation = avatarUploadSchema.safeParse({ file: formData?.get("avatar") });
+    if (!fileValidation.success) {
+      return { success: false, message: validationErrorMessage(fileValidation.error, "File avatar tidak valid.") };
     }
-    if (!ALLOWED_TYPES.includes(file.type)) {
-      return { success: false, message: "Format file tidak didukung. Gunakan JPEG, PNG, atau WebP." };
-    }
-    if (file.size > MAX_SIZE_BYTES) {
-      return { success: false, message: "Ukuran file melebihi batas 2MB." };
-    }
+
+    const file = fileValidation.data.file;
 
     const ext = file.type.split("/")[1];
     const path = `${user.id}/${Date.now()}.${ext}`;
@@ -1207,6 +1235,10 @@ export async function uploadAvatarAction(
 }
 
 export async function deleteAvatarAction(storagePath: string): Promise<ActionResult> {
+  const validation = avatarStoragePathSchema.safeParse(storagePath);
+  if (!validation.success) {
+    return { success: false, message: validationErrorMessage(validation.error, "Path avatar tidak valid.") };
+  }
   if (!storagePath) return { success: true, message: "Tidak ada avatar sementara yang perlu dibersihkan." };
   try {
     const user = await requireAuthUser();
@@ -1241,9 +1273,10 @@ export async function changePasswordAction(
   currentPassword: string,
   newPassword: string
 ): Promise<ActionResult> {
-  const passwordError = validatePassword(newPassword || "");
-  if (passwordError) return { success: false, message: passwordError };
-  if (!currentPassword) return { success: false, message: "Kata sandi lama wajib diisi." };
+  const validation = passwordChangeSchema.safeParse({ currentPassword, newPassword });
+  if (!validation.success) {
+    return { success: false, message: validationErrorMessage(validation.error, "Data kata sandi tidak valid.") };
+  }
 
   try {
     const { requireAuthUser } = await import("@/lib/auth/guards");
@@ -1307,8 +1340,14 @@ export async function adminUpdateUserAction(
     memberType?: string;
   }
 ): Promise<ActionResult> {
-  if (!userId) {
-    return { success: false, message: "User ID tidak valid." };
+  const validation = adminUserUpdateSchema.safeParse({ userId, payload });
+  if (!validation.success) {
+    const path = validation.error.issues[0]?.path.join(".");
+    if (path === "userId") return { success: false, message: "User ID tidak valid." };
+    if (path === "payload.roleKey") return { success: false, message: "Peran baru tidak valid." };
+    if (path === "payload.memberType") return { success: false, message: "Kategori anggota tidak valid." };
+    if (path === "payload.status") return { success: false, message: "Status akun tidak valid." };
+    return { success: false, message: validationErrorMessage(validation.error, "Data pengguna tidak valid.") };
   }
 
   // Pre-validate input attributes (F-13)
@@ -1386,8 +1425,9 @@ export async function adminSetUserRolesAction(
   roleKeys: string[],
   memberType?: string,
 ): Promise<ActionResult> {
-  if (!userId || !Array.isArray(roleKeys) || roleKeys.length === 0) {
-    return { success: false, message: "Minimal satu peran wajib dipertahankan." };
+  const validation = adminUserRolesSchema.safeParse({ userId, roleKeys, memberType });
+  if (!validation.success) {
+    return { success: false, message: validationErrorMessage(validation.error, "Data peran pengguna tidak valid.") };
   }
   const normalizedRoles = Array.from(new Set(roleKeys.map((role) => normalizeRole(role)).filter(Boolean))) as ValidRole[];
   if (normalizedRoles.length !== roleKeys.length || normalizedRoles.some((role) => role !== "super_admin" && !resolveAssignableRole(role))) {

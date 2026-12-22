@@ -19,8 +19,8 @@ export default function ResetPasswordPage() {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError("");
-    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
-      setError("Password minimal 8 karakter dan harus mengandung huruf serta angka.");
+    if (password.length < 10 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+      setError("Password minimal 10 karakter dan harus mengandung huruf serta angka.");
       return;
     }
     if (password !== confirm) {

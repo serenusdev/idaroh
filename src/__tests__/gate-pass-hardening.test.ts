@@ -35,6 +35,8 @@ describe('E-Tasrih hardening contract', () => {
     expect(page).not.toContain('super_admin');
     expect(actions).toContain('requireRole(["pengurus", "koordinator"])');
     expect(actions).not.toContain('requireRole(["pengurus", "super_admin"])');
+    expect(actions).toContain('import { ENABLE_TASRIH } from "@/lib/config/features"');
+    expect(actions).toContain('if (!ENABLE_TASRIH) throw new Error("E_TASRIH_DISABLED")');
   });
 
   it('rollback retains scope hardening and does not restore super_admin or direct-write grants', () => {

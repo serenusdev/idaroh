@@ -23,7 +23,7 @@ export const WEEK_ATTENDANCE_STRIP: DayAttendanceStatus[] = [
     fullDate: "2026-11-12",
     status: "grace",
     icon: "timelapse",
-    label: "Masa Toleransi",
+    label: "Toleransi",
   },
   {
     dayName: "Kam",
@@ -87,7 +87,7 @@ export const ATTENDANCE_HISTORY: AttendanceRecordItem[] = [
     dateFormatted: "Kamis, 14 November 2026",
     timeStr: "08:08:44 WIB",
     classification: "grace",
-    label: "Masa Toleransi",
+    label: "Toleransi",
     sessionTitle: "Piket Dapur Umum Asrama",
     canCorrect: true,
   },

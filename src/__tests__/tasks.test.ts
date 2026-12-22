@@ -72,6 +72,57 @@ describe("Stage 6 — Tasks & Projects (PRD-05)", () => {
     expect(validRes.taskId).toBeDefined();
   });
 
+  it("creates a personal task without review and accepts an HTML date value", async () => {
+    const result = await createTaskAction({
+      title: "Tugas pribadi dengan tenggat",
+      priority: "normal",
+      requiresReview: false,
+      dueDateIso: "2026-12-20",
+      description: "Catatan singkat untuk tugas pribadi.",
+      visibility: "private",
+      assigneeIds: [],
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.taskId).toBeDefined();
+  });
+
+  it("creates a team task with review, project, and assignees", async () => {
+    const result = await createTaskAction({
+      title: "Tugas tim dengan reviewer",
+      projectId: "proj-presensi-v2",
+      priority: "high",
+      requiresReview: true,
+      dueDateIso: "2026-12-20",
+      description: "Tugas yang perlu diperiksa koordinator.",
+      visibility: "team",
+      assigneeIds: ["member-01", "member-02"],
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.taskId).toBeDefined();
+  });
+
+  it("rejects invalid calendar dates and descriptions over the database limit", async () => {
+    const invalidDate = await createTaskAction({
+      title: "Tugas dengan tanggal invalid",
+      priority: "normal",
+      requiresReview: false,
+      dueDateIso: "2026-02-30",
+    });
+    expect(invalidDate.success).toBe(false);
+    expect(invalidDate.message).toContain("tenggat");
+
+    const longDescription = await createTaskAction({
+      title: "Tugas dengan deskripsi terlalu panjang",
+      priority: "normal",
+      requiresReview: false,
+      description: "x".repeat(5001),
+    });
+    expect(longDescription.success).toBe(false);
+    expect(longDescription.message).toContain("5.000");
+  });
+
   it("verifies consistency of projects and tasks mock data", () => {
     expect(INITIAL_PROJECTS.length).toBe(4);
     const presensiProject = INITIAL_PROJECTS.find(

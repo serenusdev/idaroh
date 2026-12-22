@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getRouteTitle, getWorkspaceTitle } from '@/components/layout/route-titles';
+import { getRouteTitle, getWorkspaceTitle, ROUTE_TITLES } from '@/components/layout/route-titles';
 
 const user = (role: 'santri' | 'koordinator' | 'pengurus' | 'yayasan' | 'wali_santri', roles = [role]) => ({
   role,
@@ -27,6 +27,12 @@ describe('route title registry', () => {
 
   it('uses IDAROH as the fallback', () => {
     expect(getRouteTitle('/rute-tidak-dikenal')).toBe('IDAROH');
+  });
+
+  it('does not keep title mappings for removed route prefixes', () => {
+    for (const path of ['/admin/roles', '/admin/settings', '/reports', '/attendance', '/schedules', '/tasks', '/announcements', '/profile']) {
+      expect(ROUTE_TITLES[path]).toBeUndefined();
+    }
   });
 
   it('resolves the home workspace from the full multi-role identity', () => {

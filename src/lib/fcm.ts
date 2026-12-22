@@ -17,15 +17,22 @@ interface FirebaseCredentials {
 
 function readCredentials(): FirebaseCredentials | null {
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
-  if (!raw) return null;
+  if (!raw) {
+    console.warn("[FCM] Push delivery skipped: FIREBASE_SERVICE_ACCOUNT_KEY is not configured");
+    return null;
+  }
   try {
     const json = raw.trim().startsWith("{")
       ? raw
       : Buffer.from(raw, "base64url").toString("utf8");
     const parsed = JSON.parse(json) as FirebaseCredentials;
-    if (!parsed.project_id || !parsed.client_email || !parsed.private_key) return null;
+    if (!parsed.project_id || !parsed.client_email || !parsed.private_key) {
+      console.error("[FCM] Invalid FIREBASE_SERVICE_ACCOUNT_KEY: required service-account fields are missing");
+      return null;
+    }
     return { ...parsed, private_key: parsed.private_key.replace(/\\n/g, "\n") };
   } catch {
+    console.error("[FCM] Invalid FIREBASE_SERVICE_ACCOUNT_KEY: malformed JSON");
     return null;
   }
 }
@@ -104,6 +111,7 @@ async function finish(admin: AdminClient, job: ClaimedPush, retry: boolean, code
   });
   if (error || data !== true) throw new Error("Push completion failed or lease lost");
   if (retry) console.warn("[FCM] Delivery deferred", { notificationId: job.notification_id, code });
+  else if (code) console.warn("[FCM] Delivery completed with provider/token condition", { notificationId: job.notification_id, code });
 }
 
 /** Dispatch due work only. Credentials absent: do not claim or consume attempts.
@@ -213,6 +221,11 @@ export async function drainNotificationOutbox(options: {
           terminalCode = "fcm_unregistered";
         }
       } else {
+        console.warn("[FCM] Provider rejected push", {
+          notificationId: job.notification_id,
+          httpStatus: response.status,
+          providerStatus: failure?.error?.status || "unknown",
+        });
         retryCode = failure?.error?.status === "INVALID_ARGUMENT" ? "fcm_invalid_argument"
           : response.status === 429 || response.status >= 500 ? "fcm_transient" : "fcm_rejected";
       }
