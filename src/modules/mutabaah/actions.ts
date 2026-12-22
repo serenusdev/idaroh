@@ -73,7 +73,3 @@ export async function getStudentMutabaahHistoryAction(studentId: string) {
   if (halaqah.error) throw halaqah.error;
   return { mutabaahLogs: mutabaah.data ?? [], halaqahLogs: halaqah.data ?? [] };
 }
-
-export async function todayWibDate() {
-  return getJakartaTime().dateStr;
-}

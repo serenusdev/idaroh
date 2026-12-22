@@ -1,8 +1,8 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/guards";
 import MutabaahWorkspace from "@/modules/mutabaah/mutabaah-workspace";
-import { todayWibDate } from "@/modules/mutabaah/actions";
 import { hasAnyRole } from "@/lib/auth/role-utils";
+import { wibDateString } from "@/lib/time/wib";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +10,7 @@ export default async function MutabaahPage() {
   const user = await requireRole(["santri", "koordinator", "pengurus"]);
   const canRecordCollectively = hasAnyRole(user, ["pengurus", "koordinator"]);
   const supabase = await createClient();
-  const today = await todayWibDate();
+  const today = wibDateString();
   const query = canRecordCollectively
     ? supabase.from("students").select("id,full_name,nis,dorm_room,halaqah_group").eq("is_active", true).order("full_name")
     : supabase.from("students").select("id,full_name,nis,dorm_room,halaqah_group").eq("profile_id", user.id).eq("is_active", true).limit(1);
