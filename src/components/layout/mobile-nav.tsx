@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { MoreSheet } from "./more-sheet";
 import { UserProfile } from "@/lib/auth/types";
@@ -17,6 +18,7 @@ interface MobileNavProps {
 
 export function MobileNav({ user }: MobileNavProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [isMoreOpen, setIsMoreOpen] = React.useState(false);
 
   const isActive = (path: string) => {
@@ -136,6 +138,8 @@ export function MobileNav({ user }: MobileNavProps) {
               <Link
                 key={item.label}
                 href={item.href}
+                onMouseEnter={() => router.prefetch(item.href)}
+                onTouchStart={() => router.prefetch(item.href)}
                 className={cn(
                   "flex-1 min-w-[56px] h-12 flex flex-col items-center justify-center gap-0.5 rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                   item.active

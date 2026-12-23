@@ -11,9 +11,12 @@ import { IdentityProvider, useIdentity } from "@/components/auth/identity-contex
 import { QueryProvider } from "@/components/providers/query-provider";
 import { ToastProvider } from "@/components/ui/toast";
 import { hasAnyRole } from "@/lib/auth/role-utils";
-import { CommandPalette } from "./command-palette";
+import dynamic from "next/dynamic";
+import { KeyboardShortcuts } from "./keyboard-shortcuts";
 import { RouteScrollReset } from "./route-scroll-reset";
 import { usePathname } from "next/navigation";
+
+const LazyCommandPalette = dynamic(() => import("./command-palette").then((module) => module.CommandPalette), { ssr: false });
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -24,6 +27,16 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
   const { user } = useIdentity();
   const pathname = usePathname();
   const identityCacheKey = `${user.id}:${[user.role, ...(user.roles ?? [])].filter(Boolean).sort().join(",")}`;
+  React.useEffect(() => {
+    if ("requestIdleCallback" in window) {
+      const idle = window.requestIdleCallback(() => void import("./command-palette"));
+      return () => window.cancelIdleCallback(idle);
+    }
+    const timer = globalThis.setTimeout(() => void import("./command-palette"), 600);
+    return () => {
+      globalThis.clearTimeout(timer);
+    };
+  }, []);
   return (
     <>
       {/* Same reset the headers already use, extended to the cache: a new session or a new active
@@ -31,7 +44,8 @@ function AppShellContent({ children }: { children: React.ReactNode }) {
       <QueryProvider key={identityCacheKey}>
         <ToastProvider>
           <div className="min-h-dvh bg-background text-on-surface antialiased flex flex-col">
-            <CommandPalette user={user} />
+            <LazyCommandPalette user={user} />
+            <KeyboardShortcuts />
             <RouteScrollReset />
             {!hasAnyRole(user, ["wali_santri"]) && <PushNotificationsInit userId={user.id} />}
             {/* Mobile Header & Bottom Navigation */}
