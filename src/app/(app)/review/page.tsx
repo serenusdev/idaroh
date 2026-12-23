@@ -14,6 +14,7 @@ import {
   resolveReviewCommand,
   storeReviewCommand,
 } from "@/modules/reports/review-command-storage";
+import { QuickReviewDrawer } from "@/components/review/quick-review-drawer";
 
 type QueueTab = "pending" | "revision" | "resubmitted" | "approved" | "unassigned";
 
@@ -65,6 +66,7 @@ export default function ReviewPage() {
     type: "success" | "error" | "info";
     message: string;
   } | null>(null);
+  const [drawerOpen, setDrawerOpen] = React.useState(false);
 
   // Filter reports according to tab & search
   const filteredReports = React.useMemo(() => {
@@ -444,7 +446,7 @@ export default function ReviewPage() {
                     tabIndex={0}
                     aria-pressed={isSelected}
                     aria-label={`Pilih laporan ${item.authorName}`}
-                    onClick={() => setSelectedReportId(item.id)}
+                    onClick={() => { setSelectedReportId(item.id); setDrawerOpen(true); }}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
@@ -763,6 +765,14 @@ export default function ReviewPage() {
           )}
         </div>
       </div>
+      <QuickReviewDrawer
+        open={drawerOpen}
+        item={selectedReport ? { id: selectedReport.id, title: `Laporan ${selectedReport.reportDateFormatted}`, authorName: selectedReport.authorName, summary: `${selectedReport.items.length} aktivitas · ${selectedReport.teamName}` } : undefined}
+        onClose={() => setDrawerOpen(false)}
+        onApprove={() => handleReviewDecision("approved")}
+        onRevise={() => handleReviewDecision("revision_required")}
+        busy={isSubmittingReview}
+      />
     </div>
   );
 }

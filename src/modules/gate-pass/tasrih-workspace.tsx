@@ -14,6 +14,7 @@ import { gatePassSchema } from "@/lib/validations";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import type { z } from "zod";
+import { QuickTasrihPass } from "@/components/tasrih/quick-tasrih-pass";
 
 type GatePassRow = {
   id: string;
@@ -94,6 +95,7 @@ export default function TasrihWorkspace({ user }: { user: UserProfile }) {
     if (tab === "overdue") return row.status === "overdue";
     return ["returned", "rejected", "cancelled"].includes(row.status);
   });
+  const activePass = !isOperator ? rows.find((row) => ["approved", "out"].includes(row.status)) : undefined;
 
   async function submitRequest(values: GatePassInput) {
     setBusy(true);
@@ -132,6 +134,7 @@ export default function TasrihWorkspace({ user }: { user: UserProfile }) {
 
   return (
     <div className="relative flex flex-col gap-6 lg:grid lg:grid-cols-[minmax(0,1.6fr)_minmax(19rem,0.8fr)] lg:items-start">
+      {activePass && <QuickTasrihPass pass={{ verificationUrl: activePass.qr_token, holderName: activePass.students?.full_name ?? "Santri", expiresAt: activePass.due_back_at, syncedAt: new Date().toISOString() }} offline={typeof navigator !== "undefined" && !navigator.onLine} />}
       <div className="order-1 flex flex-wrap items-center justify-between gap-3 lg:col-span-2">
         <div><p className="text-sm font-semibold text-on-surface">Antrean izin keluar-masuk</p><p className="text-xs text-muted-foreground">Setiap perubahan waktu dan keterlambatan dicatat server dalam WIB.</p></div>
         <button type="button" onClick={() => setIsRequestOpen(true)} className="min-h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90"><span aria-hidden="true" className="material-symbols-outlined mr-1 align-middle text-[18px]">add</span>Ajukan izin</button>

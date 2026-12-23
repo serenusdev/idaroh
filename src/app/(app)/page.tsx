@@ -79,6 +79,16 @@ export default function BerandaPage() {
   const [isQuickLeaveOpen, setIsQuickLeaveOpen] = React.useState(false);
 
   React.useEffect(() => {
+    const onPaletteAction = (event: Event) => {
+      const action = (event as CustomEvent<{ action?: string }>).detail?.action;
+      if (action === "open-leave") setIsQuickLeaveOpen(true);
+      if (action === "toggle-simulation") setPreviewAsMember((current) => !current);
+    };
+    window.addEventListener("idaroh:palette-action", onPaletteAction);
+    return () => window.removeEventListener("idaroh:palette-action", onPaletteAction);
+  }, []);
+
+  React.useEffect(() => {
     if (policy) {
       setPolicyForm({
         name: policy.name,
@@ -102,11 +112,15 @@ export default function BerandaPage() {
   const homeCheckInMutation = useMutation({
     mutationFn: () => checkInAttendanceAction(),
     onMutate: () => {
+      const previous = checkedIn;
+      setCheckedIn(true);
       setIsProcessing(true);
       setCheckinError(null);
+      return { previous };
     },
-    onSuccess: (res) => {
+    onSuccess: (res, _vars, context) => {
       if (!res.success) {
+        setCheckedIn(context?.previous ?? false);
         setCheckinError(res.message || "Gagal mencatat presensi. Silakan coba lagi.");
         return;
       }
@@ -114,7 +128,8 @@ export default function BerandaPage() {
       void invalidateAttendance(queryClient, currentUser);
       void queryClient.invalidateQueries({ queryKey: cacheKeys.homeBundle(currentUser) });
     },
-    onError: (error) => {
+    onError: (error, _vars, context) => {
+      setCheckedIn(context?.previous ?? false);
       setCheckinError(error instanceof Error ? error.message : "Terjadi kesalahan saat mencatat presensi. Silakan coba lagi.");
     },
     onSettled: () => setIsProcessing(false),

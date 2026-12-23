@@ -166,15 +166,26 @@ export default function TugasPage() {
         vars.task.requiresReview,
         vars.task.status
       ),
-    onSuccess: (res, vars) => {
+    onMutate: async (vars) => {
+      await queryClient.cancelQueries({ queryKey: tasksKey });
+      const previous = queryClient.getQueryData<TaskItem[]>(tasksKey);
+      patchTasks((prev) => prev.map((task) => task.id === vars.task.id ? { ...task, status: vars.targetStatus } : task));
+      return { previous };
+    },
+    onSuccess: (res, vars, context) => {
       if (res.success) {
         patchTasks((prev) =>
           prev.map((t) => (t.id === vars.task.id ? { ...t, status: res.newStatus } : t))
         );
         toast.success(res.message);
       } else {
+        if (context?.previous) queryClient.setQueryData(tasksKey, context.previous);
         toast.error(res.message);
       }
+    },
+    onError: (_error, _vars, context) => {
+      if (context?.previous) queryClient.setQueryData(tasksKey, context.previous);
+      toast.error("Gagal memperbarui status tugas.");
     },
     onSettled: () => invalidateTasks(queryClient, user),
   });

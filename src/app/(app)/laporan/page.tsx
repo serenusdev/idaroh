@@ -13,6 +13,8 @@ import { useIdentity } from "@/components/auth/identity-context";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { cacheKeys, invalidateReports, invalidateReviewQueue } from "@/lib/cache-keys";
 import { useForm, useFieldArray } from "react-hook-form";
+import { useDebouncedCallback } from "use-debounce";
+import { deleteOfflineDraft, loadOfflineDraft, saveOfflineDraft } from "@/lib/offline/draft-store";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   dailyReportFormSchema,
@@ -97,6 +99,37 @@ export default function LaporanPage() {
   });
   const { reset: resetReportForm } = reportForm;
   const reportItems = useFieldArray({ control: reportForm.control, name: "items" });
+  const [offlineDraftRestored, setOfflineDraftRestored] = React.useState(false);
+  const [draftStatus, setDraftStatus] = React.useState<"idle" | "saving" | "saved">("idle");
+  const draftReady = React.useRef(false);
+  const debouncedSaveDraft = useDebouncedCallback(async (values: DailyReportFormValues) => {
+    setDraftStatus("saving");
+    await saveOfflineDraft(user.id, values);
+    setDraftStatus("saved");
+  }, 500);
+
+  React.useEffect(() => {
+    let active = true;
+    void loadOfflineDraft<DailyReportFormValues>(user.id).then((draft) => {
+      if (!active) return;
+      if (draft?.data && report.submissionStatus !== "submitted") {
+        resetReportForm(draft.data);
+        setOfflineDraftRestored(true);
+      }
+      draftReady.current = true;
+    });
+    return () => { active = false; };
+  }, [resetReportForm, report.submissionStatus, user.id]);
+
+  React.useEffect(() => {
+    const subscription = reportForm.watch((values) => {
+      if (!draftReady.current || report.submissionStatus === "submitted") return;
+      debouncedSaveDraft(values as DailyReportFormValues);
+    });
+    const flushOnBackground = () => { if (document.visibilityState === "hidden") debouncedSaveDraft.flush(); };
+    document.addEventListener("visibilitychange", flushOnBackground);
+    return () => { subscription.unsubscribe(); document.removeEventListener("visibilitychange", flushOnBackground); debouncedSaveDraft.cancel(); };
+  }, [debouncedSaveDraft, report.submissionStatus, reportForm]);
 
   // The version bump stays the race guard it always was: a history read that started before the
   // write answers into the previous key. invalidateReports() marks today's draft and every cursor
@@ -212,6 +245,9 @@ export default function LaporanPage() {
         reviewStatus: "not_reviewed",
       }));
       setFeedback({ type: "success", message: res.message });
+      debouncedSaveDraft.cancel();
+      void deleteOfflineDraft(user.id);
+      setOfflineDraftRestored(false);
       refreshHistory();
       // /review reads the queue this submission just entered.
       void invalidateReviewQueue(queryClient, user);
@@ -306,6 +342,12 @@ export default function LaporanPage() {
           >
             <span className="material-symbols-outlined text-[18px]">close</span>
           </button>
+        </div>
+      )}
+      {(offlineDraftRestored || draftStatus !== "idle") && (
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-surface-container-low px-3 py-2 text-xs text-muted-foreground" role="status">
+          <span>{offlineDraftRestored ? "Draft tersimpan offline dipulihkan" : draftStatus === "saving" ? "Menyimpan…" : "Tersimpan lokal"}</span>
+          {offlineDraftRestored && <button type="button" className="font-semibold text-error underline" onClick={() => { resetReportForm(reportToFormValues(report)); void deleteOfflineDraft(user.id); setOfflineDraftRestored(false); }}>Buang draft</button>}
         </div>
       )}
 

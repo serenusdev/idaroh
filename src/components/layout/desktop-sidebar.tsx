@@ -21,6 +21,7 @@ import {
 import { hasAnyRole, getRoleLabels } from "@/lib/auth/role-utils";
 import { getWaveModuleLinks } from "./wave-module-navigation";
 import { ENABLE_TASRIH } from "@/lib/config/features";
+import { deleteOfflineDraft } from "@/lib/offline/draft-store";
 
 interface DesktopSidebarProps {
   user: UserProfile;
@@ -38,6 +39,7 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
   };
 
   const handleLogout = async () => {
+    await deleteOfflineDraft(user.id);
     await cleanupPushNotifications();
     await createClient().auth.signOut();
     router.replace("/login");
@@ -159,7 +161,7 @@ export function DesktopSidebar({ user }: DesktopSidebarProps) {
               {group.items.map((item) => {
                 const active = isActive(item.href);
                 return (
-                  <Link key={item.href} href={item.href} className={cn("flex items-center gap-3 min-h-10 px-3 rounded-lg font-label-md text-label-md transition-colors", active ? "bg-primary/10 text-primary font-semibold" : "text-on-surface-variant hover:bg-muted/70")} aria-current={active ? "page" : undefined}>
+                  <Link key={item.href} href={item.href} onMouseEnter={() => router.prefetch(item.href)} onTouchStart={() => router.prefetch(item.href)} className={cn("flex items-center gap-3 min-h-10 px-3 rounded-lg font-label-md text-label-md transition-colors", active ? "bg-primary/10 text-primary font-semibold" : "text-on-surface-variant hover:bg-muted/70")} aria-current={active ? "page" : undefined}>
                     <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
                     <span>{item.label}</span>
                   </Link>
