@@ -5,6 +5,7 @@ import { getTodayWib } from "@/lib/prayer/client-cache";
 import { getHijriDate, getSunnahDayBadge } from "@/lib/prayer/hijri";
 import { getNextPrayer } from "@/lib/prayer/solar-math";
 import type { PrayerSchedule } from "@/lib/prayer/types";
+import { Modal } from "@/components/ui/modal";
 
 interface MorningBriefModalProps {
   userId: string;
@@ -48,8 +49,7 @@ export function MorningBriefModal({ userId, userName, prayerSchedule, checkedIn,
   const dateLabel = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "full" }).format(now);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/35 p-3 sm:items-center" role="presentation">
-      <section role="dialog" aria-modal="true" aria-labelledby="morning-brief-title" className="view-enter w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-floating">
+    <Modal isOpen onClose={close} title="Morning brief" className="view-enter w-full max-w-md border-border bg-card p-5 shadow-floating">
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-primary">Morning brief · IDAROH</p>
@@ -65,7 +65,6 @@ export function MorningBriefModal({ userId, userName, prayerSchedule, checkedIn,
           <p><span className="mr-2 text-primary">●</span>Sholat berikutnya: {nextPrayer ? `${nextPrayer.label} pukul ${nextPrayer.time}` : "jadwal hari ini selesai"}</p>
         </div>
         <button type="button" onClick={close} className="mt-4 h-11 w-full rounded-lg bg-primary text-sm font-semibold text-on-primary">Mulai Hari Ini</button>
-      </section>
-    </div>
+    </Modal>
   );
 }

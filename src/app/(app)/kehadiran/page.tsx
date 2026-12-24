@@ -18,6 +18,8 @@ import { Modal } from "@/components/ui/modal";
 import { DataTable } from "@/components/ui/data-table";
 import type { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
+import { AttendanceHistorySummary } from "@/components/attendance/attendance-history-summary";
+
 
 export default function KehadiranPage() {
   const { user } = useIdentity();
@@ -445,50 +447,7 @@ export default function KehadiranPage() {
 
           {/* 3. Monthly Attendance Calendar & Visual Strip (ATT-005) */}
           <div className="w-full rounded-[14px] bg-card p-4 sm:p-5 shadow-panel space-y-4 border border-border">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-primary text-[20px]">
-                  calendar_month
-                </span>
-                <h3 className="font-headline-sm text-headline-sm text-on-surface font-semibold">
-                  Ringkasan Kehadiran
-                </h3>
-              </div>
-              <div className="flex items-center gap-1 bg-surface-container-low px-2.5 py-1 rounded-lg border border-border/40">
-                <span className="font-label-sm text-label-sm text-on-surface font-semibold">
-                  30 record terakhir
-                </span>
-              </div>
-            </div>
-
-            {/* Visual Strip: Current Week */}
-            <div>
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-label-sm text-[12px] text-muted-foreground">
-                  Pekan Berjalan
-                </span>
-              </div>
-              <div className="grid grid-cols-7 gap-1.5 text-center">
-                {["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map((dayName) => {
-                  return (
-                    <div
-                      key={dayName}
-                      className="flex flex-col items-center rounded-[14px] bg-surface-container-low p-2 border border-border/30"
-                    >
-                      <span className="font-label-sm text-[11px] text-muted-foreground">
-                        {dayName}
-                      </span>
-                      <span className="font-label-md text-label-md text-on-surface font-semibold my-0.5">
-                        -
-                      </span>
-                      <span className="material-symbols-outlined text-[16px] text-muted-foreground">
-                        remove
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+            <AttendanceHistorySummary history={historyItems} loading={attendanceBundleQuery.isLoading} error={Boolean(loadError)} />
 
             {/* Stats Summary Cards (3 Columns) — dihitung dari 30 record terakhir */}
             <p className="text-[11px] text-muted-foreground pt-1">
