@@ -35,6 +35,7 @@ import { DataTable } from "@/components/ui/data-table";
 import type { ColumnDef } from "@tanstack/react-table";
 import { toast } from "sonner";
 import { parseAsString, useQueryState } from "nuqs";
+import { Avatar } from "@/components/ui/avatar";
 
 const MFA_EVIDENCE_LABEL: Record<ActiveUserItem["mfaEvidence"], string> = {
   none: "MFA: belum enroll",
@@ -837,9 +838,7 @@ export default function AdminUsersPage() {
                 >
                   <div className="flex items-start justify-between">
                     <div className="flex items-start gap-2.5 min-w-0">
-                      <div className="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed font-headline-sm text-headline-sm flex-shrink-0 font-bold">
-                        {user.initials}
-                      </div>
+                      <Avatar src={user.avatarUrl} fallback={user.fullName || user.initials} alt={`Foto ${user.fullName}`} size="lg" />
                       <div className="flex flex-col min-w-0">
                         <div className="flex items-center gap-1.5">
                           <span className="font-label-md text-label-md text-on-surface font-semibold truncate">

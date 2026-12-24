@@ -42,6 +42,7 @@ export interface ResourceAdminInput extends DocumentationFields {
   visibility: "internal" | "restricted";
   status: "draft" | "published" | "archived";
   tags: string[];
+  documentUrl?: string | null;
 }
 
 export interface ResourceRevisionItem {

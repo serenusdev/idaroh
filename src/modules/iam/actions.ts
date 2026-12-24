@@ -192,6 +192,7 @@ export interface ActiveUserItem {
   teamName: string;
   status: string;
   initials: string;
+  avatarUrl: string | null;
   devicesCount: number;
   deviceInfo: string;
   mfaEvidence: MfaEvidence | "unknown";
@@ -472,6 +473,7 @@ export async function getAccountRequestsAction(): Promise<AccountRequestItem[]> 
             year: "numeric",
           }),
           initials,
+          avatarUrl: typeof d.avatar_url === "string" && d.avatar_url.trim() ? d.avatar_url : null,
         };
       });
     }

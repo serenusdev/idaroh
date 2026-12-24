@@ -10,6 +10,8 @@ import { INITIAL_RESOURCES } from "./data";
 import { CategorySummary, ResourceAdminInput, ResourceItem, ResourceRevisionItem, ResourceRuleOptions, ResourceVisibilityRules } from "./types";
 import { throwQueryError } from "@/lib/query-error";
 import { isNonEmptyString } from "@/lib/input-validation";
+import { storageAdapter } from "@/lib/storage/gdrive";
+import { safeResourceFileName, validateResourceDocument } from "@/lib/resources/document";
 import {
   resourceAdminInputSchema,
   resourceArchiveSchema,
@@ -467,6 +469,25 @@ export async function saveResourceAction(
   } catch (error: any) {
     console.error("Failed to save resource:", error);
     return { success: false, message: error?.message || "Gagal menyimpan resource." };
+  }
+}
+
+/** Uploads through Google Drive StorageAdapter; credentials remain server-side. */
+export async function uploadResourceDocumentAction(formData: FormData): Promise<{ success: boolean; message: string; url?: string; fileId?: string }> {
+  const user = await requireRole([...RESOURCE_ADMIN_ROLES]);
+  const file = formData.get("file");
+  const check = validateResourceDocument(file instanceof File ? file : null);
+  if (!check.ok || !(file instanceof File)) return { success: false, message: check.message || "Dokumen tidak valid." };
+  try {
+    const resourceId = String(formData.get("resourceId") || "draft").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 80) || "draft";
+    const visibility = formData.get("visibility") === "restricted" ? "private_sensitive" : "public_cached";
+    const stored = await storageAdapter.upload({ category: "resources", path: `resource-documents/${resourceId}/${randomUUID()}-${safeResourceFileName(file.name)}`, body: new Uint8Array(await file.arrayBuffer()), mimeType: file.type });
+    const { data: metadata, error } = await createAdminClient().from("stored_files").insert({ gdrive_file_id: stored.id, folder_category: "resources", original_name: file.name || "resource-document", mime_type: file.type, byte_size: stored.byteSize, visibility, owner_profile_id: user.id }).select("id").single();
+    if (error || !metadata) { await storageAdapter.delete(stored.id); return { success: false, message: "Metadata dokumen tidak dapat disimpan." }; }
+    return { success: true, message: "Dokumen resource berhasil diunggah.", url: `/api/files/${metadata.id}`, fileId: metadata.id };
+  } catch (error) {
+    console.error("Failed to upload resource document:", error);
+    return { success: false, message: "Dokumen belum dapat diunggah. Silakan coba lagi." };
   }
 }
 

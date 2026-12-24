@@ -16,6 +16,7 @@ import {
   importResourcesCsvAction,
   restoreResourceRevisionAction,
   saveResourceAction,
+  uploadResourceDocumentAction,
   setResourceArchiveAction,
   setResourceVisibilityRulesAction,
 } from "@/modules/library/actions";
@@ -66,6 +67,7 @@ export default function AdminResourcesPage() {
   const [ruleRoleKeys, setRuleRoleKeys] = React.useState<string[]>([]);
   const [ruleTeamIds, setRuleTeamIds] = React.useState<string[]>([]);
   const [rulesSaving, setRulesSaving] = React.useState(false);
+  const [documentUploading, setDocumentUploading] = React.useState(false);
 
   const loading = listQuery.isLoading || categoriesQuery.isLoading;
   const loadError = listQuery.error ?? categoriesQuery.error;
@@ -146,6 +148,19 @@ export default function AdminResourcesPage() {
     } finally {
       setSaving(false);
     }
+  };
+
+  const uploadDocument = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setDocumentUploading(true);
+    try {
+      const payload = new FormData(); payload.set("file", file); if (editingId) payload.set("resourceId", editingId); payload.set("visibility", form.visibility);
+      const result = await uploadResourceDocumentAction(payload);
+      setNotice(result.message);
+      if (result.success && result.url) updateField("officialUrl", result.url);
+    } catch { setNotice("Dokumen belum dapat diunggah. Silakan coba lagi."); }
+    finally { setDocumentUploading(false); event.target.value = ""; }
   };
 
   const archive = (resource: ResourceAdminInput & { id: string; updatedAt: string }) => {
@@ -271,6 +286,7 @@ export default function AdminResourcesPage() {
             <RichTextEditor value={form.description} onChange={(value) => updateField("description", value)} placeholder="Deskripsi resource" />
             <div className="grid grid-cols-2 gap-3"><select value={form.categoryId || ""} onChange={(e) => updateField("categoryId", e.target.value || null)} className="h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm"><option value="">Tanpa kategori</option>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select><input value={form.officialUrl || ""} onChange={(e) => updateField("officialUrl", e.target.value)} placeholder="URL resmi" className="h-10 rounded-lg border border-border bg-surface-container-low px-3 text-sm" /></div>
             <div className="grid grid-cols-2 gap-3"><select value={form.status} onChange={(e) => updateField("status", e.target.value as ResourceAdminInput["status"])} className="h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm"><option value="draft">Draft</option><option value="published">Published</option><option value="archived">Archived</option></select><select value={form.visibility} onChange={(e) => updateField("visibility", e.target.value as ResourceAdminInput["visibility"])} className="h-10 rounded-lg border border-border bg-surface-container-low px-2 text-sm"><option value="internal">Internal</option><option value="restricted">Restricted</option></select></div>
+            <label className="block rounded-lg border border-dashed border-border bg-surface-container-low p-3 text-xs text-muted-foreground">Dokumen/PDF resource <input type="file" accept="application/pdf,.doc,.docx,.xlsx" onChange={(event) => void uploadDocument(event)} disabled={documentUploading} className="mt-2 block w-full text-sm text-on-surface" />{documentUploading ? "Mengunggah…" : form.officialUrl?.startsWith("/api/files/") ? <span className="mt-1 block text-success">Dokumen tersimpan sebagai lampiran aman.</span> : "Maksimal 10 MB; disimpan melalui Google Drive."}</label>
             <input value={form.tags.join(", ")} onChange={(e) => updateField("tags", e.target.value.split(","))} placeholder="Tag, pisahkan dengan koma" className="w-full h-10 rounded-lg border border-border bg-surface-container-low px-3 text-sm" />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">{(["accessSetup", "howToUse", "workflowExamples", "limitationsCautions", "officialSources", "documentationStatus"] as const).map((field) => <textarea key={field} value={form[field] || ""} onChange={(e) => updateField(field, e.target.value)} placeholder={field} rows={3} className="w-full rounded-lg border border-border bg-surface-container-low px-3 py-2 text-sm" />)}</div>
             <button disabled={saving} type="submit" className="h-10 px-4 rounded-lg bg-primary text-on-primary text-xs font-semibold disabled:opacity-50">{saving ? "Menyimpan…" : "Simpan resource"}</button>

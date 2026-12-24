@@ -3,11 +3,13 @@
 import * as React from "react";
 import { useIdentity } from "@/components/auth/identity-context";
 import { getAnalyticsDrilldownAction, getOperationalAnalyticsAction, type AnalyticsDrilldownRow, type OperationalAnalytics } from "@/modules/operations/actions";
+import { normalizeOperationalAnalytics } from "@/lib/analytics/normalize-operational";
 import { UnauthorizedState } from "@/components/ui/unauthorized-state";
 import { cacheKeys } from "@/lib/cache-keys";
 import { useQuery } from "@tanstack/react-query";
 import { hasAnyRole } from "@/lib/auth/role-utils";
 import { AnalyticsChart } from "@/components/ui/analytics-chart";
+import { createSummaryDocument, createSummarySvg } from "@/lib/analytics/summary-export";
 
 type MetricKey =
   | "attendance_on_time" | "attendance_grace" | "attendance_late" | "attendance_no_checkin"
@@ -22,7 +24,7 @@ const EMPTY: OperationalAnalytics = {
 };
 
 function rate(value: number, total: number) {
-  return total ? `${Math.round((value / total) * 100)}%` : "—";
+  return total ? `${Math.min(100, Math.max(0, Math.round((value / total) * 100)))}%` : "—";
 }
 
 function Bar({ label, value, max, tone = "bg-primary" }: { label: string; value: number; max: number; tone?: string }) {
@@ -62,8 +64,15 @@ export default function AdminAnalyticsPage() {
     queryFn: () => getOperationalAnalyticsAction(from || undefined, to || undefined),
     enabled: canReadAnalytics,
   });
-  const data = analyticsQuery.data ?? EMPTY;
+  const data = normalizeOperationalAnalytics(analyticsQuery.data ?? EMPTY, { from, to });
   const loading = analyticsQuery.isLoading;
+
+  const exportSummary = (format: "svg" | "html" | "csv") => {
+    const payload = { period: { from: from || data.period.from, to: to || data.period.to, label: "operasional" }, roster: data.attendance.population, checkedIn: data.attendance.checkedIn, reports: data.reports.submitted, tasks: data.tasks.completed };
+    const body = format === "svg" ? createSummarySvg(payload) : createSummaryDocument(payload, format);
+    const blob = new Blob([body], { type: format === "csv" ? "text/csv;charset=utf-8" : format === "svg" ? "image/svg+xml" : "text/html;charset=utf-8" });
+    const link = document.createElement("a"); link.href = URL.createObjectURL(blob); link.download = `rekap-${payload.period.from || "periode"}.${format}`; link.click(); URL.revokeObjectURL(link.href);
+  };
 
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -108,6 +117,7 @@ export default function AdminAnalyticsPage() {
           <label className="text-sm text-muted-foreground">Dari<input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="block mt-1 h-11 sm:h-9 rounded-lg border border-input bg-card px-2 text-sm text-on-surface" /></label>
           <label className="text-sm text-muted-foreground">Sampai<input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="block mt-1 h-11 sm:h-9 rounded-lg border border-input bg-card px-2 text-sm text-on-surface" /></label>
           <button type="button" onClick={() => analyticsQuery.refetch()} className="h-11 sm:h-9 px-4 rounded-lg bg-primary text-on-primary text-sm font-semibold transition-colors" disabled={analyticsQuery.isFetching}>{analyticsQuery.isFetching ? "Memuat…" : "Terapkan"}</button>
+          <div className="flex gap-1" aria-label="Ekspor rekap"><button type="button" onClick={() => exportSummary("svg")} className="h-11 sm:h-9 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-on-surface">SVG</button><button type="button" onClick={() => exportSummary("csv")} className="h-11 sm:h-9 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-on-surface">CSV</button></div>
         </div>
       </header>
 
