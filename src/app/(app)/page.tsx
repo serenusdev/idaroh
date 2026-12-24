@@ -27,6 +27,8 @@ import type { PrayerSchedule } from "@/lib/prayer/types";
 import { ExceptionStrip } from "@/components/dashboard/exception-strip";
 import { KpiNumber } from "@/components/ui/kpi-number";
 import { SimulationPill } from "@/components/dashboard/simulation-pill";
+import { MurojaahFocusWidget } from "@/components/dashboard/murojaah-focus-widget";
+import { triggerHaptic } from "@/lib/native/haptics";
 
 export default function BerandaPage() {
   const { user: currentUser } = useIdentity();
@@ -114,6 +116,7 @@ export default function BerandaPage() {
     onMutate: () => {
       const previous = checkedIn;
       setCheckedIn(true);
+      void triggerHaptic("success");
       setIsProcessing(true);
       setCheckinError(null);
       return { previous };
@@ -190,6 +193,7 @@ export default function BerandaPage() {
     return (
       <div className="mx-auto flex w-full max-w-[1440px] flex-col space-y-6 pb-16">
         {prayerSchedule && <SolarArcWidget schedule={prayerSchedule} compact />}
+        <MurojaahFocusWidget userId={currentUser.id} />
         {prayerSchedule && (
           <MorningBriefModal
             userId={currentUser.id}
@@ -789,6 +793,7 @@ export default function BerandaPage() {
     <div className="flex flex-col w-full pb-8 space-y-4 max-w-4xl mx-auto">
       {loadError && <div className="rounded-xl border border-error/30 bg-error-container/30 p-3 text-sm text-error" role="alert">{loadError}. Muat ulang halaman untuk mencoba lagi.</div>}
       {prayerSchedule && <SolarArcWidget schedule={prayerSchedule} compact />}
+      <MurojaahFocusWidget userId={currentUser.id} />
       {prayerSchedule && (
         <MorningBriefModal
           userId={currentUser.id}

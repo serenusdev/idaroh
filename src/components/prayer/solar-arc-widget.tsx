@@ -3,6 +3,7 @@
 import * as React from "react";
 import { getNextPrayer, getSolarArcPosition, getTimePhase, getTimePhaseLabel, parsePrayerTime } from "@/lib/prayer/solar-math";
 import type { PrayerSchedule } from "@/lib/prayer/types";
+import { PrayerAdjustmentIndicator } from "./prayer-adjustment-indicator";
 
 interface SolarArcWidgetProps {
   schedule: PrayerSchedule;
@@ -89,6 +90,7 @@ export function SolarArcWidget({ schedule, now: nowOverride, compact = false }: 
         })}
       </div>
       <p className="mt-2 text-right text-[9px] text-muted-foreground">{sourceLabel}</p>
+      <PrayerAdjustmentIndicator source={schedule.source} offsetMinutes={schedule.source === "myquran_kemenag" ? 2 : 0} />
     </section>
   );
 }

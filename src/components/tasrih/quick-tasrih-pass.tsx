@@ -4,6 +4,7 @@ import * as React from "react";
 import { generate } from "lean-qr";
 import { toSvgPath } from "lean-qr/extras/svg";
 import { get, set } from "idb-keyval";
+import { triggerHaptic } from "@/lib/native/haptics";
 
 export interface TasrihPassPayload {
   verificationUrl: string;
@@ -17,6 +18,7 @@ const CACHE_KEY = "idaroh:tasrih:active-pass";
 export function QuickTasrihPass({ pass, offline = false }: { pass?: TasrihPassPayload; offline?: boolean }) {
   const [cached, setCached] = React.useState<TasrihPassPayload | undefined>(pass);
   React.useEffect(() => {
+    void triggerHaptic("impact");
     if (pass) { void set(CACHE_KEY, pass); return; }
     void get<TasrihPassPayload>(CACHE_KEY).then(setCached);
   }, [pass]);

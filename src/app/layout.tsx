@@ -34,7 +34,7 @@ export default function RootLayout({
         {/* Prevent flash of wrong theme on initial load */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(localStorage.getItem('theme')==='dark'){document.documentElement.classList.add('dark')}}catch(e){}})()`,
+            __html: `(function(){try{var t=localStorage.getItem('theme');if(t==='dark')document.documentElement.classList.add('dark');if(t==='khidmat')document.documentElement.classList.add('khidmat')}catch(e){}})()`,
           }}
         />
         <link rel="preload" href="/fonts/ibm-plex-mono-latin-400.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
