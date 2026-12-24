@@ -194,6 +194,26 @@
     --shadow-floating: 0 18px 48px -20px rgb(0 0 0 / 0.64);
   }
 
+  .khidmat {
+    --background: 38 45% 96%;
+    --foreground: 28 35% 14%;
+    --card: 40 50% 99%;
+    --card-foreground: 28 35% 14%;
+    --surface: 40 50% 99%;
+    --surface-container-low: 38 38% 93%;
+    --surface-container: 36 32% 89%;
+    --on-surface: 28 35% 14%;
+    --on-surface-variant: 28 20% 31%;
+    --primary: 31 73% 29%;
+    --primary-foreground: 40 50% 99%;
+    --primary-container: 37 70% 85%;
+    --accent: 39 70% 88%;
+    --accent-foreground: 28 60% 21%;
+    --border: 35 24% 80%;
+    --ring: 31 73% 29%;
+    --success: 145 45% 28%;
+  }
+
   html,
   body {
     width: 100%;

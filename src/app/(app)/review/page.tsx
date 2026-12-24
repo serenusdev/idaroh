@@ -15,6 +15,7 @@ import {
   storeReviewCommand,
 } from "@/modules/reports/review-command-storage";
 import { QuickReviewDrawer } from "@/components/review/quick-review-drawer";
+import { triggerHaptic } from "@/lib/native/haptics";
 
 type QueueTab = "pending" | "revision" | "resubmitted" | "approved" | "unassigned";
 
@@ -128,6 +129,7 @@ export default function ReviewPage() {
         return;
       }
       setAlertNotice({ type: "success", message: res.message });
+      void triggerHaptic("success");
       // The decided row is patched inside the queue cache, so the detail pane and the tab counts
       // follow without a second copy of the list.
       queryClient.setQueryData<DailyReport[]>(cacheKeys.reviewQueue(currentUser), (prev) =>

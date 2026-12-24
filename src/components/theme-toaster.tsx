@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Toaster } from "sonner";
 
-type Theme = "light" | "dark";
+type Theme = "light" | "dark" | "system";
 
 function activeTheme(): Theme {
   return document.documentElement.classList.contains("dark") ? "dark" : "light";
