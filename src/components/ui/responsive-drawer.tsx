@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Drawer } from "vaul";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 
 export interface ResponsiveDrawerProps {
@@ -15,29 +15,21 @@ export interface ResponsiveDrawerProps {
 
 /** Drawer responsif: bottom sheet di mobile, panel kanan di desktop. */
 export function ResponsiveDrawer({ open, onOpenChange, title, description, children, className }: ResponsiveDrawerProps) {
-  const [isDesktop, setIsDesktop] = React.useState(false);
-
   React.useEffect(() => {
-    const media = window.matchMedia("(min-width: 768px)");
-    const update = () => setIsDesktop(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
-
-  return (
-    <Drawer.Root open={open} onOpenChange={onOpenChange} direction={isDesktop ? "right" : "bottom"} shouldScaleBackground={false}>
-      <Drawer.Portal>
-        <Drawer.Overlay className="fixed inset-0 z-50 bg-slate-950/40" />
-        <Drawer.Content className={cn("fixed z-50 flex max-h-[92dvh] flex-col border-slate-200 bg-white outline-none md:inset-y-0 md:right-0 md:h-full md:w-full md:max-w-xl md:border-l", "inset-x-0 bottom-0 rounded-t-2xl border-t", className)}>
-          <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-slate-300 md:hidden" />
-          <div className="flex items-start justify-between border-b border-slate-200 px-5 py-4">
-            <div><Drawer.Title className="text-lg font-semibold text-slate-900">{title}</Drawer.Title>{description && <Drawer.Description className="mt-1 text-sm text-slate-500">{description}</Drawer.Description>}</div>
-            <Drawer.Close asChild><button type="button" aria-label="Tutup" className="rounded-full p-2 text-slate-500 hover:bg-slate-100"><span className="material-symbols-outlined">close</span></button></Drawer.Close>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
-        </Drawer.Content>
-      </Drawer.Portal>
-    </Drawer.Root>
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") onOpenChange(false); };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [onOpenChange, open]);
+  if (!open || typeof document === "undefined") return null;
+  return createPortal(
+    <div data-drawer-overlay className="modal-scrim fixed inset-0 z-50 flex min-h-[100dvh] items-end justify-center overflow-y-auto p-0 pb-[env(safe-area-inset-bottom)] backdrop-blur-[2px] md:items-center md:justify-end md:p-4 md:pb-[calc(1rem+env(safe-area-inset-bottom))]" onMouseDown={(event) => { if (event.target === event.currentTarget) onOpenChange(false); }}>
+      <section role="dialog" aria-modal="true" aria-label={title} className={cn("flex max-h-[calc(100dvh-1rem)] w-full flex-col overflow-y-auto rounded-t-2xl border border-border bg-card outline-none md:h-[calc(100dvh-2rem)] md:max-h-[calc(100dvh-2rem)] md:w-full md:max-w-xl md:rounded-2xl", className)}>
+        <div className="mx-auto mt-3 h-1.5 w-12 rounded-full bg-muted md:hidden" />
+        <div className="flex items-start justify-between border-b border-border px-5 py-4"><div><h2 className="text-lg font-semibold text-on-surface">{title}</h2>{description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}</div><button type="button" aria-label="Tutup" onClick={() => onOpenChange(false)} className="rounded-full p-2 text-muted-foreground hover:bg-muted"><span className="material-symbols-outlined">close</span></button></div>
+        <div className="min-h-0 flex-1 overflow-y-auto p-5">{children}</div>
+      </section>
+    </div>,
+    document.body,
   );
 }

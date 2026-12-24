@@ -272,6 +272,19 @@
   }
 }
 
+.modal-scrim {
+  background-color: hsl(var(--scrim) / 0.36);
+}
+
+:where([data-state="active"], [aria-selected="true"], [aria-current="page"]) { color: hsl(var(--primary)); }
+:where([aria-selected="true"], [aria-current="page"]) { background-color: hsl(var(--primary) / 0.12); }
+
+@layer base {
+  :root { --scrim: 222 47% 11%; }
+  .dark { --scrim: 0 0% 0%; }
+  .khidmat { --scrim: 28 35% 14%; }
+}
+
 @layer utilities {
   .rounded-2xl { border-radius: 14px; }
   .shadow-xs, .shadow-2xs { box-shadow: 0 1px 2px rgb(15 23 42 / 0.04); }

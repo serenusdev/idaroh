@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 
 export interface ModalProps {
@@ -22,7 +23,6 @@ export function Modal({
   title,
   children,
   className,
-  backdropClassName,
   labelledBy,
 }: ModalProps) {
   const panelRef = React.useRef<HTMLDivElement>(null);
@@ -59,13 +59,13 @@ export function Modal({
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
+      data-modal-overlay
       className={cn(
-        "fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200",
-        backdropClassName
+        "modal-scrim fixed inset-0 z-50 flex min-h-[100dvh] items-center justify-center overflow-y-auto p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-[calc(1rem+env(safe-area-inset-top))] backdrop-blur-[2px] motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
       )}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -78,12 +78,13 @@ export function Modal({
         {...(labelledBy ? { "aria-labelledby": labelledBy } : { "aria-label": title })}
         tabIndex={-1}
         className={cn(
-          "w-full bg-card rounded-2xl shadow-lg border border-border max-h-[85dvh] overflow-y-auto focus:outline-none",
+          "w-full max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl border border-border bg-card shadow-lg focus:outline-none",
           className
         )}
       >
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
